@@ -1,0 +1,1787 @@
+{
+  "batch_number": "Batch-RQM49-0212",
+  "program": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+  "qualification": "Shielded Metal Arc Welding (SMAW) NC II",
+  "scholarship_type": "TWSP (Training for Work Scholarship Program)",
+  "total_students": 25,
+  "created_at": "2026-11-25",
+  "students": [
+    {
+      "student_id": "2025-RQM49-101",
+      "full_name": "Johnrey Barro",
+      "uli_number": "JB-98-301-07022-001",
+      "email": "johnrey.barro@example.com",
+      "contact_no": "09393000000",
+      "address": "Gibitngil, Medellin, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-101-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: JB-98-301-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/BARRO%20JOHNREY/Image_00001.jpg\",\"documents/Batch-RQM49-0212/BARRO%20JOHNREY/Image_00005.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-101-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/BARRO%20JOHNREY/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-101-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "documents/Batch-RQM49-0212/BARRO%20JOHNREY/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-101-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/BARRO%20JOHNREY/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-101-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-101-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-101-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-102",
+      "full_name": "Remart Barro",
+      "uli_number": "RB-98-302-07022-001",
+      "email": "remart.barro@example.com",
+      "contact_no": "09393051431",
+      "address": "Gibitngil, Medellin, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-102-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: RB-98-302-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00001.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00008.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00009.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00010.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00011.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00012.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00014.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00015.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00016.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00017.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00018.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00019.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00020.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00021.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00022.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-102-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/BARRO%20REMART/Image_00013.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-102-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credentials (Diploma / High School / College Transcript) submitted and verified.",
+          "document_url": "[\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00005.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00006.jpg\",\"documents/Batch-RQM49-0212/BARRO%20REMART/Image_00007.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-102-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/BARRO%20REMART/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-102-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-102-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-102-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-103",
+      "full_name": "Dan Michael Barte",
+      "uli_number": "DMB-98-303-07022-001",
+      "email": "dan.michael.barte@example.com",
+      "contact_no": "09393102862",
+      "address": "Taytayan, Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 3,
+      "submitted_count": 4,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-103-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: DMB-98-303-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/BARTE%20DAN%20MICHAEL/Image_00001.jpg\",\"documents/Batch-RQM49-0212/BARTE%20DAN%20MICHAEL/Image_00005.jpg\",\"documents/Batch-RQM49-0212/BARTE%20DAN%20MICHAEL/Image_00008.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-103-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/BARTE%20DAN%20MICHAEL/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-103-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-103-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-103-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "[\"documents/Batch-RQM49-0212/BARTE%20DAN%20MICHAEL/Image_00003.jpg\",\"documents/Batch-RQM49-0212/BARTE%20DAN%20MICHAEL/Image_00004.jpg\",\"documents/Batch-RQM49-0212/BARTE%20DAN%20MICHAEL/Image_00006.jpg\",\"documents/Batch-RQM49-0212/BARTE%20DAN%20MICHAEL/Image_00007.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-103-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-103-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-104",
+      "full_name": "Angel Dave Blanquero",
+      "uli_number": "ADB-98-304-07022-001",
+      "email": "angel.dave.blanquero@example.com",
+      "contact_no": "09393154293",
+      "address": "Campusong, Borbon, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-104-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: ADB-98-304-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/BLANQUERO%20ANGEL%20DAVE/Image_00004.jpg\",\"documents/Batch-RQM49-0212/BLANQUERO%20ANGEL%20DAVE/Image_00005.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-104-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/BLANQUERO%20ANGEL%20DAVE/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-104-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "[\"documents/Batch-RQM49-0212/BLANQUERO%20ANGEL%20DAVE/Image_00001.jpg\",\"documents/Batch-RQM49-0212/BLANQUERO%20ANGEL%20DAVE/Image_00003.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-104-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-104-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "[\"documents/Batch-RQM49-0212/BLANQUERO%20ANGEL%20DAVE/Image_00006.jpg\",\"documents/Batch-RQM49-0212/BLANQUERO%20ANGEL%20DAVE/Image_00007.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-104-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-104-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-105",
+      "full_name": "Ho Don Cenen",
+      "uli_number": "HDC-98-305-07022-001",
+      "email": "ho.don.cenen@example.com",
+      "contact_no": "09393205724",
+      "address": "Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 4,
+      "submitted_count": 3,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-105-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "lacking",
+          "remarks": "Pending submission of TESDA Registration Form / Learners Profile Form.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-105-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/CENEN%20HO%2CDON/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-105-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credentials (Diploma / High School / College Transcript) submitted and verified.",
+          "document_url": "[\"documents/Batch-RQM49-0212/CENEN%20HO%2CDON/Image_00002.jpg\",\"documents/Batch-RQM49-0212/CENEN%20HO%2CDON/Image_00003.jpg\",\"documents/Batch-RQM49-0212/CENEN%20HO%2CDON/Image_00004.jpg\",\"documents/Batch-RQM49-0212/CENEN%20HO%2CDON/Image_00005.jpg\",\"documents/Batch-RQM49-0212/CENEN%20HO%2CDON/Image_00006.jpg\",\"documents/Batch-RQM49-0212/CENEN%20HO%2CDON/Image_00007.jpg\",\"documents/Batch-RQM49-0212/CENEN%20HO%2CDON/Image_00008.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-105-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-105-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-105-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-105-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-106",
+      "full_name": "Charlie Conson",
+      "uli_number": "CC-98-306-07022-001",
+      "email": "charlie.conson@example.com",
+      "contact_no": "09393257155",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 4,
+      "submitted_count": 3,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-106-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: CC-98-306-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/CONSON%20CHARLIE/Image_00001.jpg\",\"documents/Batch-RQM49-0212/CONSON%20CHARLIE/Image_00005.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-106-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "[\"documents/Batch-RQM49-0212/CONSON%20CHARLIE/Image_00002.jpg\",\"documents/Batch-RQM49-0212/CONSON%20CHARLIE/Image_00003.jpg\",\"documents/Batch-RQM49-0212/CONSON%20CHARLIE/Image_00004.jpg\",\"documents/Batch-RQM49-0212/CONSON%20CHARLIE/Image_00006.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-106-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-106-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-106-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-106-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-106-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-107",
+      "full_name": "Jun Greg Conson",
+      "uli_number": "JGC-98-307-07022-001",
+      "email": "jun.greg.conson@example.com",
+      "contact_no": "09393308586",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 4,
+      "submitted_count": 3,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-107-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: JGC-98-307-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/CONSON%20JUN%20GREG/Image_00001.jpg\",\"documents/Batch-RQM49-0212/CONSON%20JUN%20GREG/Image_00005.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-107-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "[\"documents/Batch-RQM49-0212/CONSON%20JUN%20GREG/Image_00002.jpg\",\"documents/Batch-RQM49-0212/CONSON%20JUN%20GREG/Image_00003.jpg\",\"documents/Batch-RQM49-0212/CONSON%20JUN%20GREG/Image_00004.jpg\",\"documents/Batch-RQM49-0212/CONSON%20JUN%20GREG/Image_00006.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-107-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-107-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-107-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-107-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-107-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-108",
+      "full_name": "Shelwyn Rey Dela Torre",
+      "uli_number": "SRD-98-308-07022-001",
+      "email": "shelwyn.rey.dela.torre@example.com",
+      "contact_no": "09393360017",
+      "address": "Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 3,
+      "submitted_count": 4,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-108-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: SRD-98-308-07022-001).",
+          "document_url": "documents/Batch-RQM49-0212/DELA%20TORRE%20SHELWYN%20REY/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-108-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "lacking",
+          "remarks": "Pending submission of Birth Certificate NSO/PSA.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-108-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "[\"documents/Batch-RQM49-0212/DELA%20TORRE%20SHELWYN%20REY/Image_00004.jpg\",\"documents/Batch-RQM49-0212/DELA%20TORRE%20SHELWYN%20REY/Image_00005.jpg\",\"documents/Batch-RQM49-0212/DELA%20TORRE%20SHELWYN%20REY/Image_00006.jpg\",\"documents/Batch-RQM49-0212/DELA%20TORRE%20SHELWYN%20REY/Image_00007.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-108-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-108-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "documents/Batch-RQM49-0212/DELA%20TORRE%20SHELWYN%20REY/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-108-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-108-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-109",
+      "full_name": "Arvin Juzzell Diamos",
+      "uli_number": "AJD-98-309-07022-001",
+      "email": "arvin.juzzell.diamos@example.com",
+      "contact_no": "09393411448",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-109-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: AJD-98-309-07022-001).",
+          "document_url": "documents/Batch-RQM49-0212/DIAMOS%20ARVIN%20JUZZELL/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-109-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "lacking",
+          "remarks": "Pending submission of Birth Certificate NSO/PSA.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-109-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "[\"documents/Batch-RQM49-0212/DIAMOS%20ARVIN%20JUZZELL/Image_00004.jpg\",\"documents/Batch-RQM49-0212/DIAMOS%20ARVIN%20JUZZELL/Image_00006.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-109-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": "documents/Batch-RQM49-0212/DIAMOS%20ARVIN%20JUZZELL/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-109-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "documents/Batch-RQM49-0212/DIAMOS%20ARVIN%20JUZZELL/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-109-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-109-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-110",
+      "full_name": "Randel Diaz",
+      "uli_number": "RD-98-310-07022-001",
+      "email": "randel.diaz@example.com",
+      "contact_no": "09393462879",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 4,
+      "submitted_count": 3,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-110-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: RD-98-310-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/DIAZ%20RANDEL/Image_00001.jpg\",\"documents/Batch-RQM49-0212/DIAZ%20RANDEL/Image_00003.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-110-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/DIAZ%20RANDEL/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-110-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-110-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-110-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-110-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-110-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-111",
+      "full_name": "Jovenlee Inoc",
+      "uli_number": "JI-98-311-07022-001",
+      "email": "jovenlee.inoc@example.com",
+      "contact_no": "09393514310",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 5,
+      "submitted_count": 2,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-111-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: JI-98-311-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/INOC%20JOVENLEE/Image_00001.jpg\",\"documents/Batch-RQM49-0212/INOC%20JOVENLEE/Image_00003.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-111-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "lacking",
+          "remarks": "Pending submission of Birth Certificate NSO/PSA.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-111-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-111-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-111-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-111-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-111-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-112",
+      "full_name": "John Mirwen Jarapan",
+      "uli_number": "JMJ-98-312-07022-001",
+      "email": "john.mirwen.jarapan@example.com",
+      "contact_no": "09393565741",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 3,
+      "submitted_count": 4,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-112-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: JMJ-98-312-07022-001).",
+          "document_url": "documents/Batch-RQM49-0212/JARAPAN%20JOHN%20MIRWEN/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-112-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/JARAPAN%20JOHN%20MIRWEN/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-112-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "documents/Batch-RQM49-0212/JARAPAN%20JOHN%20MIRWEN/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-112-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-112-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-112-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-112-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-113",
+      "full_name": "AJ Lequigan",
+      "uli_number": "AL-98-313-07022-001",
+      "email": "aj.lequigan@example.com",
+      "contact_no": "09393617172",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-113-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: AL-98-313-07022-001).",
+          "document_url": "documents/Batch-RQM49-0212/LEQUIGAN%20AJ/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-113-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "[\"documents/Batch-RQM49-0212/LEQUIGAN%20AJ/Image_00002.jpg\",\"documents/Batch-RQM49-0212/LEQUIGAN%20AJ/Image_00006.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-113-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-113-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": "documents/Batch-RQM49-0212/LEQUIGAN%20AJ/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-113-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "documents/Batch-RQM49-0212/LEQUIGAN%20AJ/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-113-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-113-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-114",
+      "full_name": "Zadiel Isaac Licayan",
+      "uli_number": "ZIL-98-314-07022-001",
+      "email": "zadiel.isaac.licayan@example.com",
+      "contact_no": "09393668603",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 5,
+      "submitted_count": 2,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-114-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: ZIL-98-314-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/LICAYAN%20ZADIEL%20ISAAC/Image_00001.jpg\",\"documents/Batch-RQM49-0212/LICAYAN%20ZADIEL%20ISAAC/Image_00002.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-114-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "lacking",
+          "remarks": "Pending submission of Birth Certificate NSO/PSA.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-114-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-114-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-114-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-114-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-114-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-115",
+      "full_name": "Jake Lobitaña",
+      "uli_number": "JL-98-315-07022-001",
+      "email": "jake.lobita.a@example.com",
+      "contact_no": "09393720034",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 4,
+      "submitted_count": 3,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-115-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: JL-98-315-07022-001).",
+          "document_url": "documents/Batch-RQM49-0212/LOBITA%C3%91A%20JAKE/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-115-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/LOBITA%C3%91A%20JAKE/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-115-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-115-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-115-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-115-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-115-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-116",
+      "full_name": "Michael Mibato",
+      "uli_number": "MM-98-316-07022-001",
+      "email": "michael.mibato@example.com",
+      "contact_no": "09393771465",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-116-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: MM-98-316-07022-001).",
+          "document_url": "documents/Batch-RQM49-0212/MIBATO%20MICHAEL/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-116-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "lacking",
+          "remarks": "Pending submission of Birth Certificate NSO/PSA.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-116-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "documents/Batch-RQM49-0212/MIBATO%20MICHAEL/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-116-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/MIBATO%20MICHAEL/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-116-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "[\"documents/Batch-RQM49-0212/MIBATO%20MICHAEL/Image_00003.jpg\",\"documents/Batch-RQM49-0212/MIBATO%20MICHAEL/Image_00007.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-116-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-116-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-117",
+      "full_name": "Vincent Fredrick Montillano",
+      "uli_number": "VFM-98-317-07022-001",
+      "email": "vincent.fredrick.montillano@example.com",
+      "contact_no": "09393822896",
+      "address": "Medellin / Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 4,
+      "submitted_count": 3,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-117-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: VFM-98-317-07022-001).",
+          "document_url": "documents/Batch-RQM49-0212/MONTILLANO%20VINCENT%20FREDRICK/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-117-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/MONTILLANO%20VINCENT%20FREDRICK/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-117-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-117-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-117-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-117-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-117-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-118",
+      "full_name": "Henryl Montolo",
+      "uli_number": "HM-98-318-07022-001",
+      "email": "henryl.montolo@example.com",
+      "contact_no": "09393874327",
+      "address": "Kawit, Medellin, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-118-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: HM-98-318-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/MONTOLO%20HENRYL/Image_00001.jpg\",\"documents/Batch-RQM49-0212/MONTOLO%20HENRYL/Image_00011.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-118-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/MONTOLO%20HENRYL/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-118-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "[\"documents/Batch-RQM49-0212/MONTOLO%20HENRYL/Image_00008.jpg\",\"documents/Batch-RQM49-0212/MONTOLO%20HENRYL/Image_00010.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-118-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/MONTOLO%20HENRYL/Image_00009.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-118-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "[\"documents/Batch-RQM49-0212/MONTOLO%20HENRYL/Image_00004.jpg\",\"documents/Batch-RQM49-0212/MONTOLO%20HENRYL/Image_00006.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-118-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-118-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-119",
+      "full_name": "Renjay Nogas",
+      "uli_number": "RN-98-319-07022-001",
+      "email": "renjay.nogas@example.com",
+      "contact_no": "09393925758",
+      "address": "Taytayan, Bogo City, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-119-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: RN-98-319-07022-001).",
+          "document_url": "documents/Batch-RQM49-0212/NOGAS%20RENJAY/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-119-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/NOGAS%20RENJAY/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-119-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "documents/Batch-RQM49-0212/NOGAS%20RENJAY/Image_00009.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-119-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/NOGAS%20RENJAY/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-119-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "[\"documents/Batch-RQM49-0212/NOGAS%20RENJAY/Image_00005.jpg\",\"documents/Batch-RQM49-0212/NOGAS%20RENJAY/Image_00006.jpg\",\"documents/Batch-RQM49-0212/NOGAS%20RENJAY/Image_00007.jpg\",\"documents/Batch-RQM49-0212/NOGAS%20RENJAY/Image_00008.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-119-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-119-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-120",
+      "full_name": "John Mark Osabel",
+      "uli_number": "JMO-98-320-07022-001",
+      "email": "john.mark.osabel@example.com",
+      "contact_no": "09393977189",
+      "address": "Gibitngil, Medellin, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-120-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: JMO-98-320-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00001.jpg\",\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00011.jpg\",\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00013.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-120-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-120-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "[\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00003.jpg\",\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00008.jpg\",\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00010.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-120-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00012.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-120-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "[\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00004.jpg\",\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00005.jpg\",\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00006.jpg\",\"documents/Batch-RQM49-0212/OSABEL%20JOHN%20MARK/Image_00007.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-120-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-120-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-121",
+      "full_name": "Gerome Povadora",
+      "uli_number": "GP-98-321-07022-001",
+      "email": "gerome.povadora@example.com",
+      "contact_no": "09394028620",
+      "address": "Don Virgilio Gonzales, Medellin, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-121-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: GP-98-321-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/POVADORA%20GEROME/Image_00008.jpg\",\"documents/Batch-RQM49-0212/POVADORA%20GEROME/Image_00009.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-121-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/POVADORA%20GEROME/Image_00010.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-121-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "documents/Batch-RQM49-0212/POVADORA%20GEROME/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-121-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/POVADORA%20GEROME/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-121-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "[\"documents/Batch-RQM49-0212/POVADORA%20GEROME/Image_00003.jpg\",\"documents/Batch-RQM49-0212/POVADORA%20GEROME/Image_00005.jpg\",\"documents/Batch-RQM49-0212/POVADORA%20GEROME/Image_00006.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-121-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-121-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-122",
+      "full_name": "Niecol Sabio",
+      "uli_number": "NS-98-322-07022-001",
+      "email": "niecol.sabio@example.com",
+      "contact_no": "09394080051",
+      "address": "Poblacion, Medellin, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-122-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: NS-98-322-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/SABIO%20NIECOL/Image_00001.jpg\",\"documents/Batch-RQM49-0212/SABIO%20NIECOL/Image_00008.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-122-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/SABIO%20NIECOL/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-122-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credentials (Diploma / High School / College Transcript) submitted and verified.",
+          "document_url": "[\"documents/Batch-RQM49-0212/SABIO%20NIECOL/Image_00003.jpg\",\"documents/Batch-RQM49-0212/SABIO%20NIECOL/Image_00004.jpg\",\"documents/Batch-RQM49-0212/SABIO%20NIECOL/Image_00005.jpg\",\"documents/Batch-RQM49-0212/SABIO%20NIECOL/Image_00006.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-122-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/SABIO%20NIECOL/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-122-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-122-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-122-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-123",
+      "full_name": "Angelo Sinambong",
+      "uli_number": "AS-98-323-07022-001",
+      "email": "angelo.sinambong@example.com",
+      "contact_no": "09394131482",
+      "address": "Gibitngil, Medellin, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-123-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: AS-98-323-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/SINAMBONG%20ANGELO/Image_00001.jpg\",\"documents/Batch-RQM49-0212/SINAMBONG%20ANGELO/Image_00005.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-123-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/SINAMBONG%20ANGELO/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-123-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "documents/Batch-RQM49-0212/SINAMBONG%20ANGELO/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-123-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/SINAMBONG%20ANGELO/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-123-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-123-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-123-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-124",
+      "full_name": "Gerald Sinambong",
+      "uli_number": "GS-98-324-07022-001",
+      "email": "gerald.sinambong@example.com",
+      "contact_no": "09394182913",
+      "address": "Gibitngil, Medellin, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-124-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: GS-98-324-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/SINAMBONG%20GERALD/Image_00001.jpg\",\"documents/Batch-RQM49-0212/SINAMBONG%20GERALD/Image_00005.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-124-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/SINAMBONG%20GERALD/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-124-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "documents/Batch-RQM49-0212/SINAMBONG%20GERALD/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-124-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/SINAMBONG%20GERALD/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-124-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate & Chest X-RAY for SMAW.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-124-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-124-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-125",
+      "full_name": "Jomel Sinangote",
+      "uli_number": "JS-98-325-07022-001",
+      "email": "jomel.sinangote@example.com",
+      "contact_no": "09394234344",
+      "address": "Argawanon, San Remigio, Cebu",
+      "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-125-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: JS-98-325-07022-001).",
+          "document_url": "[\"documents/Batch-RQM49-0212/SINANGOTE%20JOMEL/Image_00001.jpg\",\"documents/Batch-RQM49-0212/SINANGOTE%20JOMEL/Image_00006.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-125-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA/NSO/LCR Certificate of Live Birth / Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0212/SINANGOTE%20JOMEL/Image_00002.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-125-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Pending submission of academic credentials.",
+          "document_url": "documents/Batch-RQM49-0212/SINANGOTE%20JOMEL/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-125-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Valid Barangay Certificate / Clearance of residency submitted.",
+          "document_url": "documents/Batch-RQM49-0212/SINANGOTE%20JOMEL/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-125-05",
+          "name": "Medical Certificate & Chest X-RAY for SMAW",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate & Chest X-RAY (Radiology/Clinic) submitted.",
+          "document_url": "[\"documents/Batch-RQM49-0212/SINANGOTE%20JOMEL/Image_00004.jpg\",\"documents/Batch-RQM49-0212/SINANGOTE%20JOMEL/Image_00007.jpg\"]",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-125-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "lacking",
+          "remarks": "Pending submission of Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-125-07",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    }
+  ],
+  "batch_name": "FIFTH BATCH - TWSP 2025-0722-0212",
+  "department": "TWSP - Shielded Metal Arc Welding (SMAW) NC II"
+}

@@ -1,0 +1,1401 @@
+/* Global Selection and Focus Consistency */
+    ::selection {
+      background-color: rgba(234, 88, 12, 0.25);
+      color: inherit;
+    }
+
+    .light-theme ::selection {
+      background-color: rgba(234, 88, 12, 0.22);
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid #ea580c;
+      outline-offset: 2px;
+    }
+
+    .light-theme :focus-visible {
+      outline-color: #c2410c;
+      outline-offset: 3px;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      color: #FAF8F5;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.light-theme,
+    html.light-theme body {
+      background-color: #FAF8F5 !important;
+      color: #1C1917 !important;
+    }
+
+    /* Defensive image sizing to prevent raw unstyled blowout */
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    img.w-6 {
+      width: 1.5rem !important;
+      height: 1.5rem !important;
+    }
+
+    img.w-7 {
+      width: 1.75rem !important;
+      height: 1.75rem !important;
+    }
+
+    img.w-8 {
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+
+    img.w-10 {
+      width: 2.5rem !important;
+      height: 2.5rem !important;
+    }
+
+    img.w-14 {
+      width: 3.5rem !important;
+      height: 3.5rem !important;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #FAF8F5;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #44403C;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #57534E;
+    }
+
+    .light-theme::-webkit-scrollbar-track,
+    .light-theme *::-webkit-scrollbar-track {
+      background: #F5EFEB;
+    }
+
+    .light-theme::-webkit-scrollbar-thumb,
+    .light-theme *::-webkit-scrollbar-thumb {
+      background: #D6D3D1;
+    }
+
+    .light-theme::-webkit-scrollbar-thumb:hover,
+    .light-theme *::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Smooth global transitions */
+    * {
+      transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 1. Card & Form Animations (Smooth & subtle) */
+    @keyframes cardEntrance {
+      0% {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-card-glow {
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 20px 45px -10px rgba(0, 0, 0, 0.7),
+        0 10px 20px -5px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+      animation: cardEntrance 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .light-theme .auth-card-glow {
+      box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.04), 0 20px 40px -8px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    }
+
+    /* 3. Button Animations & Gradient Shimmer */
+    .btn-shimmer {
+      background-size: 200% auto;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-shimmer:hover {
+      background-position: right center;
+      transform: translateY(-1.5px) scale(1.01);
+      box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .light-theme .btn-shimmer:hover {
+      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.2), 0 2px 8px -2px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-shimmer:active {
+      transform: translateY(0.5px) scale(0.97);
+    }
+
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      transform: skewX(-20deg);
+      transition: none;
+    }
+
+    .btn-shimmer:hover::after {
+      animation: btnSheen 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes btnSheen {
+      0% {
+        left: -100%;
+      }
+
+      100% {
+        left: 200%;
+      }
+    }
+
+    /* Demo login buttons */
+    .btn-demo-admin {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-demo-admin:hover {
+      transform: translateY(-1.5px) scale(1.015);
+      border-color: rgba(16, 185, 129, 0.6);
+      background-color: rgba(16, 185, 129, 0.18);
+      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-demo-admin:active {
+      transform: scale(0.98);
+    }
+
+    .btn-demo-user {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-demo-user:hover {
+      transform: translateY(-1.5px) scale(1.015);
+      border-color: rgba(56, 189, 248, 0.6);
+      background-color: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-demo-user:active {
+      transform: scale(0.98);
+    }
+
+    /* 4. Input Field Animations & Focus Glow */
+    .input-animated {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      background-color: rgba(2, 6, 23, 0.9);
+    }
+
+    .light-theme .input-animated {
+      background-color: #ffffff !important;
+      color: #1C1917 !important;
+      border-color: #D6D3D1 !important;
+    }
+
+    .input-animated:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .input-animated::placeholder {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .input-animated:focus::placeholder {
+      opacity: 0.35;
+      transform: translateX(4px);
+    }
+
+    /* 5. Login/Signup Tab Slider & Form Field Staggering */
+    .tab-slider-bg {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: calc(50% - 4px);
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ea580c, #4f46e5);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tab-slider-login {
+      transform: translateX(4px);
+    }
+
+    .tab-slider-signup {
+      transform: translateX(calc(100% + 4px));
+    }
+
+    @keyframes formSlideFade {
+      0% {
+        opacity: 0;
+        transform: translateX(10px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .animate-form-enter {
+      animation: formSlideFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fieldSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stagger-1 {
+      animation: fieldSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+    }
+
+    .stagger-2 {
+      animation: fieldSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+    }
+
+    .stagger-3 {
+      animation: fieldSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    }
+
+    .stagger-4 {
+      animation: fieldSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+    }
+
+    .stagger-5 {
+      animation: fieldSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.20s both;
+    }
+
+    .stagger-6 {
+      animation: fieldSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+    }
+
+    /* Typography Entrance */
+    @keyframes textFadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-heading {
+      animation: textFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+    }
+
+    .animate-subtitle {
+      animation: textFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    }
+
+    /* 7. Success & Error Animations */
+    @keyframes errorShakeAnim {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      15% {
+        transform: translateX(-6px);
+      }
+
+      30% {
+        transform: translateX(6px);
+      }
+
+      45% {
+        transform: translateX(-4px);
+      }
+
+      60% {
+        transform: translateX(4px);
+      }
+
+      75% {
+        transform: translateX(-2px);
+      }
+    }
+
+    .shake-error {
+      animation: errorShakeAnim 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes iconBounce {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.25) rotate(-6deg);
+      }
+    }
+
+    .animate-icon-bounce {
+      display: inline-block;
+      animation: iconBounce 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes successSlide {
+      0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.97);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-success-slide {
+      animation: successSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes redirectProgress {
+      0% {
+        width: 0%;
+      }
+
+      40% {
+        width: 60%;
+      }
+
+      80% {
+        width: 88%;
+      }
+
+      100% {
+        width: 100%;
+      }
+    }
+
+    .animate-redirect-progress {
+      animation: redirectProgress 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 8. Dashboard & Modals Animations */
+    @keyframes dashboardEntrance {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.99);
+      }
+
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .animate-dashboard-in {
+      animation: dashboardEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Fixed Viewport Modal Overlay - Centered in Screen Regardless of Scroll Position */
+    .fixed-modal-overlay {
+      position: fixed !important;
+      inset: 0 !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      z-index: 99999 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0.75rem !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      background-color: rgba(2, 6, 23, 0.78) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+    }
+
+    .light-theme .fixed-modal-overlay {
+      background-color: rgba(15, 23, 42, 0.5) !important;
+    }
+
+    @keyframes modalPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.94) translateY(10px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-modal-pop {
+      animation: modalPopIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* ========================================================================= */
+    /* 1. DARK MODE SYSTEM STYLING (DEFAULT THEME)                               */
+    /* ========================================================================= */
+    body,
+    html.dark-theme body,
+    body.dark-theme {
+      background-color: #FAF8F5;
+      color: #FAF8F5;
+    }
+
+    /* Dark Mode Banner & Overlay */
+    .dark-theme .home-bg-banner img,
+    .home-bg-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: saturate(1.2) contrast(1.05) brightness(0.9);
+      opacity: 0.94;
+      transform: scale(1.01);
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    .dark-theme .home-bg-overlay,
+    .home-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(2, 6, 23, 0.48) 0%, rgba(2, 6, 23, 0.78) 100%);
+      pointer-events: none;
+    }
+
+    .dark-theme .portal-bg-banner img,
+    .portal-bg-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.16;
+      filter: saturate(1.1);
+    }
+
+    .dark-theme .portal-bg-overlay,
+    .portal-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(2, 6, 23, 0.82) 0%, rgba(2, 6, 23, 0.96) 100%);
+    }
+
+    /* ========================================================================= */
+    /* 2. LIGHT MODE SYSTEM STYLING (PERMANENT EXCLUSIVE LIGHT THEME)            */
+    /* ========================================================================= */
+    html,
+    body,
+    html.light-theme,
+    html.light-theme body,
+    body.light-theme {
+      background-color: #FAF8F5 !important;
+      color: #1C1917 !important;
+    }
+
+    /* Full Page Background in Light Mode */
+    .light-theme .bg-slate-950,
+    .light-theme .min-h-screen.bg-slate-950,
+    .light-theme div.bg-slate-950 {
+      background-color: #FAF8F5 !important;
+    }
+
+    /* Light Theme Banner & Overlay: Bright, Vibrant and Clearly Visible */
+    .light-theme .home-bg-banner img {
+      filter: saturate(1.18) contrast(1.04) brightness(1.02);
+      opacity: 0.85;
+    }
+
+    .light-theme .home-bg-overlay {
+      background: radial-gradient(circle at 50% 50%, rgba(250, 248, 245, 0.90) 0%, rgba(245, 239, 230, 0.78) 100%) !important;
+      pointer-events: none;
+    }
+
+    .light-theme .portal-bg-banner img {
+      opacity: 0.14;
+      filter: saturate(1.15) brightness(1.05);
+    }
+
+    .light-theme .portal-bg-overlay {
+      background: linear-gradient(to bottom, rgba(250, 248, 245, 0.92) 0%, rgba(245, 239, 230, 0.98) 100%) !important;
+    }
+
+    /* Header in Light Mode */
+    .light-theme .header-glass,
+    .light-theme header.bg-slate-900\/90 {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #E7DFD5 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    /* Cards, Containers & Modals in Light Mode */
+    .light-theme .bg-slate-900,
+    .light-theme .main-portal-card,
+    .light-theme .auth-card-glow {
+      background-color: #ffffff !important;
+      border-color: #E7DFD5 !important;
+      color: #1C1917 !important;
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    .light-theme .bg-slate-900\/90,
+    .light-theme .bg-slate-900\/80,
+    .light-theme .bg-slate-900\/60 {
+      background-color: #ffffff !important;
+      border-color: #E7DFD5 !important;
+    }
+
+    .light-theme .bg-slate-950\/90,
+    .light-theme .bg-slate-950\/80,
+    .light-theme .bg-slate-950\/60,
+    .light-theme .bg-slate-950\/40 {
+      background-color: #F5EFEB !important;
+      border-color: #D6D3D1 !important;
+    }
+
+    /* Borders */
+    .light-theme .border-slate-800,
+    .light-theme .border-slate-800\/80,
+    .light-theme .border-slate-800\/60,
+    .light-theme .border-slate-700,
+    .light-theme .border-slate-700\/80 {
+      border-color: #E7DFD5 !important;
+    }
+
+    .light-theme .divide-slate-800\/80> :not([hidden])~ :not([hidden]) {
+      border-color: #E7DFD5 !important;
+    }
+
+    .light-theme .hover\:bg-slate-800\/30:hover {
+      background-color: #FAF8F5 !important;
+    }
+
+    /* Typography & Text Visibility in Light Mode */
+    .light-theme h1,
+    .light-theme h2,
+    .light-theme h3,
+    .light-theme h4,
+    .light-theme h5 {
+      color: #1C1917 !important;
+    }
+
+    .light-theme .text-white {
+      color: #1C1917 !important;
+    }
+
+    .light-theme .text-slate-100 {
+      color: #1C1917 !important;
+    }
+
+    .light-theme .text-slate-200 {
+      color: #292524 !important;
+    }
+
+    .light-theme .text-slate-300 {
+      color: #44403C !important;
+    }
+
+    .light-theme .text-slate-400 {
+      color: #57534E !important;
+    }
+
+    .light-theme .text-slate-500 {
+      color: #64748b !important;
+    }
+
+    .light-theme label {
+      color: #292524 !important;
+      font-weight: 700;
+    }
+
+    /* CRITICAL EXCEPTION: Primary Colored Buttons & Badges MUST KEEP PURE WHITE TEXT! */
+    .light-theme .btn-shimmer,
+    .light-theme .btn-shimmer *,
+    .light-theme button[type="submit"],
+    .light-theme button[type="submit"] *,
+    .light-theme .bg-orange-600,
+    .light-theme .bg-orange-600 *,
+    .light-theme .bg-orange-500,
+    .light-theme .bg-orange-500 *,
+    .light-theme .bg-emerald-600,
+    .light-theme .bg-emerald-600 *,
+    .light-theme .bg-emerald-500,
+    .light-theme .bg-emerald-500 *,
+    .light-theme .bg-red-600,
+    .light-theme .bg-red-600 *,
+    .light-theme .bg-indigo-600,
+    .light-theme .bg-indigo-600 *,
+    .light-theme .bg-gradient-to-r,
+    .light-theme .bg-gradient-to-r *,
+    .light-theme .bg-gradient-to-tr,
+    .light-theme .bg-gradient-to-tr * {
+      color: #ffffff !important;
+    }
+
+    /* Form Inputs in Light Mode */
+    .light-theme input,
+    .light-theme select,
+    .light-theme textarea,
+    .light-theme .input-animated {
+      background-color: #ffffff !important;
+      color: #1C1917 !important;
+      border-color: #D6D3D1 !important;
+    }
+
+    .light-theme input:focus,
+    .light-theme select:focus,
+    .light-theme textarea:focus,
+    .light-theme .input-animated:focus {
+      border-color: #ea580c !important;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18) !important;
+    }
+
+    .light-theme input::placeholder,
+    .light-theme textarea::placeholder,
+    .light-theme .input-animated::placeholder {
+      color: #94a3b8 !important;
+    }
+
+    .light-theme select option {
+      background-color: #ffffff !important;
+      color: #1C1917 !important;
+    }
+
+    /* Secondary Action / Utility Buttons in Light Mode */
+    .light-theme button.bg-slate-950,
+    .light-theme button.bg-slate-900,
+    .light-theme button.bg-slate-800 {
+      background-color: #F5EFEB !important;
+      color: #292524 !important;
+      border-color: #D6D3D1 !important;
+    }
+
+    .light-theme button.bg-slate-950:hover,
+    .light-theme button.bg-slate-900:hover,
+    .light-theme button.bg-slate-800:hover {
+      background-color: #E7DFD5 !important;
+      color: #1C1917 !important;
+    }
+
+    /* Admin Banner in Light Mode */
+    .light-theme .bg-emerald-950\/30 {
+      background-color: #ecfdf5 !important;
+      border-color: #a7f3d0 !important;
+    }
+
+    .light-theme .bg-emerald-950\/30 h3 {
+      color: #047857 !important;
+    }
+
+    .light-theme .bg-emerald-950\/30 p {
+      color: #065f46 !important;
+    }
+
+    /* Alert / Warning Boxes in Light Mode */
+    .light-theme .bg-red-950\/30 {
+      background-color: #fef2f2 !important;
+      border-color: #fecaca !important;
+    }
+
+    .light-theme .bg-red-950\/30 h4,
+    .light-theme .bg-red-950\/30 .text-red-200 {
+      color: #991b1b !important;
+    }
+
+    .light-theme .bg-red-950\/30 p,
+    .light-theme .bg-red-950\/30 .text-red-300\/80 {
+      color: #b91c1c !important;
+    }
+
+    /* KPI Stat Cards in Light Mode */
+    .light-theme .bg-red-500\/5 {
+      background-color: #fef2f2 !important;
+      border-color: #fecdd3 !important;
+    }
+
+    .light-theme .bg-red-500\/5 .text-red-400 {
+      color: #dc2626 !important;
+    }
+
+    .light-theme .bg-red-500\/5 .text-red-200 {
+      color: #991b1b !important;
+      font-weight: 700;
+    }
+
+    .light-theme .bg-red-500\/5 .text-red-400\/80 {
+      color: #b91c1c !important;
+    }
+
+    .light-theme .bg-amber-500\/5 {
+      background-color: #fffbeb !important;
+      border-color: #fde68a !important;
+    }
+
+    .light-theme .bg-amber-500\/5 .text-amber-400 {
+      color: #d97706 !important;
+    }
+
+    .light-theme .bg-amber-500\/5 .text-amber-200 {
+      color: #92400e !important;
+      font-weight: 700;
+    }
+
+    .light-theme .bg-amber-500\/5 .text-amber-400\/80 {
+      color: #b45309 !important;
+    }
+
+    .light-theme .bg-emerald-500\/5 {
+      background-color: #f0fdf4 !important;
+      border-color: #bbf7d0 !important;
+    }
+
+    .light-theme .bg-emerald-500\/5 .text-emerald-400 {
+      color: #059669 !important;
+    }
+
+    .light-theme .bg-emerald-500\/5 .text-emerald-200 {
+      color: #166534 !important;
+      font-weight: 700;
+    }
+
+    .light-theme .bg-emerald-500\/5 .text-emerald-400\/80 {
+      color: #15803d !important;
+    }
+
+    /* Brand Badge in login heading */
+    .light-theme .login-brand-badge {
+      background-color: #fff7ed !important;
+      border-color: #fed7aa !important;
+      color: #c2410c !important;
+    }
+
+    /* Sign-Up Brand Badge Adaptive Theme (Vibrant Emerald in Dark Mode, Bold Black in Light Mode) */
+    .signup-brand-badge {
+      color: #34d399 !important;
+      background-color: rgba(16, 185, 129, 0.12) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+
+    .light-theme .signup-brand-badge {
+      color: #000000 !important;
+      background-color: rgba(52, 211, 153, 0.35) !important;
+      border-color: rgba(16, 185, 129, 0.5) !important;
+    }
+
+    /* Search Another Candidate Button - Turns into vivid blue on hover in both Light & Dark Mode */
+    .search-another-btn {
+      background-color: #FAF8F5;
+      border: 1px solid #292524;
+      color: #D6D3D1;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .search-another-btn:hover {
+      background-color: #ea580c !important;
+      border-color: #ea580c !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    .search-another-btn:hover svg {
+      color: #ffffff !important;
+    }
+
+    .light-theme .search-another-btn {
+      background-color: #F5EFEB !important;
+      border: 1px solid #D6D3D1 !important;
+      color: #292524 !important;
+    }
+
+    .light-theme .search-another-btn:hover {
+      background-color: #ea580c !important;
+      border-color: #ea580c !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    .light-theme .search-another-btn:hover svg {
+      color: #ffffff !important;
+    }
+
+    /* Sky/Indigo/Amber surface tints in light mode */
+    .light-theme .bg-orange-500\/10,
+    .light-theme .bg-orange-500\/15,
+    .light-theme .bg-orange-500\/20 {
+      background-color: #f0f9ff !important;
+      border-color: #bae6fd !important;
+    }
+
+    .light-theme .bg-orange-950\/50,
+    .light-theme .bg-orange-950\/40,
+    .light-theme .bg-orange-950\/30 {
+      background-color: #f0f9ff !important;
+      border-color: #bae6fd !important;
+    }
+
+    .light-theme .bg-indigo-500\/10,
+    .light-theme .bg-indigo-500\/15 {
+      background-color: #eef2ff !important;
+      border-color: #c7d2fe !important;
+    }
+
+    .light-theme .bg-amber-500\/10,
+    .light-theme .bg-amber-500\/15 {
+      background-color: #fffbeb !important;
+      border-color: #fde68a !important;
+    }
+
+    /* Clearance result cards in light mode */
+    .light-theme .bg-red-500\/10 {
+      background-color: #fff1f2 !important;
+      border-color: #fecdd3 !important;
+    }
+
+    .light-theme .bg-emerald-500\/10 {
+      background-color: #f0fdf4 !important;
+      border-color: #bbf7d0 !important;
+    }
+
+    /* Brand badge tint in light mode */
+    .light-theme .bg-orange-50 {
+      background-color: #fff7ed !important;
+    }
+
+    .light-theme .border-orange-200 {
+      border-color: #fed7aa !important;
+    }
+
+    /* Modals in Light Mode */
+    .light-theme .fixed.inset-0.bg-black\/80 {
+      background-color: rgba(15, 23, 42, 0.45) !important;
+      backdrop-filter: blur(4px) !important;
+    }
+
+    .light-theme .animate-modal-pop {
+      background-color: #ffffff !important;
+      border-color: #E7DFD5 !important;
+      color: #1C1917 !important;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    /* Portal Dashboard Ambient Background */
+    .portal-bg-banner,
+    .home-bg-banner {
+      position: fixed !important;
+      inset: 0 !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 0 !important;
+      pointer-events: none !important;
+      overflow: hidden !important;
+    }
+
+    .portal-bg-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.16;
+      filter: saturate(1.1);
+    }
+
+    .portal-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(2, 6, 23, 0.82) 0%, rgba(2, 6, 23, 0.95) 100%);
+    }
+
+    .light-theme .portal-bg-banner img {
+      opacity: 0.14;
+      filter: saturate(1.1);
+    }
+
+    .light-theme .portal-bg-overlay {
+      background: linear-gradient(to bottom, rgba(248, 250, 252, 0.88) 0%, rgba(241, 245, 249, 0.96) 100%);
+    }
+
+    /* Portal header text overrides for light mode */
+    .light-theme .header-glass h1,
+    .light-theme header h1 {
+      color: #1C1917 !important;
+    }
+
+    .light-theme .header-glass p,
+    .light-theme header p {
+      color: #57534E !important;
+    }
+
+    /* Refined Main Portal Glass Styling */
+    .main-portal-card {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .light-theme .main-portal-card {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #E7DFD5 !important;
+      box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.03) !important;
+    }
+
+    .light-theme .admin-banner-card {
+      background: linear-gradient(135deg, rgba(236, 253, 245, 0.95), rgba(240, 253, 250, 0.9)) !important;
+      border-color: #a7f3d0 !important;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05) !important;
+    }
+
+    .light-theme .student-banner-card {
+      background: linear-gradient(135deg, rgba(240, 249, 255, 0.95), rgba(245, 243, 255, 0.9)) !important;
+      border-color: #bae6fd !important;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05) !important;
+    }
+
+    .light-theme .header-glass {
+      background-color: rgba(255, 255, 255, 0.92) !important;
+      border-bottom-color: #E7DFD5 !important;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    /* ========================================================================= */
+    /* GUARANTEED TEXT VISIBILITY: DARK & LIGHT THEME COMPLETE HARMONY          */
+    /* ========================================================================= */
+
+    /* 1. LIGHT MODE: Pure crisp black/charcoal text (#1C1917 / #292524) */
+    .light-theme .auth-hero-scope,
+    html.light-theme .auth-hero-scope,
+    body.light-theme .auth-hero-scope {
+      color: #1C1917 !important;
+    }
+
+    .light-theme .auth-hero-scope h1,
+    .light-theme .auth-hero-scope .animate-heading,
+    html.light-theme .auth-hero-scope h1,
+    html.light-theme .auth-hero-scope .animate-heading {
+      color: #1C1917 !important;
+      text-shadow: none !important;
+    }
+
+    .light-theme .auth-hero-scope .auth-nav-title,
+    html.light-theme .auth-hero-scope .auth-nav-title {
+      color: #1C1917 !important;
+      font-weight: 700 !important;
+      text-shadow: none !important;
+    }
+
+    .light-theme .auth-hero-scope p.animate-subtitle,
+    .light-theme .auth-hero-scope .animate-subtitle,
+    html.light-theme .auth-hero-scope p.animate-subtitle,
+    html.light-theme .auth-hero-scope .animate-subtitle {
+      color: #292524 !important;
+      font-weight: 600 !important;
+      text-shadow: none !important;
+    }
+
+    .light-theme .auth-hero-scope .auth-footer-text,
+    html.light-theme .auth-hero-scope .auth-footer-text {
+      color: #44403C !important;
+      font-weight: 600 !important;
+      text-shadow: none !important;
+    }
+
+    /* 2. DARK MODE: Pure crisp white text (#ffffff / #FAF8F5) */
+    .dark-theme .auth-hero-scope,
+    .dark .auth-hero-scope,
+    html.dark .auth-hero-scope,
+    body.dark .auth-hero-scope {
+      color: #FAF8F5 !important;
+    }
+
+    .dark-theme .auth-hero-scope h1,
+    .dark-theme .auth-hero-scope .animate-heading,
+    .dark .auth-hero-scope h1,
+    .dark .auth-hero-scope .animate-heading,
+    html.dark .auth-hero-scope h1,
+    html.dark .auth-hero-scope .animate-heading {
+      color: #ffffff !important;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .dark-theme .auth-hero-scope .auth-nav-title,
+    .dark .auth-hero-scope .auth-nav-title,
+    html.dark .auth-hero-scope .auth-nav-title {
+      color: #ffffff !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .dark-theme .auth-hero-scope p.animate-subtitle,
+    .dark-theme .auth-hero-scope .animate-subtitle,
+    .dark .auth-hero-scope p.animate-subtitle,
+    .dark .auth-hero-scope .animate-subtitle,
+    html.dark .auth-hero-scope p.animate-subtitle {
+      color: #E7DFD5 !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .dark-theme .auth-hero-scope .auth-footer-text,
+    .dark .auth-hero-scope .auth-footer-text,
+    html.dark .auth-hero-scope .auth-footer-text {
+      color: #D6D3D1 !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    /* 2. White Card on Auth Pages in Light Mode */
+    .light-theme .auth-card-glow {
+      background-color: #ffffff !important;
+      border-color: #E7DFD5 !important;
+    }
+
+    .light-theme .auth-card-glow h2,
+    .light-theme .auth-card-glow h3,
+    .light-theme .auth-card-glow h4 {
+      color: #1C1917 !important;
+    }
+
+    .light-theme .auth-card-glow label {
+      color: #1C1917 !important;
+      font-weight: 700 !important;
+    }
+
+    .light-theme .auth-card-glow p,
+    .light-theme .auth-card-glow span.text-slate-500,
+    .light-theme .auth-card-glow span.text-slate-400 {
+      color: #57534E !important;
+    }
+
+    /* 3. Main Dashboard & Modals High Contrast in Light Mode */
+    .light-theme .main-portal-card h2,
+    .light-theme .main-portal-card h3,
+    .light-theme .main-portal-card h4 {
+      color: #1C1917 !important;
+    }
+
+    .light-theme .main-portal-card p {
+      color: #44403C !important;
+    }
+
+    .light-theme .main-portal-card label {
+      color: #1C1917 !important;
+      font-weight: 700 !important;
+    }
+
+    /* 4. Requirements Registry Table in Light Mode */
+    .light-theme .divide-y>div h5 {
+      color: #1C1917 !important;
+    }
+
+    .light-theme .divide-y>div p {
+      color: #44403C !important;
+    }
+
+    .light-theme .divide-y>div p.text-red-700 {
+      color: #b91c1c !important;
+    }
+
+    /* 5. Modals High-Contrast Text in Light Mode */
+    .light-theme form[role="dialog"] h3,
+    .light-theme div[role="dialog"] h3 {
+      color: #1C1917 !important;
+    }
+
+    .light-theme form[role="dialog"] label,
+    .light-theme div[role="dialog"] label {
+      color: #1C1917 !important;
+      font-weight: 700 !important;
+    }
+
+    .light-theme form[role="dialog"] p,
+    .light-theme div[role="dialog"] p {
+      color: #44403C !important;
+    }
+
+    /* ========================================================================= */
+    /* USER PROFILE CAPSULE & ACTION BUTTONS (DARK & LIGHT THEMES)               */
+    /* ========================================================================= */
+    .user-profile-capsule {
+      background-color: rgba(2, 6, 23, 0.88);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .user-profile-name {
+      color: #FAF8F5;
+    }
+
+    .user-profile-sub {
+      color: #94a3b8;
+    }
+
+    .user-profile-divider {
+      background-color: rgba(51, 65, 85, 0.6);
+    }
+
+    .btn-profile-reset {
+      background-color: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      color: #38bdf8;
+    }
+
+    .btn-profile-reset:hover {
+      background-color: #ea580c;
+      border-color: #ea580c;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-profile-reset:hover svg {
+      color: #ffffff !important;
+    }
+
+    .btn-profile-logout {
+      background-color: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+
+    .btn-profile-logout:hover {
+      background-color: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-profile-logout:hover svg {
+      color: #ffffff !important;
+    }
+
+    /* User Profile Capsule in Light Mode */
+    .light-theme .user-profile-capsule {
+      background-color: #ffffff !important;
+      border: 1px solid #E7DFD5 !important;
+      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    .light-theme .user-profile-name {
+      color: #1C1917 !important;
+    }
+
+    .light-theme .user-profile-sub {
+      color: #64748b !important;
+    }
+
+    .light-theme .user-profile-divider {
+      background-color: #E7DFD5 !important;
+    }
+
+    .light-theme .btn-profile-reset {
+      background-color: #f0f9ff !important;
+      border: 1px solid #bae6fd !important;
+      color: #c2410c !important;
+    }
+
+    .light-theme .btn-profile-reset:hover {
+      background-color: #ea580c !important;
+      border-color: #ea580c !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    .light-theme .btn-profile-reset:hover svg {
+      color: #ffffff !important;
+    }
+
+    .light-theme .btn-profile-logout {
+      background-color: #fff1f2 !important;
+      border: 1px solid #fecdd3 !important;
+      color: #be123c !important;
+    }
+
+    .light-theme .btn-profile-logout:hover {
+      background-color: #e11d48 !important;
+      border-color: #e11d48 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    .light-theme .btn-profile-logout:hover svg {
+      color: #ffffff !important;
+    }
+
+    /* Sky / indigo link tokens in light mode */
+    .light-theme .text-orange-400 {
+      color: #c2410c !important;
+    }
+
+    .light-theme a.text-orange-400,
+    .light-theme button.text-orange-400,
+    .light-theme span.text-orange-400 {
+      color: #c2410c !important;
+    }
+
+    .light-theme .text-orange-300 {
+      color: #ea580c !important;
+    }
+
+    .light-theme .text-orange-500 {
+      color: #c2410c !important;
+    }
+
+    /* Emerald text tokens */
+    .light-theme .text-emerald-400 {
+      color: #059669 !important;
+    }
+
+    .light-theme .text-emerald-300 {
+      color: #047857 !important;
+    }
+
+    /* Amber text tokens */
+    .light-theme .text-amber-400 {
+      color: #d97706 !important;
+    }
+
+    .light-theme .text-amber-300 {
+      color: #b45309 !important;
+    }
+
+    /* Red text tokens */
+    .light-theme .text-red-400 {
+      color: #dc2626 !important;
+    }
+
+    .light-theme .text-red-300 {
+      color: #b91c1c !important;
+    }
+
+    /* Indigo text tokens */
+    .light-theme .text-indigo-400 {
+      color: #4338ca !important;
+    }
+
+    /* Inline Search Error Banner */
+    .search-error-banner {
+      background-color: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+
+    .light-theme .search-error-banner {
+      background-color: #fff1f2 !important;
+      border: 1px solid #fecdd3 !important;
+      color: #9f1239 !important;
+    }
+
+    /* Scrollbars in Light Mode */
+    .light-theme::-webkit-scrollbar-track,
+    .light-theme ::-webkit-scrollbar-track {
+      background: #F5EFEB !important;
+    }
+
+    .light-theme::-webkit-scrollbar-thumb,
+    .light-theme ::-webkit-scrollbar-thumb {
+      background: #D6D3D1 !important;
+    }
+
+    .light-theme::-webkit-scrollbar-thumb:hover,
+    .light-theme ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8 !important;
+    }
+
+    /* ThemeToggle button on photo backgrounds (login/signup) */
+    .home-bg-banner~* .theme-toggle-btn,
+    .light-theme .home-bg-banner~* .theme-toggle-btn {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Accessibility: Respect Reduced Motion with intentional non-vestibular transitions */
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      ::before,
+      ::after {
+        scroll-behavior: auto !important;
+      }
+
+      /* Eliminate spatial translations and floating loops */
+      .animate-modal-pop,
+      .animate-form-enter,
+      .animate-heading,
+      .animate-subtitle,
+      .animate-glow,
+      .shake-error,
+      .btn-shimmer::after {
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+
+      /* Retain soft opacity and color changes for clear interactive confirmation */
+      button,
+      input,
+      select,
+      textarea,
+      a,
+      .tab-slider-bg,
+      [role="button"],
+      [role="dialog"],
+      .input-animated {
+        transition-duration: 150ms !important;
+        transition-property: opacity, background-color, border-color, color, box-shadow !important;
+        transform: none !important;
+      }
+
+      .particle-canvas,
+      .orb-1,
+      .orb-2,
+      .orb-3,
+      .light-wave-overlay,
+      .card-float-loop,
+      .animate-logo {
+        animation: none !important;
+        transform: none !important;
+        display: none !important;
+      }
+    }
