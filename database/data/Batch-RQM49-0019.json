@@ -1,0 +1,1788 @@
+{
+  "batch_number": "Batch-RQM49-0019",
+  "batch_name": "TWSP 2025-0722-0019 (BPP NC II)",
+  "department": "TWSP - Bread and Pastry Production NC II",
+  "description": "Training for Work Scholarship Program (TWSP) Batch RQM49-2025-TWSP-0722-0019",
+  "program": "Bread and Pastry Production NC II",
+  "qualification": "Bread and Pastry Production NC II",
+  "scholarship_type": "TWSP",
+  "total_students": 25,
+  "created_at": "2026-11-26",
+  "students": [
+    {
+      "student_id": "2025-RQM49-0019-001",
+      "full_name": "John Llyod Aballar",
+      "uli_number": "RQM49-0019-001",
+      "email": "john.llyod.aballar@example.com",
+      "contact_no": "09000000001",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 6,
+      "submitted_count": 1,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-001-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "lacking",
+          "remarks": "Official MIS 03-01 verified (Trainee: John Llyod Aballar).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-001-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Pending submission of Birth Certificate NSO/PSA.",
+          "document_url": "documents/Batch-RQM49-0019/ABALLAR%20JOHN%20LLYOD/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-001-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "lacking",
+          "remarks": "Pending submission of Transcript of Records / Form 137 / Diploma / ALS Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-001-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-001-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-001-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Indigency / Certificate of Residency.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-001-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate / Health Clearance.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-002",
+      "full_name": "Jerelyn Acero",
+      "uli_number": "RQM49-0019-002",
+      "email": "jerelyn.acero@example.com",
+      "contact_no": "09000000002",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-002-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Jerelyn Acero).",
+          "document_url": "documents/Batch-RQM49-0019/ACERO%20JERELYN/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-002-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Jerelyn Acero).",
+          "document_url": "documents/Batch-RQM49-0019/ACERO%20JERELYN/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-002-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Jerelyn Acero).",
+          "document_url": "documents/Batch-RQM49-0019/ACERO%20JERELYN/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-002-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/ACERO%20JERELYN/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-002-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-002-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Jerelyn Acero).",
+          "document_url": "documents/Batch-RQM49-0019/ACERO%20JERELYN/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-002-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Jerelyn Acero).",
+          "document_url": "documents/Batch-RQM49-0019/ACERO%20JERELYN/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-003",
+      "full_name": "Alyssa Faith Ando",
+      "uli_number": "RQM49-0019-003",
+      "email": "alyssa.faith.ando@example.com",
+      "contact_no": "09000000003",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 3,
+      "submitted_count": 4,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-003-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "lacking",
+          "remarks": "Official MIS 03-01 verified (Trainee: Alyssa Faith Ando).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-003-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Alyssa Faith Ando).",
+          "document_url": "documents/Batch-RQM49-0019/ANDO%20ALYSSA%20FAITH/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-003-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Alyssa Faith Ando).",
+          "document_url": "documents/Batch-RQM49-0019/ANDO%20ALYSSA%20FAITH/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-003-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-003-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-003-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Alyssa Faith Ando).",
+          "document_url": "documents/Batch-RQM49-0019/ANDO%20ALYSSA%20FAITH/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-003-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Alyssa Faith Ando).",
+          "document_url": "documents/Batch-RQM49-0019/ANDO%20ALYSSA%20FAITH/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-004",
+      "full_name": "Qashah Arcepe",
+      "uli_number": "RQM49-0019-004",
+      "email": "qashah.arcepe@example.com",
+      "contact_no": "09000000004",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-004-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Qashah Arcepe).",
+          "document_url": "documents/Batch-RQM49-0019/ARCEPE%20QASHAH/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-004-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Qashah Arcepe).",
+          "document_url": "documents/Batch-RQM49-0019/ARCEPE%20QASHAH/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-004-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Pending submission of Transcript of Records / Form 137 / Diploma / ALS Certificate.",
+          "document_url": "documents/Batch-RQM49-0019/ARCEPE%20QASHAH/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-004-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/ARCEPE%20QASHAH/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-004-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-004-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Qashah Arcepe).",
+          "document_url": "documents/Batch-RQM49-0019/ARCEPE%20QASHAH/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-004-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Qashah Arcepe).",
+          "document_url": "documents/Batch-RQM49-0019/ARCEPE%20QASHAH/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-005",
+      "full_name": "Jasmin Bate",
+      "uli_number": "RQM49-0019-005",
+      "email": "jasmin.bate@example.com",
+      "contact_no": "09000000005",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 3,
+      "submitted_count": 4,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-005-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "lacking",
+          "remarks": "Official MIS 03-01 verified (Trainee: Jasmin Bate).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-005-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Jasmin Bate).",
+          "document_url": "documents/Batch-RQM49-0019/BATE%20JASMIN/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-005-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Pending submission of Transcript of Records / Form 137 / Diploma / ALS Certificate.",
+          "document_url": "documents/Batch-RQM49-0019/BATE%20JASMIN/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-005-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-005-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-005-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Jasmin Bate).",
+          "document_url": "documents/Batch-RQM49-0019/BATE%20JASMIN/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-005-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Jasmin Bate).",
+          "document_url": "documents/Batch-RQM49-0019/BATE%20JASMIN/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-006",
+      "full_name": "Vanes Lyka Ceniza",
+      "uli_number": "RQM49-0019-006",
+      "email": "vanes.lyka.ceniza@example.com",
+      "contact_no": "09000000006",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-006-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Vanes Lyka Ceniza).",
+          "document_url": "documents/Batch-RQM49-0019/CENIZA%20VANES%20LYKA/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-006-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Vanes Lyka Ceniza).",
+          "document_url": "documents/Batch-RQM49-0019/CENIZA%20VANES%20LYKA/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-006-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Vanes Lyka Ceniza).",
+          "document_url": "documents/Batch-RQM49-0019/CENIZA%20VANES%20LYKA/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-006-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/CENIZA%20VANES%20LYKA/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-006-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-006-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Vanes Lyka Ceniza).",
+          "document_url": "documents/Batch-RQM49-0019/CENIZA%20VANES%20LYKA/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-006-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Vanes Lyka Ceniza).",
+          "document_url": "documents/Batch-RQM49-0019/CENIZA%20VANES%20LYKA/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-007",
+      "full_name": "Jamaica Degamo",
+      "uli_number": "RQM49-0019-007",
+      "email": "jamaica.degamo@example.com",
+      "contact_no": "09000000007",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-007-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Jamaica Degamo).",
+          "document_url": "documents/Batch-RQM49-0019/DEGAMO%20JAMAICA/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-007-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Jamaica Degamo).",
+          "document_url": "documents/Batch-RQM49-0019/DEGAMO%20JAMAICA/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-007-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Jamaica Degamo).",
+          "document_url": "documents/Batch-RQM49-0019/DEGAMO%20JAMAICA/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-007-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Verified 1pc. Passport Size Picture (Trainee: Jamaica Degamo).",
+          "document_url": "documents/Batch-RQM49-0019/DEGAMO%20JAMAICA/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-007-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-007-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Jamaica Degamo).",
+          "document_url": "documents/Batch-RQM49-0019/DEGAMO%20JAMAICA/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-007-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Jamaica Degamo).",
+          "document_url": "documents/Batch-RQM49-0019/DEGAMO%20JAMAICA/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-008",
+      "full_name": "Justine Derayo",
+      "uli_number": "RQM49-0019-008",
+      "email": "justine.derayo@example.com",
+      "contact_no": "09000000008",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-008-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Justine Derayo).",
+          "document_url": "documents/Batch-RQM49-0019/DERAYO%20JUSTINE/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-008-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Justine Derayo).",
+          "document_url": "documents/Batch-RQM49-0019/DERAYO%20JUSTINE/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-008-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Justine Derayo).",
+          "document_url": "documents/Batch-RQM49-0019/DERAYO%20JUSTINE/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-008-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/DERAYO%20JUSTINE/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-008-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-008-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Justine Derayo).",
+          "document_url": "documents/Batch-RQM49-0019/DERAYO%20JUSTINE/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-008-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Justine Derayo).",
+          "document_url": "documents/Batch-RQM49-0019/DERAYO%20JUSTINE/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-009",
+      "full_name": "Rowena Garcia",
+      "uli_number": "RQM49-0019-009",
+      "email": "rowena.garcia@example.com",
+      "contact_no": "09000000009",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-009-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Rowena Garcia).",
+          "document_url": "documents/Batch-RQM49-0019/GARCIA%20ROWENA/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-009-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Rowena Garcia).",
+          "document_url": "documents/Batch-RQM49-0019/GARCIA%20ROWENA/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-009-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Rowena Garcia).",
+          "document_url": "documents/Batch-RQM49-0019/GARCIA%20ROWENA/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-009-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-009-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-009-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Rowena Garcia).",
+          "document_url": "documents/Batch-RQM49-0019/GARCIA%20ROWENA/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-009-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Rowena Garcia).",
+          "document_url": "documents/Batch-RQM49-0019/GARCIA%20ROWENA/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-010",
+      "full_name": "Helen Gepiga",
+      "uli_number": "RQM49-0019-010",
+      "email": "helen.gepiga@example.com",
+      "contact_no": "09000000010",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-010-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Helen Gepiga).",
+          "document_url": "documents/Batch-RQM49-0019/GEPIGA%20HELEN/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-010-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Helen Gepiga).",
+          "document_url": "documents/Batch-RQM49-0019/GEPIGA%20HELEN/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-010-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Helen Gepiga).",
+          "document_url": "documents/Batch-RQM49-0019/GEPIGA%20HELEN/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-010-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/GEPIGA%20HELEN/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-010-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-010-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Helen Gepiga).",
+          "document_url": "documents/Batch-RQM49-0019/GEPIGA%20HELEN/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-010-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Helen Gepiga).",
+          "document_url": "documents/Batch-RQM49-0019/GEPIGA%20HELEN/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-011",
+      "full_name": "Elbesa Herring",
+      "uli_number": "RQM49-0019-011",
+      "email": "elbesa.herring@example.com",
+      "contact_no": "09000000011",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 3,
+      "submitted_count": 4,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-011-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "lacking",
+          "remarks": "Official MIS 03-01 verified (Trainee: Elbesa Herring).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-011-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Elbesa Herring).",
+          "document_url": "documents/Batch-RQM49-0019/HERRING%20ELBESA/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-011-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Pending submission of Transcript of Records / Form 137 / Diploma / ALS Certificate.",
+          "document_url": "documents/Batch-RQM49-0019/HERRING%20ELBESA/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-011-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-011-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-011-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Elbesa Herring).",
+          "document_url": "documents/Batch-RQM49-0019/HERRING%20ELBESA/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-011-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Elbesa Herring).",
+          "document_url": "documents/Batch-RQM49-0019/HERRING%20ELBESA/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-012",
+      "full_name": "Chinie Hortelano",
+      "uli_number": "RQM49-0019-012",
+      "email": "chinie.hortelano@example.com",
+      "contact_no": "09000000012",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-012-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Chinie Hortelano).",
+          "document_url": "documents/Batch-RQM49-0019/HORTELANO%20CHINIE/Image_00009.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-012-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Chinie Hortelano).",
+          "document_url": "documents/Batch-RQM49-0019/HORTELANO%20CHINIE/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-012-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Chinie Hortelano).",
+          "document_url": "documents/Batch-RQM49-0019/HORTELANO%20CHINIE/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-012-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-012-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-012-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Chinie Hortelano).",
+          "document_url": "documents/Batch-RQM49-0019/HORTELANO%20CHINIE/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-012-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Chinie Hortelano).",
+          "document_url": "documents/Batch-RQM49-0019/HORTELANO%20CHINIE/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-013",
+      "full_name": "Krista Dyll Ro-Ann Irato",
+      "uli_number": "RQM49-0019-013",
+      "email": "krista.dyll.ro.ann.irato@example.com",
+      "contact_no": "09000000013",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-013-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Krista Dyll Ro-Ann Irato).",
+          "document_url": "documents/Batch-RQM49-0019/IRATO%20KRISTA%20DYLL%20RO-ANN/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-013-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Krista Dyll Ro-Ann Irato).",
+          "document_url": "documents/Batch-RQM49-0019/IRATO%20KRISTA%20DYLL%20RO-ANN/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-013-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Krista Dyll Ro-Ann Irato).",
+          "document_url": "documents/Batch-RQM49-0019/IRATO%20KRISTA%20DYLL%20RO-ANN/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-013-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-013-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-013-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Krista Dyll Ro-Ann Irato).",
+          "document_url": "documents/Batch-RQM49-0019/IRATO%20KRISTA%20DYLL%20RO-ANN/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-013-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Krista Dyll Ro-Ann Irato).",
+          "document_url": "documents/Batch-RQM49-0019/IRATO%20KRISTA%20DYLL%20RO-ANN/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-014",
+      "full_name": "Harold Monares",
+      "uli_number": "RQM49-0019-014",
+      "email": "harold.monares@example.com",
+      "contact_no": "09000000014",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-014-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Harold Monares).",
+          "document_url": "documents/Batch-RQM49-0019/MONARES%20HAROLD/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-014-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Harold Monares).",
+          "document_url": "documents/Batch-RQM49-0019/MONARES%20HAROLD/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-014-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Harold Monares).",
+          "document_url": "documents/Batch-RQM49-0019/MONARES%20HAROLD/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-014-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/MONARES%20HAROLD/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-014-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-014-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Harold Monares).",
+          "document_url": "documents/Batch-RQM49-0019/MONARES%20HAROLD/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-014-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Harold Monares).",
+          "document_url": "documents/Batch-RQM49-0019/MONARES%20HAROLD/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-015",
+      "full_name": "Carmel Ann Montuerto",
+      "uli_number": "RQM49-0019-015",
+      "email": "carmel.ann.montuerto@example.com",
+      "contact_no": "09000000015",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-015-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Carmel Ann Montuerto).",
+          "document_url": "documents/Batch-RQM49-0019/MONTUERTO%20CARMEL%20ANN/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-015-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Carmel Ann Montuerto).",
+          "document_url": "documents/Batch-RQM49-0019/MONTUERTO%20CARMEL%20ANN/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-015-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Carmel Ann Montuerto).",
+          "document_url": "documents/Batch-RQM49-0019/MONTUERTO%20CARMEL%20ANN/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-015-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/MONTUERTO%20CARMEL%20ANN/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-015-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-015-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Carmel Ann Montuerto).",
+          "document_url": "documents/Batch-RQM49-0019/MONTUERTO%20CARMEL%20ANN/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-015-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Carmel Ann Montuerto).",
+          "document_url": "documents/Batch-RQM49-0019/MONTUERTO%20CARMEL%20ANN/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-016",
+      "full_name": "Suzette NuñEza",
+      "uli_number": "RQM49-0019-016",
+      "email": "suzette.nu.eza@example.com",
+      "contact_no": "09000000016",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 4,
+      "submitted_count": 3,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-016-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "lacking",
+          "remarks": "Official MIS 03-01 verified (Trainee: Suzette NuñEza).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-016-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Pending submission of Birth Certificate NSO/PSA.",
+          "document_url": "documents/Batch-RQM49-0019/NU%C3%91EZA%20SUZETTE/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-016-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Pending submission of Transcript of Records / Form 137 / Diploma / ALS Certificate.",
+          "document_url": "documents/Batch-RQM49-0019/NU%C3%91EZA%20SUZETTE/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-016-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-016-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-016-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Suzette NuñEza).",
+          "document_url": "documents/Batch-RQM49-0019/NU%C3%91EZA%20SUZETTE/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-016-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "lacking",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Suzette NuñEza).",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-017",
+      "full_name": "Joval Pelayo",
+      "uli_number": "RQM49-0019-017",
+      "email": "joval.pelayo@example.com",
+      "contact_no": "09000000017",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 6,
+      "submitted_count": 1,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-017-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "lacking",
+          "remarks": "Official MIS 03-01 verified (Trainee: Joval Pelayo).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-017-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Pending submission of Birth Certificate NSO/PSA.",
+          "document_url": "documents/Batch-RQM49-0019/PELAYO%20JOVAL/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-017-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "lacking",
+          "remarks": "Pending submission of Transcript of Records / Form 137 / Diploma / ALS Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-017-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-017-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-017-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Indigency / Certificate of Residency.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-017-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "lacking",
+          "remarks": "Pending submission of Medical Certificate / Health Clearance.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-018",
+      "full_name": "Shanna Mae Pepito",
+      "uli_number": "RQM49-0019-018",
+      "email": "shanna.mae.pepito@example.com",
+      "contact_no": "09000000018",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 6,
+      "submitted_count": 1,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-018-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "lacking",
+          "remarks": "Official MIS 03-01 verified (Trainee: Shanna Mae Pepito).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-018-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Pending submission of Birth Certificate NSO/PSA.",
+          "document_url": "documents/Batch-RQM49-0019/PEPITO%20SHANNA%20MAE/Image_00008.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-018-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "lacking",
+          "remarks": "Pending submission of Transcript of Records / Form 137 / Diploma / ALS Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-018-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-018-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-018-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Indigency / Certificate of Residency.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-018-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "lacking",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Shanna Mae Pepito).",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-019",
+      "full_name": "NiñA Jane Postrero",
+      "uli_number": "RQM49-0019-019",
+      "email": "ni.a.jane.postrero@example.com",
+      "contact_no": "09000000019",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-019-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: NiñA Jane Postrero).",
+          "document_url": "documents/Batch-RQM49-0019/POSTRERO%20NI%C3%91A%20JANE/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-019-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: NiñA Jane Postrero).",
+          "document_url": "documents/Batch-RQM49-0019/POSTRERO%20NI%C3%91A%20JANE/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-019-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: NiñA Jane Postrero).",
+          "document_url": "documents/Batch-RQM49-0019/POSTRERO%20NI%C3%91A%20JANE/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-019-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-019-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-019-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: NiñA Jane Postrero).",
+          "document_url": "documents/Batch-RQM49-0019/POSTRERO%20NI%C3%91A%20JANE/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-019-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: NiñA Jane Postrero).",
+          "document_url": "documents/Batch-RQM49-0019/POSTRERO%20NI%C3%91A%20JANE/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-020",
+      "full_name": "Lyka Potot",
+      "uli_number": "RQM49-0019-020",
+      "email": "lyka.potot@example.com",
+      "contact_no": "09000000020",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-020-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Lyka Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20LYKA/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-020-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Lyka Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20LYKA/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-020-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Lyka Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20LYKA/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-020-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20LYKA/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-020-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-020-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Lyka Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20LYKA/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-020-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Lyka Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20LYKA/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-021",
+      "full_name": "Rosa Potot",
+      "uli_number": "RQM49-0019-021",
+      "email": "rosa.potot@example.com",
+      "contact_no": "09000000021",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-021-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Rosa Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20ROSA/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-021-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Rosa Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20ROSA/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-021-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Rosa Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20ROSA/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-021-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20ROSA/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-021-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-021-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Rosa Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20ROSA/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-021-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Rosa Potot).",
+          "document_url": "documents/Batch-RQM49-0019/POTOT%20ROSA/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-022",
+      "full_name": "Jr. Romulo Rodrigo",
+      "uli_number": "RQM49-0019-022",
+      "email": "jr..romulo.rodrigo@example.com",
+      "contact_no": "09000000022",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-022-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Jr. Romulo Rodrigo).",
+          "document_url": "documents/Batch-RQM49-0019/RODRIGO%20JR.%20ROMULO/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-022-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Jr. Romulo Rodrigo).",
+          "document_url": "documents/Batch-RQM49-0019/RODRIGO%20JR.%20ROMULO/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-022-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Jr. Romulo Rodrigo).",
+          "document_url": "documents/Batch-RQM49-0019/RODRIGO%20JR.%20ROMULO/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-022-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-022-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-022-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Jr. Romulo Rodrigo).",
+          "document_url": "documents/Batch-RQM49-0019/RODRIGO%20JR.%20ROMULO/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-022-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Jr. Romulo Rodrigo).",
+          "document_url": "documents/Batch-RQM49-0019/RODRIGO%20JR.%20ROMULO/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-023",
+      "full_name": "Elesa Sagales",
+      "uli_number": "RQM49-0019-023",
+      "email": "elesa.sagales@example.com",
+      "contact_no": "09000000023",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-023-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Elesa Sagales).",
+          "document_url": "documents/Batch-RQM49-0019/SAGALES%20ELESA/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-023-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Elesa Sagales).",
+          "document_url": "documents/Batch-RQM49-0019/SAGALES%20ELESA/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-023-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Elesa Sagales).",
+          "document_url": "documents/Batch-RQM49-0019/SAGALES%20ELESA/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-023-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Verified 1pc. Passport Size Picture (Trainee: Elesa Sagales).",
+          "document_url": "documents/Batch-RQM49-0019/SAGALES%20ELESA/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-023-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-023-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Elesa Sagales).",
+          "document_url": "documents/Batch-RQM49-0019/SAGALES%20ELESA/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-023-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Elesa Sagales).",
+          "document_url": "documents/Batch-RQM49-0019/SAGALES%20ELESA/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-024",
+      "full_name": "Riena Soncados",
+      "uli_number": "RQM49-0019-024",
+      "email": "riena.soncados@example.com",
+      "contact_no": "09000000024",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-024-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Riena Soncados).",
+          "document_url": "documents/Batch-RQM49-0019/SONCADOS%20RIENA/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-024-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Riena Soncados).",
+          "document_url": "documents/Batch-RQM49-0019/SONCADOS%20RIENA/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-024-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Verified School Credentials / TOR / Diploma (Trainee: Riena Soncados).",
+          "document_url": "documents/Batch-RQM49-0019/SONCADOS%20RIENA/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-024-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "submitted",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": "documents/Batch-RQM49-0019/SONCADOS%20RIENA/Image_00007.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-024-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-024-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Riena Soncados).",
+          "document_url": "documents/Batch-RQM49-0019/SONCADOS%20RIENA/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-024-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Riena Soncados).",
+          "document_url": "documents/Batch-RQM49-0019/SONCADOS%20RIENA/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-0019-025",
+      "full_name": "Rachel Tuico",
+      "uli_number": "RQM49-0019-025",
+      "email": "rachel.tuico@example.com",
+      "contact_no": "09000000025",
+      "address": "Tabuelan, Cebu",
+      "department": "TWSP - Bread and Pastry Production NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-0019-025-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (Trainee: Rachel Tuico).",
+          "document_url": "documents/Batch-RQM49-0019/TUICO%20RACHEL/Image_00006.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-025-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Verified NSO/PSA Birth Certificate (Trainee: Rachel Tuico).",
+          "document_url": "documents/Batch-RQM49-0019/TUICO%20RACHEL/Image_00001.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-025-03",
+          "name": "Transcript of Records / Form 137 / Diploma / ALS Certificate (High School or College)",
+          "status": "submitted",
+          "remarks": "Pending submission of Transcript of Records / Form 137 / Diploma / ALS Certificate.",
+          "document_url": "documents/Batch-RQM49-0019/TUICO%20RACHEL/Image_00003.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-025-04",
+          "name": "1pc. Passport Size Picture (White Background, with collar, no eyeglasses)",
+          "status": "lacking",
+          "remarks": "Pending submission of 1pc. Passport Size Picture.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-025-05",
+          "name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+          "status": "lacking",
+          "remarks": "Pending submission of Valid ID (Government Issued) / Barangay Clearance / Cedula.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-0019-025-06",
+          "name": "Barangay Indigency / Certificate of Residency",
+          "status": "submitted",
+          "remarks": "Verified Barangay Indigency / Residency (Trainee: Rachel Tuico).",
+          "document_url": "documents/Batch-RQM49-0019/TUICO%20RACHEL/Image_00004.jpg",
+          "scanned_at": "Nov 27, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-0019-025-07",
+          "name": "Medical Certificate / Health Clearance",
+          "status": "submitted",
+          "remarks": "Verified Medical Certificate / Health Clearance (Trainee: Rachel Tuico).",
+          "document_url": "documents/Batch-RQM49-0019/TUICO%20RACHEL/Image_00005.jpg",
+          "scanned_at": "Nov 27, 2026"
+        }
+      ]
+    }
+  ]
+}

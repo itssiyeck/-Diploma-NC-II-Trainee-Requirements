@@ -1,0 +1,1856 @@
+{
+  "batch_number": "Batch-RQM49-0141",
+  "batch_name": "SECOND BATCH - TWSP 2025-0722-0141",
+  "department": "TWSP - Driving NC II",
+  "description": "Training for Work Scholarship Program (TWSP) Batch RQM49-2025-TWSP-0722-0141",
+  "total_students": 25,
+  "students": [
+    {
+      "student_id": "2025-RQM49-026",
+      "full_name": "Renan Becari",
+      "uli_number": "BMR-83-294-07022-001",
+      "email": "renan.becari@example.com",
+      "contact_no": "09123456701",
+      "address": "Looc/Dapdap, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-026-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: BMR-83-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/BECARI%20RENAN/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-026-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/BECARI%20RENAN/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-026-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency & Clearance (Dapdap) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/BECARI%20RENAN/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-026-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (Katibayan / High School Diploma) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/BECARI%20RENAN/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-026-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-026-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-026-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-027",
+      "full_name": "Shane Lee Becari",
+      "uli_number": "BSL-00-294-07022-001",
+      "email": "shanelee.becari@example.com",
+      "contact_no": "09123456702",
+      "address": "Dapdap, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 7,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-027-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: BSL-00-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/BECARI%20SHANE%20LEE/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-027-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official NSO Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/BECARI%20SHANE%20LEE/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-027-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification (Dapdap) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/BECARI%20SHANE%20LEE/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-027-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (Certificate of Graduation BSCrim, Cebu Roosevelt) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/BECARI%20SHANE%20LEE/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-027-05",
+          "name": "Valid Identification Card (School ID / Government PhilID)",
+          "status": "submitted",
+          "remarks": "Philippine National ID submitted.",
+          "document_url": "documents/Batch-RQM49-0141/BECARI%20SHANE%20LEE/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-027-06",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-027-07",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-027-09",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-028",
+      "full_name": "Almamie Branzuela",
+      "uli_number": "BDA-83-294-07022-001",
+      "email": "almamie.branzuela@example.com",
+      "contact_no": "09123456703",
+      "address": "Dapdap, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-028-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: BDA-83-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/BRANZUELA%20ALMAMIE/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-028-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "PSA Marriage Certificate & PSA Birth Certificate submitted.",
+          "document_url": "documents/Batch-RQM49-0141/BRANZUELA%20ALMAMIE/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-028-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency & Certification (Dapdap) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/BRANZUELA%20ALMAMIE/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-028-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-028-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-028-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-028-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-029",
+      "full_name": "Rei Iñiko Caayon",
+      "uli_number": "CRL-06-294-07022-001",
+      "email": "rei.caayon@example.com",
+      "contact_no": "09123456704",
+      "address": "Poblacion, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-029-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: CRL-06-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/CAAYON%20REI%20I%C3%91IKO/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-029-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/CAAYON%20REI%20I%C3%91IKO/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-029-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (Katibayan STEM San Remigio NHS) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/CAAYON%20REI%20I%C3%91IKO/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-029-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Clearance.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-029-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-029-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-029-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-030",
+      "full_name": "Hyzene Castillote",
+      "uli_number": "CMH-89-294-07022-001",
+      "email": "hyzene.castillote@example.com",
+      "contact_no": "09123456705",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "complete",
+      "lacking_count": 0,
+      "submitted_count": 8,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-030-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: CMH-89-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/CASTILLOTE%20HYZENE/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-030-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/CASTILLOTE%20HYZENE/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-030-03",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "submitted",
+          "remarks": "Official Medical Examination Certificate (RHU San Remigio - Fit for TESDA) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/CASTILLOTE%20HYZENE/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-030-04",
+          "name": "Diagnostic Result / Chest X-Ray",
+          "status": "submitted",
+          "remarks": "Official Diagnostic Result Chest X-Ray (LGU San Remigio) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/CASTILLOTE%20HYZENE/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-030-05",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (Official TOR BSCS Cebu Roosevelt) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/CASTILLOTE%20HYZENE/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-030-06",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/CASTILLOTE%20HYZENE/Image_00007.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-030-07",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-030-09",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-031",
+      "full_name": "Sarex Cyrano Cataluña Jr.",
+      "uli_number": "CSA-98-186-07022-001",
+      "email": "sarex.cataluna@example.com",
+      "contact_no": "09123456706",
+      "address": "Poblacion, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-031-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: CSA-98-186-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/CATALU%C3%91A%20JR.%20SAREX%20CYRANO/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-031-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official NSO Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/CATALU%C3%91A%20JR.%20SAREX%20CYRANO/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-031-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (College Diploma BSED Felipe R. Verallo) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/CATALU%C3%91A%20JR.%20SAREX%20CYRANO/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-031-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Clearance.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-031-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-031-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-031-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-032",
+      "full_name": "Mitzi Anne Cometa",
+      "uli_number": "CMC-88-294-07022-001",
+      "email": "mitzi.cometa@example.com",
+      "contact_no": "09123456707",
+      "address": "Maño, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-032-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: CMC-88-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/COMETA%20MITZI%20ANNE/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-032-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/COMETA%20MITZI%20ANNE/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-032-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification (Maño) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/COMETA%20MITZI%20ANNE/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-032-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (BS Nursing Diploma Southwestern University) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/COMETA%20MITZI%20ANNE/Image_00007.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-032-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-032-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-032-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-033",
+      "full_name": "Jessriel Cuambot",
+      "uli_number": "CJE-96-294-07022-001",
+      "email": "jessriel.cuambot@example.com",
+      "contact_no": "09123456708",
+      "address": "Poblacion, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-033-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: CJE-96-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/CUAMBOT%20JESSRIEL/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-033-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/CUAMBOT%20JESSRIEL/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-033-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency & Certification (Poblacion) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/CUAMBOT%20JESSRIEL/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-033-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-033-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-033-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-033-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-034",
+      "full_name": "Shiela Cuambot",
+      "uli_number": "CSA-86-294-07022-001",
+      "email": "shiela.cuambot@example.com",
+      "contact_no": "09123456709",
+      "address": "Poblacion, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-034-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: CSA-86-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/CUAMBOT%20SHIELA/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-034-02",
+          "name": "Valid Identification Card (School ID / Government PhilID)",
+          "status": "submitted",
+          "remarks": "LTO Driver's License submitted.",
+          "document_url": "documents/Batch-RQM49-0141/CUAMBOT%20SHIELA/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-034-03",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/CUAMBOT%20SHIELA/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-034-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification & Indigency (Poblacion) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/CUAMBOT%20SHIELA/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-034-05",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-034-06",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-034-07",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-034-09",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-035",
+      "full_name": "Cialyn Dagohoy",
+      "uli_number": "DCG-81-294-07022-001",
+      "email": "cialyn.dagohoy@example.com",
+      "contact_no": "09123456710",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-035-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: DCG-81-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/DAGOHOY%20CIALYN/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-035-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Birth Certificate & Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/DAGOHOY%20CIALYN/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-035-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/DAGOHOY%20CIALYN/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-035-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-035-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-035-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-035-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-036",
+      "full_name": "Arlene Demiar",
+      "uli_number": "DAC-86-294-07022-001",
+      "email": "arlene.demiar@example.com",
+      "contact_no": "09123456711",
+      "address": "Dapdap, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-036-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: DAC-86-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/DEMIAR%20ARLENE/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-036-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate & NSO Birth Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/DEMIAR%20ARLENE/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-036-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency (Dapdap) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/DEMIAR%20ARLENE/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-036-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-036-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-036-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-036-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-037",
+      "full_name": "Naian Espina",
+      "uli_number": "ENL-91-294-07022-001",
+      "email": "naian.espina@example.com",
+      "contact_no": "09123456712",
+      "address": "Poblacion, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-037-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: ENL-91-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/ESPINA%20NAIAN/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-037-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/ESPINA%20NAIAN/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-037-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (San Remigio NHS Certification) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/ESPINA%20NAIAN/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-037-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification (Poblacion) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/ESPINA%20NAIAN/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-037-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-037-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-037-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-038",
+      "full_name": "Teresita Gallosa",
+      "uli_number": "GTL-79-294-07022-001",
+      "email": "teresita.gallosa@example.com",
+      "contact_no": "09123456713",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-038-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: GTL-79-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/GALLOSA%20TERESITA/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-038-02",
+          "name": "Valid Identification Card (School ID / Government PhilID)",
+          "status": "submitted",
+          "remarks": "Philippine National ID submitted.",
+          "document_url": "documents/Batch-RQM49-0141/GALLOSA%20TERESITA/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-038-03",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate & Birth Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/GALLOSA%20TERESITA/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-038-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/GALLOSA%20TERESITA/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-038-05",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-038-06",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-038-07",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-038-09",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-039",
+      "full_name": "Keron Nailon",
+      "uli_number": "NKM-98-294-07022-001",
+      "email": "keron.nailon@example.com",
+      "contact_no": "09123456714",
+      "address": "Maño, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-039-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: NKM-98-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/NAILON%20KERON/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-039-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/NAILON%20KERON/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-039-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification & Indigency (Maño) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/NAILON%20KERON/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-039-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-039-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-039-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-039-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-040",
+      "full_name": "Juliet Rago",
+      "uli_number": "RJS-86-294-07022-001",
+      "email": "juliet.rago@example.com",
+      "contact_no": "09123456715",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-040-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: RJS-86-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/RAGO%20JULIET/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-040-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/RAGO%20JULIET/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-040-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/RAGO%20JULIET/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-040-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (Katibayan HS Diploma) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/RAGO%20JULIET/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-040-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-040-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-040-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-041",
+      "full_name": "Chona Sarsalejo",
+      "uli_number": "SCM-89-294-07022-001",
+      "email": "chona.sarsalejo@example.com",
+      "contact_no": "09123456716",
+      "address": "Dapdap, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-041-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: SCM-89-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/SARSALEJO%20CHONA/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-041-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official NSO Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/SARSALEJO%20CHONA/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-041-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency (Dapdap) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/SARSALEJO%20CHONA/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-041-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-041-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-041-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-041-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-042",
+      "full_name": "Je Ann Sinagbuhan",
+      "uli_number": "SJA-94-294-07022-001",
+      "email": "jeann.sinagbuhan@example.com",
+      "contact_no": "09123456717",
+      "address": "Dapdap, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-042-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: SJA-94-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/SINAGBUHAN%20JE%20ANN/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-042-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate & NSO Birth Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/SINAGBUHAN%20JE%20ANN/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-042-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency (Dapdap) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/SINAGBUHAN%20JE%20ANN/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-042-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-042-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-042-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-042-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-043",
+      "full_name": "Estela Sinangote",
+      "uli_number": "SEP-90-294-07022-001",
+      "email": "estela.sinangote@example.com",
+      "contact_no": "09123456718",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-043-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: SEP-90-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20ESTELA/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-043-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate & NSO Birth Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20ESTELA/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-043-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20ESTELA/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-043-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (College Diploma CTU BSED Home Economics) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20ESTELA/Image_00006.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-043-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-043-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-043-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-044",
+      "full_name": "Rose Ann Sinangote",
+      "uli_number": "SRA-01-294-07022-001",
+      "email": "roseann.sinangote@example.com",
+      "contact_no": "09123456719",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-044-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: SRA-01-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20ROSE%20ANN/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-044-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20ROSE%20ANN/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-044-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20ROSE%20ANN/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-044-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-044-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-044-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-044-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-045",
+      "full_name": "Vicenta Sinangote",
+      "uli_number": "SVR-81-294-07022-001",
+      "email": "vicenta.sinangote@example.com",
+      "contact_no": "09123456720",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-045-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: SVR-81-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20VICENTA/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-045-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Certificate of Live Birth verified.",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20VICENTA/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-045-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20VICENTA/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-045-04",
+          "name": "Valid Identification Card (School ID / Government PhilID)",
+          "status": "submitted",
+          "remarks": "COMELEC Voter's ID submitted.",
+          "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20VICENTA/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-045-05",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-045-06",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-045-07",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-045-09",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-046",
+      "full_name": "Jovie Sison",
+      "uli_number": "SJA-80-294-07022-001",
+      "email": "jovie.sison@example.com",
+      "contact_no": "09123456721",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 3,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-046-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: SJA-80-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/SISON%20JOVIE/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-046-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/SISON%20JOVIE/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-046-03",
+          "name": "Valid Identification Card (School ID / Government PhilID)",
+          "status": "submitted",
+          "remarks": "Unified Multi-Purpose ID (UMID Card) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/SISON%20JOVIE/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-046-04",
+          "name": "Barangay Certificate",
+          "status": "lacking",
+          "remarks": "Pending submission of Barangay Clearance.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-046-05",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-046-06",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-046-07",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-046-09",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-047",
+      "full_name": "Jonalyn Tulod",
+      "uli_number": "TJS-87-294-07022-001",
+      "email": "jonalyn.tulod@example.com",
+      "contact_no": "09123456722",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 7,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-047-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: TJS-87-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/TULOD%20JONALYN/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-047-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/TULOD%20JONALYN/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-047-03",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (College Diploma CNU BA Communication) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/TULOD%20JONALYN/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-047-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/TULOD%20JONALYN/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-047-05",
+          "name": "Valid Identification Card (School ID / Government PhilID)",
+          "status": "submitted",
+          "remarks": "Philippine National ID submitted.",
+          "document_url": "documents/Batch-RQM49-0141/TULOD%20JONALYN/Image_00006.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-047-06",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-047-07",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-047-09",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-048",
+      "full_name": "Renante Villordon",
+      "uli_number": "VRA-75-294-07022-001",
+      "email": "renante.villordon@example.com",
+      "contact_no": "09123456723",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 3,
+      "submitted_count": 5,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-048-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: VRA-75-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/VILLORDON%20RENANTE/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-048-02",
+          "name": "Valid Identification Card (School ID / Government PhilID)",
+          "status": "submitted",
+          "remarks": "LTO Driver's License submitted.",
+          "document_url": "documents/Batch-RQM49-0141/VILLORDON%20RENANTE/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-048-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/VILLORDON%20RENANTE/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-048-04",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "lacking",
+          "remarks": "Pending submission of PSA/NSO Birth Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-048-05",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-048-06",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-048-07",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-048-09",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-049",
+      "full_name": "Melnor Vistar",
+      "uli_number": "VMN-05-294-07022-001",
+      "email": "melnor.vistar@example.com",
+      "contact_no": "09123456724",
+      "address": "Maño, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 1,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-049-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: VMN-05-294-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/VISTAR%20MELNOR/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-049-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official Certificate of Live Birth (Davao City LCR) verified.",
+          "document_url": "documents/Batch-RQM49-0141/VISTAR%20MELNOR/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-049-03",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Certification (Maño) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/VISTAR%20MELNOR/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-049-04",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "submitted",
+          "remarks": "Academic credential (ALS Katunayan / Certificate) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/VISTAR%20MELNOR/Image_00004.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-049-05",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-049-06",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-049-08",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    },
+    {
+      "student_id": "2025-RQM49-050",
+      "full_name": "Joejean Zuñiga",
+      "uli_number": "ZJR-84-799-07022-001",
+      "email": "joejean.zuniga@example.com",
+      "contact_no": "09123456725",
+      "address": "Looc, San Remigio, Cebu",
+      "department": "TWSP - Driving NC II",
+      "overall_status": "incomplete",
+      "lacking_count": 2,
+      "submitted_count": 6,
+      "pending_count": 0,
+      "requirements": [
+        {
+          "id": "req-2025-RQM49-050-01",
+          "name": "TESDA Registration Form / Learners Profile Form (MIS 03-01)",
+          "status": "submitted",
+          "remarks": "Official MIS 03-01 verified (ULI: ZJR-84-799-07022-001).",
+          "document_url": "documents/Batch-RQM49-0141/ZU%C3%91IGA%20JOEJEAN/Image_00001.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-050-02",
+          "name": "Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)",
+          "status": "submitted",
+          "remarks": "Official PSA Marriage Certificate & Birth Certificate verified.",
+          "document_url": "documents/Batch-RQM49-0141/ZU%C3%91IGA%20JOEJEAN/Image_00002.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-050-03",
+          "name": "Valid Identification Card (School ID / Government PhilID)",
+          "status": "submitted",
+          "remarks": "Philippine National ID submitted.",
+          "document_url": "documents/Batch-RQM49-0141/ZU%C3%91IGA%20JOEJEAN/Image_00003.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-050-04",
+          "name": "Barangay Certificate",
+          "status": "submitted",
+          "remarks": "Barangay Indigency (Looc) submitted.",
+          "document_url": "documents/Batch-RQM49-0141/ZU%C3%91IGA%20JOEJEAN/Image_00005.jpg",
+          "scanned_at": "Nov 24, 2026"
+        },
+        {
+          "id": "req-2025-RQM49-050-05",
+          "name": "Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137",
+          "status": "lacking",
+          "remarks": "Pending submission of academic credentials (TOR/Diploma/Form 138).",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-050-06",
+          "name": "Medical Certificate for BPP, Driving & CSS NCII",
+          "status": "lacking",
+          "remarks": "Pending submission of RHU Medical Examination Certificate.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-050-07",
+          "name": "Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)",
+          "status": "submitted",
+          "remarks": "4 pcs passport-sized photos submitted in physical trainee folder.",
+          "document_url": null,
+          "scanned_at": null
+        },
+        {
+          "id": "req-2025-RQM49-050-09",
+          "name": "Long Brown Envelope (1pc) & Long White Folder (1pc)",
+          "status": "submitted",
+          "remarks": "1 pc Long Brown Envelope and 1 pc Long White Folder submitted for archiving.",
+          "document_url": null,
+          "scanned_at": null
+        }
+      ]
+    }
+  ]
+}
