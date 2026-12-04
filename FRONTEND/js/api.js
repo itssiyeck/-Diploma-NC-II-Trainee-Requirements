@@ -79,6 +79,21 @@
   // Only ever used as a local-development convenience fallback.
   const FALLBACK_API_URL = 'http://localhost:8000/api';
 
+  // APIs can return an error as a string, {"message": ...}, or (Vercel) a
+  // nested {"error": {"code", "message"}}. Always hand callers a string so a
+  // raw object can never be rendered by React.
+  const errorMessage = (value, fallback) => {
+    if (value === null || value === undefined || value === '') return fallback;
+    if (typeof value === 'string') return value;
+    if (typeof value === 'object') {
+      return errorMessage(value.message, null)
+        || errorMessage(value.error, null)
+        || errorMessage(value.msg, null)
+        || fallback;
+    }
+    return String(value);
+  };
+
   // ngrok's free tier answers browser-like requests with an HTML warning page.
   // This header opts API calls out of that interstitial. It is ignored by
   // Laravel and by any other host.
@@ -207,7 +222,7 @@
           body: JSON.stringify(batchData)
         });
         const data = await res.json();
-        if (!res.ok) return { error: data.error || data.message || 'Failed to create batch.' };
+        if (!res.ok) return { error: errorMessage(data && (data.error || data.message), 'Failed to create batch.') };
         return data;
       } catch (e) {
         return { error: e.message };
@@ -227,7 +242,7 @@
           body: JSON.stringify(trainerData)
         });
         const data = await res.json();
-        if (!res.ok) return { error: data.error || data.message || 'Failed to assign trainer.' };
+        if (!res.ok) return { error: errorMessage(data && (data.error || data.message), 'Failed to assign trainer.') };
         return data;
       } catch (e) {
         return { error: e.message };
@@ -333,7 +348,7 @@
         form.append('file', file);
         const res = await fetchWithFallback('/uploads', { method: 'POST', body: form });
         const data = await res.json();
-        if (!res.ok) return { error: data.error || data.message || 'Upload failed' };
+        if (!res.ok) return { error: errorMessage(data && (data.error || data.message), 'Upload failed') };
         return data;
       } catch (e) {
         return { error: e.message };
@@ -350,7 +365,7 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          return { error: data.error || 'Login failed' };
+          return { error: errorMessage(data && (data.error || data.message), 'Login failed') };
         }
         if (data.token) {
           try {
@@ -373,7 +388,7 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          return { error: data.error || 'Registration failed' };
+          return { error: errorMessage(data && (data.error || data.message), 'Registration failed') };
         }
         return data;
       } catch (e) {
@@ -396,7 +411,7 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          return { error: data.error || 'Failed to update password' };
+          return { error: errorMessage(data && (data.error || data.message), 'Failed to update password') };
         }
         return data;
       } catch (e) {
@@ -417,7 +432,7 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          return { error: data.error || 'Failed to reset password' };
+          return { error: errorMessage(data && (data.error || data.message), 'Failed to reset password') };
         }
         return data;
       } catch (e) {

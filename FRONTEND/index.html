@@ -1029,6 +1029,21 @@
         setAuthSuccess('');
         const emailClean = authEmail.trim().toLowerCase();
 
+        // A static deployment cannot reach Laravel on its own origin; without a
+        // configured API_BASE_URL the login request would hit Vercel's 404 page.
+        const host = (window.location.hostname || '').toLowerCase();
+        const isLocalHost = window.location.protocol === 'file:' ||
+          host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+        const configuredApiBase = window.__APP_CONFIG__ && window.__APP_CONFIG__.API_BASE_URL;
+        if (window.api && !isLocalHost && !configuredApiBase) {
+          setAuthError(
+            'This deployment has no backend URL configured. In Vercel -> Project Settings -> ' +
+            'Environment Variables, set API_BASE_URL to your ngrok HTTPS URL ending in /api, ' +
+            'then redeploy.'
+          );
+          return;
+        }
+
         // 1. Authenticate via live Laravel Backend API from src/services/api.js
         if (window.api) {
           setIsAuthenticating(true);
@@ -1066,9 +1081,13 @@
 
               triggerRedirect(sessionObj);
               return;
-            } else if (apiRes && apiRes.error) {
-              setIsAuthenticating(false);
-              setAuthError(apiRes.error);
+                          } else if (apiRes && apiRes.error) {
+                setIsAuthenticating(false);
+                setAuthError(
+                  typeof apiRes.error === 'string'
+                    ? apiRes.error
+                    : (apiRes.error && apiRes.error.message) || 'Login failed. Please try again.'
+                );
               setShakeError(true);
               setTimeout(() => setShakeError(false), 500);
               return;
@@ -4244,7 +4263,48 @@
       );
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    // Last-resort safety net: a render error used to unmount the whole portal
+    // and leave a blank white page. Show the error with a reload action instead.
+    class PortalErrorBoundary extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = { error: null };
+      }
+      static getDerivedStateFromError(error) {
+        return { error };
+      }
+      componentDidCatch(error, info) {
+        console.error('Portal render error:', error, info);
+      }
+      render() {
+        if (this.state.error) {
+          const message = String(this.state.error.message || this.state.error);
+          return (
+            <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50 text-slate-900">
+              <div className="w-full max-w-lg bg-white border border-red-200 rounded-2xl p-6 shadow-lg space-y-3 text-center">
+                <h1 className="text-lg font-bold">Something went wrong</h1>
+                <p className="text-xs text-slate-600">The portal could not render this page.</p>
+                <pre className="text-[11px] text-left text-red-700 bg-red-50 rounded-lg p-3 overflow-auto max-h-40 whitespace-pre-wrap">{message}</pre>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold"
+                >
+                  Reload
+                </button>
+              </div>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      <PortalErrorBoundary>
+        <App />
+      </PortalErrorBoundary>
+    );
   </script>
 
   <!-- Light / Dark Mode Toggle -->
