@@ -1,0 +1,3 @@
+<?php
+chdir(__DIR__ . '/BACKEND');
+require __DIR__ . '/BACKEND/artisan';

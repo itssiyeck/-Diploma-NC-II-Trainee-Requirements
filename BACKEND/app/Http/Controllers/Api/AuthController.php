@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Profile;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -27,14 +29,29 @@ class AuthController extends Controller
             return response()->json(['error' => 'Invalid credentials.'], 401);
         }
 
+        // Issue the bearer token privileged endpoints verify against ojt_db.
+        $token = Str::random(60);
+        DB::table('api_tokens')->where('profile_id', $profile->id)->delete();
+        DB::table('api_tokens')->insert([
+            'profile_id' => $profile->id,
+            'token' => $token,
+            'expires_at' => now()->addDays(7),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $isAdmin = in_array($profile->role, ['admin', 'super_admin'], true);
+
         return response()->json([
             'message' => 'Login successful',
+            'token' => $token,
             'user' => [
                 'id' => $profile->id,
                 'email' => $profile->email,
                 'full_name' => $profile->full_name,
                 'role' => $profile->role,
-                'is_admin' => ($profile->role === 'admin'),
+                'is_admin' => $isAdmin,
+                'is_super_admin' => ($profile->role === 'super_admin'),
             ]
         ]);
     }
@@ -153,6 +170,83 @@ class AuthController extends Controller
             'message' => 'Password reset successful! You can now sign in with your new password.',
             'email' => $profile->email,
             'full_name' => $profile->full_name
+        ]);
+    }
+
+    /**
+     * Send 6-digit OTP to registered Gmail address via Gmail SMTP
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $request->validate(['email' => 'required|email']);
+        $email = strtolower(trim($request->input('email')));
+
+        $profile = Profile::whereRaw('LOWER(email) = ?', [$email])->first();
+        if (!$profile) {
+            return response()->json(['error' => 'No registered account found with that Gmail address.'], 404);
+        }
+
+        $otp = (string) random_int(100000, 999999);
+
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $email],
+            ['token' => \Illuminate\Support\Facades\Hash::make($otp), 'created_at' => now()]
+        );
+
+        try {
+            \Illuminate\Support\Facades\Mail::raw(
+                "Hello {$profile->full_name},\n\nYour KM100 Requirements Portal password reset OTP is: {$otp}\n\nThis code expires in 15 minutes.",
+                function ($message) use ($email) {
+                    $message->to($email)->subject('KM100 Portal - Password Reset OTP');
+                }
+            );
+        } catch (\Throwable $e) {
+            return response()->json([
+                'error' => 'Failed to send OTP via Gmail SMTP. Please verify MAIL_USERNAME and MAIL_PASSWORD in BACKEND/.env.',
+                'details' => $e->getMessage()
+            ], 500);
+        }
+
+        return response()->json([
+            'message' => 'A 6-digit OTP has been sent to ' . $email . '. Please check your inbox.'
+        ]);
+    }
+
+    /**
+     * Verify OTP and update password in MySQL (ojt_db)
+     */
+    public function resetPasswordWithOtp(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|string|size:6',
+            'password' => 'required|string|min:6',
+        ]);
+
+        $email = strtolower(trim($request->input('email')));
+        $otp = trim($request->input('otp'));
+
+        $record = \Illuminate\Support\Facades\DB::table('password_reset_tokens')->where('email', $email)->first();
+        if (!$record || !\Illuminate\Support\Facades\Hash::check($otp, $record->token)) {
+            return response()->json(['error' => 'Invalid OTP code.'], 422);
+        }
+
+        if (now()->diffInMinutes($record->created_at) > 15) {
+            return response()->json(['error' => 'OTP code has expired. Please request a new one.'], 422);
+        }
+
+        $profile = Profile::whereRaw('LOWER(email) = ?', [$email])->first();
+        if (!$profile) {
+            return response()->json(['error' => 'Account not found.'], 404);
+        }
+
+        $profile->password = \Illuminate\Support\Facades\Hash::make($request->input('password'));
+        $profile->save();
+
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+        return response()->json([
+            'message' => 'Password updated successfully! You can now sign in with your new password.'
         ]);
     }
 }

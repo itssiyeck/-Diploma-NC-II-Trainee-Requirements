@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use App\Http\Controllers\Api\BatchController;
 use App\Http\Controllers\Api\InternController;
 use App\Http\Controllers\Api\RequirementController;
 use App\Http\Controllers\Api\AuthController;
@@ -39,14 +41,55 @@ Route::get('/health', function () {
     ]);
 });
 
-// Batch & student structure file route
-Route::get('/batches', function () {
-    $filePath = base_path('database/data/students_by_batch.json');
-    if (file_exists($filePath)) {
-        return response()->file($filePath, ['Content-Type' => 'application/json']);
-    }
-    return response()->json(['error' => 'Batch data file not found'], 404);
+// The seven prescribed requirement types, read live from MySQL.
+Route::get('/requirement-types', function () {
+    return response()->json(
+        DB::table('requirement_types')
+            ->orderBy('sort_order')
+            ->get(['id', 'slug', 'name', 'sort_order', 'default_remarks'])
+    );
 });
+
+// Batch registry + live counts, read live from MySQL. The dropdowns in the
+// portal and the sign-up form load their options from this endpoint.
+Route::get('/batches', [BatchController::class, 'index']);
+
+// Create a new student/trainee batch or trainer roster (Super Admin only).
+Route::post('/batches', [BatchController::class, 'store']);
+
+// Trainer roster (read) and assigning a trainer to a batch (Super Admin only).
+Route::get('/trainers', [BatchController::class, 'trainers']);
+Route::post('/trainers', [BatchController::class, 'storeTrainer']);
+
+// Suggested trainer document catalog + per-trainer compliance updates.
+Route::get('/trainer-requirement-types', [BatchController::class, 'trainerRequirementTypes']);
+Route::put('/trainer-requirements/{id}', [BatchController::class, 'updateTrainerRequirement']);
+
+// Store an uploaded scan and return the relative path saved in document_url.
+Route::post('/uploads', function (\Illuminate\Http\Request $request) {
+    $request->validate([
+        'file' => 'required|file|max:20480|mimes:jpg,jpeg,png,webp,gif,pdf',
+    ]);
+
+    $file = $request->file('file');
+    $folder = 'documents/uploads/' . now()->format('Ymd');
+    $target = public_path($folder);
+
+    if (!is_dir($target) && !mkdir($target, 0775, true) && !is_dir($target)) {
+        return response()->json(['error' => 'Could not create upload directory.'], 500);
+    }
+
+    $name = Str::uuid() . '.' . strtolower($file->getClientOriginalExtension() ?: 'bin');
+    $file->move($target, $name);
+
+    return response()->json([
+        'url' => $folder . '/' . $name,
+    ], 201);
+});
+
+// Forgot Password (Gmail SMTP OTP)
+Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/auth/reset-password-otp', [AuthController::class, 'resetPasswordWithOtp']);
 
 // Trainee / Intern routes
 Route::get('/interns/search', [InternController::class, 'search']);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Intern;
 use App\Models\Requirement;
+use App\Models\RequirementType;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -32,7 +33,7 @@ class InternController extends Controller
         $cleanBatch = str_ireplace('batch-', '', $batch);
         $withBatch = 'Batch-' . $cleanBatch;
 
-        $intern = Intern::with('requirements')
+        $intern = Intern::with('requirements.requirementType')
             ->where(function ($q) use ($batch, $searchBatch, $cleanBatch, $withBatch) {
                 $q->where('batch_number', 'LIKE', "%{$batch}%")
                   ->orWhere('batch_number', 'LIKE', "%{$searchBatch}%")
@@ -50,36 +51,9 @@ class InternController extends Controller
             ], 404);
         }
 
-        $lacking = $intern->requirements->where('status', 'lacking')->count();
-        $pending = $intern->requirements->where('status', 'pending')->count();
-        $submitted = $intern->requirements->where('status', 'submitted')->count();
-
-        $internData = [
-            'id' => $intern->id,
-            'full_name' => $intern->full_name,
-            'batch_number' => $intern->batch_number,
-            'student_id' => $intern->student_id,
-            'email' => $intern->email,
-            'department' => $intern->department,
-            'overall_status' => $intern->overall_status,
-            'lacking_count' => $lacking,
-            'pending_count' => $pending,
-            'submitted_count' => $submitted,
-            'requirements' => $intern->requirements->map(function ($req) {
-                return [
-                    'id' => $req->id,
-                    'name' => $req->requirement_name,
-                    'status' => $req->status,
-                    'remarks' => $req->remarks,
-                    'document_url' => $req->document_url,
-                    'scanned_at' => $req->scanned_at ? $req->scanned_at->format('M d, Y') : null,
-                ];
-            }),
-        ];
-
         return response()->json([
             'found' => true,
-            'data' => $internData
+            'data' => $this->internPayload($intern),
         ]);
     }
 
@@ -88,7 +62,7 @@ class InternController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Intern::with('requirements');
+        $query = Intern::with('requirements.requirementType');
 
         if ($request->has('batch') && !empty($request->query('batch'))) {
             $query->where('batch_number', 'LIKE', '%' . $request->query('batch') . '%');
@@ -96,17 +70,63 @@ class InternController extends Controller
 
         $interns = $query->orderBy('batch_number')->orderBy('full_name')->get();
 
-        return response()->json($interns);
+        return response()->json($interns->map(fn (Intern $intern) => $this->internPayload($intern))->values());
     }
 
     /**
-     * Create a new intern
+     * Serialise an intern in the exact shape the frontend expects. Requirement
+     * names, remarks and ordering all come from the requirement_types table.
+     */
+    private function internPayload(Intern $intern): array
+    {
+        $lacking = $intern->requirements->where('status', 'lacking')->count();
+        $pending = $intern->requirements->where('status', 'pending')->count();
+        $submitted = $intern->requirements->where('status', 'submitted')->count();
+
+        $requirements = $intern->requirements
+            ->sortBy(function (Requirement $req) {
+                $type = $req->requirementType;
+                return sprintf('%02d|%s', $type?->sort_order ?? 99, $req->id);
+            })
+            ->map(function (Requirement $req) {
+                $type = $req->requirementType;
+                return [
+                    'id' => $req->id,
+                    'requirement_type_id' => $req->requirement_type_id,
+                    'name' => $type?->name ?? $req->requirement_name,
+                    'status' => $req->status,
+                    'remarks' => $req->remarks,
+                    'document_url' => $req->document_url,
+                    'scanned_at' => $req->scanned_at ? $req->scanned_at->format('M d, Y') : null,
+                ];
+            })->values();
+
+        return [
+            'id' => $intern->id,
+            'full_name' => $intern->full_name,
+            'batch_number' => $intern->batch_number,
+            'school_year' => $intern->school_year,
+            'student_id' => $intern->student_id,
+            'email' => $intern->email,
+            'department' => $intern->department,
+            'overall_status' => $intern->overall_status,
+            'lacking_count' => $lacking,
+            'pending_count' => $pending,
+            'submitted_count' => $submitted,
+            'requirements' => $requirements,
+        ];
+    }
+
+    /**
+     * Create a new intern and seed the seven prescribed requirements straight
+     * from the requirement_types catalog.
      */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'full_name' => 'required|string|max:255',
             'batch_number' => 'required|string|max:50',
+            'school_year' => 'nullable|string|max:20',
             'student_id' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
             'department' => 'nullable|string|max:255',
@@ -115,37 +135,23 @@ class InternController extends Controller
 
         $intern = Intern::create($validated);
 
-        $isSmaw = str_contains(strtolower($validated['department'] ?? ''), 'smaw');
-        $medicalReq = $isSmaw 
-            ? 'Medical Certificate & Chest X-RAY for SMAW'
-            : 'Medical Certificate for BPP, Driving & CSS NCII';
-        $medicalRemarks = $isSmaw
-            ? 'Medical Certificate and Chest X-RAY are mandatory for SMAW welding trainees. Submit clinic findings.'
-            : 'Standard Medical Certificate required for BPP, Driving, and CSS NCII trainees. Submit physician clearance.';
+        $types = RequirementType::orderBy('sort_order')->get();
 
-        $defaultRequirements = [
-            ['name' => 'Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)', 'remarks' => 'Official NSO/PSA copy required. (For married women, submit Marriage Certificate)'],
-            ['name' => 'Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137', 'remarks' => 'Submit either Transcript of Records (TOR), Diploma, ALS Certificate, Form 138, or Form 137.'],
-            ['name' => 'Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)', 'remarks' => '4 pcs passport-sized photos with white background, collar, nametag, and signature.'],
-            ['name' => 'Barangay Certificate', 'remarks' => 'Current valid Barangay Certificate/Clearance of residency required.'],
-            ['name' => $medicalReq, 'remarks' => $medicalRemarks],
-            ['name' => 'Long Brown Envelope (1pc) & Long White Folder (1pc)', 'remarks' => 'Submit 1 pc Long Brown Envelope and 1 pc Long White Folder for document archiving.']
-        ];
-
-        foreach ($defaultRequirements as $item) {
+        foreach ($types as $type) {
             Requirement::create([
                 'intern_id' => $intern->id,
-                'requirement_name' => $item['name'],
+                'requirement_type_id' => $type->id,
+                'requirement_name' => $type->name,
                 'status' => 'lacking',
-                'remarks' => $item['remarks']
+                'remarks' => $type->default_remarks,
             ]);
         }
 
-        $intern->load('requirements');
+        $intern->load('requirements.requirementType');
 
         return response()->json([
             'message' => 'Intern registered successfully.',
-            'intern' => $intern
+            'intern' => $this->internPayload($intern),
         ], 201);
     }
 
@@ -163,6 +169,7 @@ class InternController extends Controller
         $validated = $request->validate([
             'full_name' => 'sometimes|string|max:255',
             'batch_number' => 'sometimes|string|max:50',
+            'school_year' => 'sometimes|nullable|string|max:20',
             'student_id' => 'sometimes|nullable|string|max:50',
             'department' => 'sometimes|nullable|string|max:255',
             'email' => 'sometimes|nullable|email',

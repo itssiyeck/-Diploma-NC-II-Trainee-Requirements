@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------------------
+# Environment / secrets
+# ---------------------------------------------------------------------------
+/BACKEND/.env
+/BACKEND/.env.*
+!/BACKEND/.env.example
+
+# ---------------------------------------------------------------------------
+# Laravel runtime & generated files
+# ---------------------------------------------------------------------------
+/BACKEND/storage/app/
+/BACKEND/storage/framework/cache/
+/BACKEND/storage/framework/sessions/
+/BACKEND/storage/framework/views/
+/BACKEND/storage/logs/
+/BACKEND/bootstrap/cache/*.php
+
+# ---------------------------------------------------------------------------
+# Generated document uploads / newly OCR-generated batch scans
+# ---------------------------------------------------------------------------
+/BACKEND/public/documents/uploads/
+/FRONTEND/documents/uploads/
+/BACKEND/public/documents/Batch-RQM49-0213/
+/BACKEND/public/documents/Batch-Sir-Bonifacio-CSS-BOGO-SO/
+/FRONTEND/documents/Batch-RQM49-0213/
+/FRONTEND/documents/Batch-Sir-Bonifacio-CSS-BOGO-SO/
+
+# ---------------------------------------------------------------------------
+# Tooling / local artifacts
+# ---------------------------------------------------------------------------
+/.freebuff/
+/BACKEND/scripts/__pycache__/
+*.pyc

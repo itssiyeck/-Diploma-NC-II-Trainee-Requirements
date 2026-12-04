@@ -18,6 +18,7 @@ class Requirement extends Model
     protected $fillable = [
         'id',
         'intern_id',
+        'requirement_type_id',
         'requirement_name',
         'status',
         'remarks',
@@ -42,5 +43,10 @@ class Requirement extends Model
     public function intern(): BelongsTo
     {
         return $this->belongsTo(Intern::class, 'intern_id', 'id');
+    }
+
+    public function requirementType(): BelongsTo
+    {
+        return $this->belongsTo(RequirementType::class, 'requirement_type_id', 'id');
     }
 }

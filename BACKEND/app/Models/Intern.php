@@ -19,6 +19,7 @@ class Intern extends Model
         'id',
         'full_name',
         'batch_number',
+        'school_year',
         'student_id',
         'email',
         'department',

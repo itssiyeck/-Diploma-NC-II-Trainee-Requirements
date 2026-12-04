@@ -22,9 +22,8 @@
     };
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- KM100 OJT Laravel API Service & Static Batch Data -->
+  <!-- KM100 OJT Laravel API Service (all student/requirement data comes from MySQL via /api) -->
   <script src="js/api.js"></script>
-  <script src="data/batch_data.js?v=20261125_clean_0124"></script>
   <!-- Production React & Babel Standalone (Local First with CDN Fallback) -->
   <script src="vendor/react.production.min.js"></script>
   <script>if (!window.React) document.write('<script src="https://unpkg.com/react@18/umd/react.production.min.js"><\/script>');</script>
@@ -226,6 +225,11 @@
     const BACKEND_DATABASE = 'MySQL (ojt_db)';
 
     function App() {
+      // These come live from MySQL through /api/requirement-types and /api/batches.
+      const [requirementTypes, setRequirementTypes] = useState([]);
+      const [trainerRequirementTypes, setTrainerRequirementTypes] = useState([]);
+      const [batchCatalog, setBatchCatalog] = useState([]);
+
       // THEME: System locked to Light Mode only
       const theme = 'light';
 
@@ -238,13 +242,11 @@
         document.documentElement.classList.remove('dark', 'dark-theme');
         document.body.classList.remove('dark', 'dark-theme');
         try {
-          // Clear any legacy mock or outdated data from browser storage
-          const db = localStorage.getItem('intern_database');
-          if (db && (db.includes('1x1 picture') || db.includes('intern-b1-1') || db.includes('Juan Dela Cruz') || db.includes('"RQM49-0213"') || db.includes('"RQM49-0212"') || !db.includes('Batch-RQM49-0141') || !db.includes('Batch-RQM49-0140') || !db.includes('Batch-RQM49-0142') || !db.includes('Batch-RQM49-0212') || !db.includes('Batch-RQM49-0213') || !db.includes('MIS 03-01'))) {
-            localStorage.removeItem('intern_database');
-          }
+          // Student/requirement data is never cached locally anymore; drop the
+          // old browser bundle cache and any legacy mock accounts.
+          localStorage.removeItem('intern_database');
           const u = localStorage.getItem('registered_users');
-          if (u && (u.includes('admin-1') || u.includes('user-1') || !u.includes('Batch-RQM49-0141') || !u.includes('Batch-RQM49-0140') || !u.includes('Batch-RQM49-0142') || !u.includes('Batch-RQM49-0212') || !u.includes('Batch-RQM49-0213'))) {
+          if (u && (u.includes('admin-1') || u.includes('user-1'))) {
             localStorage.removeItem('registered_users');
           }
         } catch (e) { }
@@ -344,7 +346,7 @@
       // Sign-Up Specific Fields
       const [signupName, setSignupName] = useState('');
       const [signupRole, setSignupRole] = useState('user');
-      const [signupBatch, setSignupBatch] = useState('Batch-RQM49-0027');
+      const [signupBatch, setSignupBatch] = useState('');
       const [signupStudentId, setSignupStudentId] = useState('');
       const [signupDept, setSignupDept] = useState('Technical Vocational');
       const [adminPasscode, setAdminPasscode] = useState('');
@@ -377,197 +379,271 @@
         }
       });
 
-      const [internDatabase, setInternDatabase] = useState(() => {
-        try {
-          const saved = localStorage.getItem('intern_database');
-          if (saved && !saved.includes('1x1 picture') && !saved.includes('intern-b1-1') && !saved.includes('"RQM49-0213"') && !saved.includes('"RQM49-0212"') && saved.includes('Batch-RQM49-0141') && saved.includes('Batch-RQM49-0140') && saved.includes('Batch-RQM49-0142') && saved.includes('Batch-RQM49-0212') && saved.includes('Batch-RQM49-0213') && saved.includes('MIS 03-01')) {
-            return JSON.parse(saved);
-          }
-        } catch (e) { }
-
-        if (window.KM100_INITIAL_BATCHES && Array.isArray(window.KM100_INITIAL_BATCHES.batches)) {
-          const all = [];
-          window.KM100_INITIAL_BATCHES.batches.forEach(b => {
-            if (Array.isArray(b.students)) {
-              b.students.forEach(s => all.push({ ...s, batch_number: b.batch_number }));
-            }
-          });
-          return all;
-        }
-        return [];
-      });
+      // MySQL is the only source of truth; start empty and hydrate from /api.
+      const [internDatabase, setInternDatabase] = useState([]);
       // Main Portal State
       const [batchNumber, setBatchNumber] = useState('');
+      const [trainerRoster, setTrainerRoster] = useState([]);
+
+      const fetchApiJson = async (path) => {
+        const bases = Array.from(new Set([
+          (window.api && window.api.baseUrl) ? window.api.baseUrl : '/api',
+          'http://127.0.0.1:8000/api',
+          'http://localhost/OJT/public/api',
+        ]));
+        for (const base of bases) {
+          try {
+            const res = await fetch(base + path);
+            if (res.ok) return await res.json();
+          } catch (_) { }
+        }
+        return null;
+      };
+
+      // Reads the batch registry, requirement types and trainer roster live from
+      // MySQL. Every dropdown is derived from this state, so re-running it after
+      // a batch is created refreshes the portal without any code changes.
+      const loadCatalog = async () => {
+        const [internData, types, batches, trainers, trainerTypes] = await Promise.all([
+          fetchApiJson('/interns'),
+          fetchApiJson('/requirement-types'),
+          fetchApiJson('/batches'),
+          fetchApiJson('/trainers'),
+          fetchApiJson('/trainer-requirement-types'),
+        ]);
+
+        const list = Array.isArray(internData)
+          ? internData
+          : (internData && Array.isArray(internData.data) ? internData.data : []);
+        setInternDatabase(list);
+
+        if (Array.isArray(types)) {
+          setRequirementTypes(types);
+          setNewBatchStudentReqIds(ids => (ids.length ? ids : types.map(type => type.id)));
+        }
+        if (batches && Array.isArray(batches.batches)) setBatchCatalog(batches.batches);
+        if (Array.isArray(trainers)) setTrainerRoster(trainers);
+        if (Array.isArray(trainerTypes)) {
+          setTrainerRequirementTypes(trainerTypes);
+          setNewBatchTrainerReqIds(ids => (ids.length ? ids : trainerTypes.map(type => type.id)));
+        }
+      };
+
+      useEffect(() => {
+        loadCatalog();
+      }, []);
+
       const [fullName, setFullName] = useState('');
       const [showFullNameDropdown, setShowFullNameDropdown] = useState(false);
       const [showBatchDropdown, setShowBatchDropdown] = useState(false);
       const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+      const [showCreateBatchModal, setShowCreateBatchModal] = useState(false);
+      const [newBatchNumber, setNewBatchNumber] = useState('');
+      const [newBatchDept, setNewBatchDept] = useState('TWSP - Bread and Pastry Production NC II');
+      const [newBatchName, setNewBatchName] = useState('');
+      const [newBatchSchoolYear, setNewBatchSchoolYear] = useState('');
+      const [isCreatingBatch, setIsCreatingBatch] = useState(false);
+      const [createBatchMsg, setCreateBatchMsg] = useState('');
+      const [createBatchError, setCreateBatchError] = useState('');
+      const [newBatchKind, setNewBatchKind] = useState('student');
+      const [newBatchSchedule, setNewBatchSchedule] = useState('Ongoing');
+      const [newBatchTrainer, setNewBatchTrainer] = useState('');
+      const [newStudents, setNewStudents] = useState([{ full_name: '', student_id: '', email: '', school_year: '' }]);
+      const [newTrainers, setNewTrainers] = useState([{ full_name: '', email: '', specialization: '' }]);
+      const [assignBatchTarget, setAssignBatchTarget] = useState('');
 
-      // Available Batches for Dropdown Selection
-      // Available Batches for Dropdown Selection
-      const availableBatches = useMemo(() => {
-        const canonicalBatches = [
-          {
-            batch_number: 'Batch-RQM49-0021',
-            batch_name: 'TWSP 2025-0722-0021 (BPP NC II)',
-            department: 'TWSP - Bread and Pastry Production NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0024',
-            batch_name: 'TWSP 2025-0722-0024 (BPP NC II)',
-            department: 'TWSP - Bread and Pastry Production NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0025',
-            batch_name: 'TWSP 2025-0722-0025 (BPP NC II)',
-            department: 'TWSP - Bread and Pastry Production NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0026',
-            batch_name: 'TWSP 2025-0722-0026 (BPP NC II)',
-            department: 'TWSP - Bread and Pastry Production NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0030',
-            batch_name: 'TWSP 2025-0722-0030 (BPP NC II)',
-            department: 'TWSP - Bread and Pastry Production NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0027',
-            batch_name: 'FIRST BATCH - TWSP 2025-0722-0027',
-            department: 'TWSP - Bread and Pastry Production NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0028',
-            batch_name: 'TWSP 2025-0722-0028 (BPP NC II)',
-            department: 'TWSP - Bread and Pastry Production NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0029',
-            batch_name: 'TWSP 2025-0722-0029 (BPP NC II)',
-            department: 'TWSP - Bread and Pastry Production NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0139',
-            batch_name: 'TWSP 2025-0722-0139 (Driving NC II)',
-            department: 'TWSP - Driving NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0141',
-            batch_name: 'SECOND BATCH - TWSP 2025-0722-0141',
-            department: 'TWSP - Driving NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0140',
-            batch_name: 'THIRD BATCH - TWSP 2025-0722-0140',
-            department: 'TWSP - Driving NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0142',
-            batch_name: 'FOURTH BATCH - TWSP 2025-0722-0142',
-            department: 'TWSP - Driving NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0212',
-            batch_name: 'Batch-RQM49-0212 - TWSP 2025-0722-0212 (SMAW NC II)',
-            department: 'TWSP - Shielded Metal Arc Welding (SMAW) NC II'
-          },
-          {
-            batch_number: 'Batch-RQM49-0213',
-            batch_name: 'Batch-RQM49-0213 - TWSP 2025-07022-0213 (SMAW NC II)',
-            department: 'TWSP - Shielded Metal Arc Welding (SMAW) NC II'
-          },
-          {
-            batch_number: 'Batch-Sir Bonifacio CSS BOGO SO',
-            batch_name: 'Sir Bonifacio CSS BOGO SO',
-            department: 'CSS NC II (Bogo SO)'
+      // Requirement definitions are hydrated from ojt_db through /api, never
+      // hardcoded here. The selected ids + custom names are sent on create.
+      const [newBatchStudentReqIds, setNewBatchStudentReqIds] = useState([]);
+      const [newBatchCustomStudentReqs, setNewBatchCustomStudentReqs] = useState([]);
+      const [studentReqDraft, setStudentReqDraft] = useState('');
+      const [newBatchTrainerReqIds, setNewBatchTrainerReqIds] = useState([]);
+      const [newBatchCustomTrainerReqs, setNewBatchCustomTrainerReqs] = useState([]);
+      const [trainerReqDraft, setTrainerReqDraft] = useState('');
+
+      const updateBatchRow = (setter, index, field, value) => {
+        setter(rows => rows.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
+      };
+      const addBatchRow = (setter, emptyRow) => {
+        setter(rows => [...rows, { ...emptyRow }]);
+      };
+      const removeBatchRow = (setter, index) => {
+        setter(rows => (rows.length === 1 ? rows : rows.filter((_, i) => i !== index)));
+      };
+
+      const toggleRequirementId = (setter, id) => {
+        setter(ids => (
+          ids.some(existing => String(existing) === String(id))
+            ? ids.filter(existing => String(existing) !== String(id))
+            : [...ids, id]
+        ));
+      };
+
+      const openCreateBatchModal = () => {
+        setCreateBatchMsg('');
+        setCreateBatchError('');
+        setShowCreateBatchModal(true);
+        setNewBatchStudentReqIds((requirementTypes || []).map(type => type.id));
+        setNewBatchCustomStudentReqs([]);
+        setStudentReqDraft('');
+        setNewBatchTrainerReqIds((trainerRequirementTypes || []).map(type => type.id));
+        setNewBatchCustomTrainerReqs([]);
+        setTrainerReqDraft('');
+      };
+
+      const commitCustomRequirement = (value, catalog, selectedIds, setSelectedIds, customNames, setCustomNames, setDraft) => {
+        const name = (value || '').trim();
+        if (!name) return;
+
+        const catalogMatch = (catalog || []).find(type => String(type.name || '').toLowerCase() === name.toLowerCase());
+        if (catalogMatch) {
+          if (!selectedIds.some(id => String(id) === String(catalogMatch.id))) {
+            setSelectedIds(ids => [...ids, catalogMatch.id]);
           }
+        } else if (!customNames.some(existing => existing.toLowerCase() === name.toLowerCase())) {
+          setCustomNames(names => [...names, name]);
+        }
+        setDraft('');
+      };
+
+      const addStudentRequirement = () => commitCustomRequirement(
+        studentReqDraft,
+        requirementTypes,
+        newBatchStudentReqIds,
+        setNewBatchStudentReqIds,
+        newBatchCustomStudentReqs,
+        setNewBatchCustomStudentReqs,
+        setStudentReqDraft
+      );
+
+      const addTrainerRequirement = () => commitCustomRequirement(
+        trainerReqDraft,
+        trainerRequirementTypes,
+        newBatchTrainerReqIds,
+        setNewBatchTrainerReqIds,
+        newBatchCustomTrainerReqs,
+        setNewBatchCustomTrainerReqs,
+        setTrainerReqDraft
+      );
+
+      const requirementDraftKeyDown = (event, addFn) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          addFn();
+        }
+      };
+
+      const buildRequirementPayload = (catalog, selectedIds, customNames, idKey) => {
+        const selected = (selectedIds || []).map(id => {
+          const match = (catalog || []).find(type => String(type.id) === String(id));
+          return match ? { [idKey]: match.id, name: match.name } : null;
+        }).filter(Boolean);
+
+        return [
+          ...selected,
+          ...(customNames || []).map(name => ({ name })),
         ];
+      };
 
+      // Add the trainers listed in the modal to a batch that already exists.
+      const assignTrainersToExisting = async () => {
+        setCreateBatchError('');
+        setCreateBatchMsg('');
+
+        const rows = newTrainers.filter(t => t.full_name.trim());
+        if (!assignBatchTarget) {
+          setCreateBatchError('Select the existing batch first.');
+          return;
+        }
+        if (!rows.length) {
+          setCreateBatchError('Add at least one trainer name.');
+          return;
+        }
+        if (!window.api || !window.api.assignTrainer) {
+          setCreateBatchError('API client unavailable.');
+          return;
+        }
+
+        setIsCreatingBatch(true);
+        let failed = 0;
+        let firstError = '';
+        const trainerRequirements = buildRequirementPayload(
+          trainerRequirementTypes,
+          newBatchTrainerReqIds,
+          newBatchCustomTrainerReqs,
+          'trainer_requirement_type_id'
+        );
+
+        for (const trainer of rows) {
+          const res = await window.api.assignTrainer({
+            batch_number: assignBatchTarget,
+            full_name: trainer.full_name.trim(),
+            email: trainer.email.trim() || undefined,
+            specialization: trainer.specialization.trim() || undefined,
+            trainer_requirements: trainerRequirements
+          });
+          if (!res || res.error) {
+            failed += 1;
+            firstError = firstError || (res && res.error) || 'Failed to assign trainer.';
+          }
+        }
+
+        setIsCreatingBatch(false);
+
+        if (failed) {
+          setCreateBatchError(firstError);
+          return;
+        }
+
+        setCreateBatchMsg(`${rows.length} trainer account(s) assigned to ${assignBatchTarget}.`);
+        setNewTrainers([{ full_name: '', email: '', specialization: '' }]);
+        setAssignBatchTarget('');
+        await loadCatalog();
+      };
+
+      // Available Batches for Dropdown Selection (MySQL-backed batch registry)
+      const availableBatches = useMemo(() => {
         const map = new Map();
-        canonicalBatches.forEach(b => map.set(b.batch_number, b));
-
-        if (window.KM100_INITIAL_BATCHES && Array.isArray(window.KM100_INITIAL_BATCHES.batches)) {
-          window.KM100_INITIAL_BATCHES.batches.forEach(b => {
-            if (b.batch_number) {
-              const num = b.batch_number.trim();
-              if (num === 'RQM49-0213' || num === 'RQM49-0212' || num === '0213' || num === '0212' || num === 'Batch-RQM49-0124' || num === 'RQM49-0124' || num === '0124') return;
-              if (!map.has(num)) {
-                map.set(num, {
-                  batch_number: num,
-                  batch_name: b.batch_name || num,
-                  department: b.department || b.batch_name || ''
-                });
-              }
-            }
-          });
-        }
-
-        if (Array.isArray(internDatabase)) {
-          internDatabase.forEach(i => {
-            if (i.batch_number) {
-              const num = i.batch_number.trim();
-              if (num === 'RQM49-0213' || num === 'RQM49-0212' || num === '0213' || num === '0212' || num === 'Batch-RQM49-0124' || num === 'RQM49-0124' || num === '0124') return;
-              if (!map.has(num)) {
-                map.set(num, {
-                  batch_number: num,
-                  batch_name: num,
-                  department: i.department || ''
-                });
-              }
-            }
-          });
-        }
-
-        map.delete('Batch-RQM49-0124');
-        map.delete('RQM49-0124');
-        map.delete('0124');
-        map.delete('RQM49-0213');
-        map.delete('RQM49-0212');
-        map.delete('0213');
-        map.delete('0212');
-
-        return Array.from(map.values()).filter(b => {
-          const bn = (b.batch_number || '').trim();
-          return bn !== 'Batch-RQM49-0124' && bn !== 'RQM49-0124' && bn !== '0124' && bn !== 'RQM49-0213' && bn !== 'RQM49-0212' && bn !== '0213' && bn !== '0212';
+        (batchCatalog || []).forEach(b => {
+          if (b && b.batch_number) {
+            map.set(b.batch_number, {
+              batch_number: b.batch_number,
+              batch_name: b.batch_name || b.batch_number,
+              department: b.department || ''
+            });
+          }
         });
-      }, [internDatabase]);
+        (internDatabase || []).forEach(i => {
+          if (i.batch_number && !map.has(i.batch_number)) {
+            map.set(i.batch_number, {
+              batch_number: i.batch_number,
+              batch_name: i.batch_number,
+              department: i.department || ''
+            });
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => (a.batch_number || '').localeCompare(b.batch_number || ''));
+      }, [batchCatalog, internDatabase]);
 
       // Available Students for Dropdown Selection (scoped to selected batch or full list)
       const availableStudents = useMemo(() => {
         let list = [];
-        if (batchNumber && window.KM100_INITIAL_BATCHES && Array.isArray(window.KM100_INITIAL_BATCHES.batches)) {
-          const normalizedBatch = batchNumber.replace('0124', '0142').replace('RQM49-0212', 'Batch-RQM49-0212').replace('Batch-RQM49-0213', 'RQM49-0213').trim().toLowerCase();
-          const matchBatch = window.KM100_INITIAL_BATCHES.batches.find(
-            b => b.batch_number && (b.batch_number.toLowerCase() === batchNumber.trim().toLowerCase() || b.batch_number.toLowerCase() === normalizedBatch)
-          );
-          if (matchBatch && Array.isArray(matchBatch.students)) {
-            list = matchBatch.students.map(s => ({ ...s, batch_number: matchBatch.batch_number }));
-          }
+        if (batchNumber && Array.isArray(internDatabase)) {
+          const target = batchNumber.trim().toLowerCase();
+          list = internDatabase.filter(i => i.batch_number && i.batch_number.trim().toLowerCase() === target);
         }
-        if (list.length === 0 && batchNumber && Array.isArray(internDatabase)) {
-          const normalizedBatch = batchNumber.replace('0124', '0142').replace('RQM49-0212', 'Batch-RQM49-0212').replace('Batch-RQM49-0213', 'RQM49-0213').trim().toLowerCase();
-          list = internDatabase.filter(
-            i => i.batch_number && (i.batch_number.toLowerCase() === batchNumber.trim().toLowerCase() || i.batch_number.toLowerCase() === normalizedBatch)
-          );
-        }
-        if (list.length === 0) {
-          if (window.KM100_INITIAL_BATCHES && Array.isArray(window.KM100_INITIAL_BATCHES.batches)) {
-            window.KM100_INITIAL_BATCHES.batches.forEach(b => {
-              if (Array.isArray(b.students)) {
-                b.students.forEach(s => list.push({ ...s, batch_number: b.batch_number }));
-              }
-            });
-          }
-          if (list.length === 0 && Array.isArray(internDatabase)) {
-            list = [...internDatabase];
-          }
+        if (list.length === 0 && Array.isArray(internDatabase)) {
+          list = [...internDatabase];
         }
         return list.sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
       }, [batchNumber, internDatabase]);
       const [isSearching, setIsSearching] = useState(false);
       const [hasSearched, setHasSearched] = useState(false);
       const [searchResult, setSearchResult] = useState(null);
+      const availableRequirementTypes = useMemo(() => {
+        const names = new Set((searchResult?.requirements || []).map(r => r.name));
+        return requirementTypes.filter(t => !names.has(t.name));
+      }, [requirementTypes, searchResult]);
       const [selectedDocument, setSelectedDocument] = useState(null);
       const [activeFilter, setActiveFilter] = useState('all');
 
@@ -609,6 +685,7 @@
 
       const [showAddReqModal, setShowAddReqModal] = useState(false);
       const [newReqName, setNewReqName] = useState('');
+      const [newReqTypeId, setNewReqTypeId] = useState('');
       const [newReqStatus, setNewReqStatus] = useState('lacking');
       const [newReqRemarks, setNewReqRemarks] = useState('');
 
@@ -632,32 +709,12 @@
             }
           }).catch(() => { });
         }
-        if (window.api && window.api.getBatches) {
-          window.api.getBatches().then(batchRes => {
-            if (batchRes && Array.isArray(batchRes.batches)) {
-              const allStudents = [];
-              batchRes.batches.forEach(b => {
-                if (Array.isArray(b.students)) {
-                  b.students.forEach(s => {
-                    allStudents.push({ ...s, batch_number: b.batch_number });
-                  });
-                }
-              });
-              if (allStudents.length > 0) {
-                setInternDatabase(allStudents);
-                try {
-                  localStorage.setItem('intern_database', JSON.stringify(allStudents));
-                } catch (e) { }
-              }
-            }
-          }).catch(() => { });
-        }
       }, []);
 
       // Lock background scrolling and keep viewport centered whenever any modal opens
       useEffect(() => {
         const isAnyModalOpen = Boolean(
-          showEditInternModal || showEditReqModal || showAddReqModal || selectedDocument || showBackendModal || showChangePasswordModal || showForgotPasswordModal
+          showEditInternModal || showEditReqModal || showAddReqModal || selectedDocument || showBackendModal || showChangePasswordModal || showForgotPasswordModal || showLogoutConfirm
         );
         if (isAnyModalOpen) {
           document.body.style.overflow = 'hidden';
@@ -667,7 +724,15 @@
         return () => {
           document.body.style.overflow = '';
         };
-      }, [showEditInternModal, showEditReqModal, showAddReqModal, selectedDocument, showBackendModal, showChangePasswordModal]);
+      }, [showEditInternModal, showEditReqModal, showAddReqModal, selectedDocument, showBackendModal, showChangePasswordModal, showForgotPasswordModal, showLogoutConfirm]);
+
+      // Escape closes the logout confirmation cleanly.
+      useEffect(() => {
+        if (!showLogoutConfirm) return;
+        const onKey = (event) => { if (event.key === 'Escape') setShowLogoutConfirm(false); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [showLogoutConfirm]);
 
       // Search result active listener
       useEffect(() => { }, [searchResult]);
@@ -972,6 +1037,12 @@
                 }
               } catch (_) { }
 
+              if (apiRes.token) {
+                try {
+                  localStorage.setItem('auth_token', apiRes.token);
+                } catch (e) { }
+              }
+
               const sessionObj = {
                 id: u.id,
                 role: u.role,
@@ -979,7 +1050,8 @@
                 name: u.full_name || u.email.split('@')[0],
                 batch: userBatch,
                 student_id: userStudentId,
-                is_admin: u.is_admin || (u.role === 'admin')
+                is_admin: u.is_admin || u.role === 'admin' || u.role === 'super_admin',
+                is_super_admin: u.is_super_admin === true || u.role === 'super_admin'
               };
 
               triggerRedirect(sessionObj);
@@ -1015,7 +1087,8 @@
             name: user.name,
             batch: user.batch || '',
             student_id: user.student_id || '',
-            is_admin: user.role === 'admin'
+            is_admin: user.role === 'admin' || user.role === 'super_admin',
+            is_super_admin: user.role === 'super_admin'
           };
           setIsAuthenticating(true);
           setTimeout(() => {
@@ -1099,88 +1172,12 @@
           localStorage.setItem('registered_users', JSON.stringify(updatedUsers));
         } catch (_) { }
 
-        // If registered as student, initialize their record and requirements checklist locally
-        if (signupRole === 'user') {
-          const isSmawLocal = (signupDept || '').toLowerCase().includes('smaw');
-          const localMedReqName = isSmawLocal
-            ? 'Medical Certificate & Chest X-RAY for SMAW'
-            : 'Medical Certificate for BPP, Driving & CSS NCII';
-          const localMedReqRemarks = isSmawLocal
-            ? 'Medical Certificate and Chest X-RAY are mandatory for SMAW welding trainees. Submit clinic findings.'
-            : 'Standard Medical Certificate required for BPP, Driving, and CSS NCII trainees. Submit physician clearance.';
-
-          const newStudentEntry = {
-            id: newUserId,
-            full_name: signupName.trim(),
-            batch_number: signupBatch.trim(),
-            student_id: signupStudentId.trim() || `ID-${Date.now().toString().slice(-4)}`,
-            email: emailClean,
-            department: signupDept.trim(),
-            overall_status: 'incomplete',
-            requirements: [
-              {
-                id: 'req-' + Date.now() + '-0',
-                name: 'TESDA Registration Form / Learners Profile Form (MIS 03-01)',
-                status: 'lacking',
-                remarks: 'Official TESDA MIS 03-01 Learners Profile Form required.',
-                document_url: null,
-                scanned_at: null
-              },
-              {
-                id: 'req-' + Date.now() + '-1',
-                name: 'Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)',
-                status: 'lacking',
-                remarks: 'Official NSO/PSA copy required. (For married women, submit Marriage Certificate)',
-                document_url: null,
-                scanned_at: null
-              },
-              {
-                id: 'req-' + Date.now() + '-2',
-                name: 'Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137',
-                status: 'lacking',
-                remarks: 'Submit either Transcript of Records (TOR), Diploma, ALS Certificate, Form 138, or Form 137.',
-                document_url: null,
-                scanned_at: null
-              },
-              {
-                id: 'req-' + Date.now() + '-3',
-                name: 'Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)',
-                status: 'lacking',
-                remarks: '4 pcs passport-sized photos with white background, collar, nametag, and signature.',
-                document_url: null,
-                scanned_at: null
-              },
-              {
-                id: 'req-' + Date.now() + '-5',
-                name: 'Barangay Certificate',
-                status: 'lacking',
-                remarks: 'Current valid Barangay Certificate/Clearance of residency required.',
-                document_url: null,
-                scanned_at: null
-              },
-              {
-                id: 'req-' + Date.now() + '-6',
-                name: localMedReqName,
-                status: 'lacking',
-                remarks: localMedReqRemarks,
-                document_url: null,
-                scanned_at: null
-              },
-              {
-                id: 'req-' + Date.now() + '-7',
-                name: 'Long Brown Envelope (1pc) & Long White Folder (1pc)',
-                status: 'lacking',
-                remarks: 'Submit 1 pc Long Brown Envelope and 1 pc Long White Folder for document archiving.',
-                document_url: null,
-                scanned_at: null
-              }
-            ]
-          };
-
-          const updatedDatabase = [newStudentEntry, ...internDatabase];
-          setInternDatabase(updatedDatabase);
+        // The backend already created the intern and its seven requirements in
+        // MySQL, so just reload the live list instead of fabricating local rows.
+        if (signupRole === 'user' && window.api && window.api.listInterns) {
           try {
-            localStorage.setItem('intern_database', JSON.stringify(updatedDatabase));
+            const live = await window.api.listInterns();
+            if (Array.isArray(live)) setInternDatabase(live);
           } catch (_) { }
         }
 
@@ -1205,13 +1202,18 @@
           localStorage.removeItem('auth_token');
           sessionStorage.clear();
           if (window.api && typeof window.api.logout === 'function') {
-            window.api.logout().catch(() => {});
+            window.api.logout().catch(() => { });
           }
-        } catch (_) {}
+        } catch (_) { }
         setShowLogoutConfirm(false);
         setShowBatchDropdown(false);
         setShowFullNameDropdown(false);
         setShowChangePasswordModal(false);
+        setShowBackendModal(false);
+        setShowEditInternModal(false);
+        setShowEditReqModal(false);
+        setShowAddReqModal(false);
+        setSelectedDocument(null);
         setCurrentUser(null);
         setSearchResult(null);
         setHasSearched(false);
@@ -1219,6 +1221,11 @@
         setFullName('');
         setRedirectingUser(null);
         navigateTo('login');
+      };
+
+      const handleConfirmLogout = () => {
+        setShowLogoutConfirm(false);
+        handleLogout();
       };
 
       // SEARCH FUNCTION
@@ -1348,7 +1355,6 @@
         setSearchResult(updatedIntern);
         const updatedList = internDatabase.map(item => (item.id === searchResult.id ? updatedIntern : item));
         setInternDatabase(updatedList);
-        localStorage.setItem('intern_database', JSON.stringify(updatedList));
 
         // Sync to Laravel Backend via window.api (frontend/src/services/api.js)
         if (window.api && searchResult && searchResult.id) {
@@ -1468,7 +1474,6 @@
         setSearchResult(updatedIntern);
         const updatedList = internDatabase.map(item => (item.id === searchResult.id ? updatedIntern : item));
         setInternDatabase(updatedList);
-        localStorage.setItem('intern_database', JSON.stringify(updatedList));
 
         if (window.api && editingReq && editingReq.id) {
           try {
@@ -1485,42 +1490,55 @@
         alert('Requirement status & remarks updated by Administrator!');
       };
 
-      // ADMIN ADD REQUIREMENT
-      const handleSaveAddRequirement = (e) => {
+      // ADMIN ADD REQUIREMENT (only the seven DB catalog types are allowed)
+      const handleSaveAddRequirement = async (e) => {
         e.preventDefault();
-        if (!newReqName.trim()) return;
+        if (!searchResult) return;
 
-        const newReqItem = {
-          id: 'req-' + Date.now(),
-          name: newReqName.trim(),
-          status: newReqStatus,
-          remarks: newReqRemarks.trim(),
-          document_url: null,
-          scanned_at: newReqStatus === 'submitted' ? new Date().toLocaleDateString() : null
-        };
-
-        const updatedReqs = [...searchResult.requirements, newReqItem];
-        const updatedIntern = { ...searchResult, requirements: updatedReqs };
-        setSearchResult(updatedIntern);
-        const updatedList = internDatabase.map(item => (item.id === searchResult.id ? updatedIntern : item));
-        setInternDatabase(updatedList);
-        localStorage.setItem('intern_database', JSON.stringify(updatedList));
-
-        if (window.api && searchResult && searchResult.id) {
-          try {
-            window.api.addRequirement(searchResult.id, {
-              requirement_name: newReqName.trim(),
-              status: newReqStatus,
-              remarks: newReqRemarks.trim()
-            });
-          } catch (e) {
-            console.warn("Laravel add requirement sync:", e);
-          }
+        const type = requirementTypes.find(t => String(t.id) === String(newReqTypeId));
+        if (!type) {
+          alert('Please choose one of the prescribed requirement types.');
+          return;
         }
-        setShowAddReqModal(false);
-        setNewReqName('');
-        setNewReqRemarks('');
-        alert('New requirement added to candidate checklist!');
+
+        try {
+          const apiRes = window.api && searchResult.id
+            ? await window.api.addRequirement(searchResult.id, {
+                requirement_type_id: type.id,
+                status: newReqStatus,
+                remarks: newReqRemarks.trim() || type.default_remarks || ''
+              })
+            : null;
+
+          if (apiRes && apiRes.error) {
+            alert(apiRes.error);
+            return;
+          }
+
+          const newReqItem = (apiRes && apiRes.requirement) || {
+            id: 'req-' + Date.now(),
+            requirement_type_id: type.id,
+            name: type.name,
+            status: newReqStatus,
+            remarks: newReqRemarks.trim() || type.default_remarks || '',
+            document_url: null,
+            scanned_at: newReqStatus === 'submitted' ? new Date().toLocaleDateString() : null
+          };
+
+          const updatedReqs = [...searchResult.requirements, newReqItem];
+          const updatedIntern = { ...searchResult, requirements: updatedReqs };
+          setSearchResult(updatedIntern);
+          const updatedList = internDatabase.map(item => (item.id === searchResult.id ? updatedIntern : item));
+          setInternDatabase(updatedList);
+
+          setShowAddReqModal(false);
+          setNewReqName('');
+          setNewReqTypeId('');
+          setNewReqRemarks('');
+          alert('Prescribed requirement added to candidate checklist!');
+        } catch (err) {
+          alert('Failed to add requirement: ' + (err.message || err));
+        }
       };
 
       // Statistics
@@ -1609,12 +1627,16 @@
         return (
           <div className="auth-hero-scope min-h-screen bg-slate-950 flex flex-col justify-center items-center p-3 sm:p-4 md:p-6 relative overflow-y-auto">
             {/* Top Navigation: Logo + Back Button */}
-            <div className="absolute top-4 left-4 sm:top-5 sm:left-6 z-30 flex items-center gap-3">
-              <div className="flex items-center gap-2 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-stone-200/90 shadow-sm">
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 sm:top-5 z-30 flex items-center justify-center">
+              <div
+                className="flex items-center justify-center gap-2 bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-sm"
+                style={{ width: 'fit-content', maxWidth: 'min(320px, 88vw)', padding: 'clamp(6px, 1.5vw, 10px) clamp(12px, 3vw, 20px)' }}
+              >
                 <img
                   src="images/km100-logo.jpg"
                   alt="KM100 Logo"
-                  className="w-8 h-8 rounded-full object-cover border-2 border-orange-500 bg-white flex-shrink-0"
+                  className="rounded-full border-2 border-orange-500 bg-white flex-shrink-0"
+                  style={{ width: 'clamp(32px, 6vw, 44px)', height: 'clamp(32px, 6vw, 44px)', objectFit: 'contain' }}
                   loading="eager"
                   decoding="async"
                 />
@@ -1778,15 +1800,21 @@
                           <Icons.FileText className="w-3 h-3 text-orange-400" />
                           <span>Batch Number</span>
                         </label>
-                        <input
+                        <select
                           id="signup-batch"
-                          type="text"
-                          placeholder="e.g. Batch-RQM49-0027"
                           value={signupBatch}
                           onChange={(e) => setSignupBatch(e.target.value)}
-                          className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 bg-white dark:bg-transparent focus:outline-none shadow-sm transition-all"
+                          className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none shadow-sm transition-all"
                           required
-                        />
+                        >
+                          <option value="">Select Batch</option>
+                          {availableBatches.map((b) => (
+                            <option key={`signup-${b.batch_number}`} value={b.batch_number}>
+                              {b.batch_number}
+                            </option>
+                          ))}
+                        </select>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Loaded live from ojt_db.</p>
                       </div>
                       <div>
                         <label htmlFor="signup-id" className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-0.5 flex items-center gap-1">
@@ -1914,11 +1942,15 @@
         return (
           <div className="auth-hero-scope min-h-screen bg-slate-950 flex flex-col justify-center items-center p-3 sm:p-4 md:p-6 relative overflow-y-auto">
             {/* Top-Left Logo + Company Name */}
-            <div className="absolute top-4 left-4 sm:top-5 sm:left-6 z-30 flex items-center gap-2 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-stone-200/90 shadow-sm">
+            <div
+              className="absolute top-4 left-1/2 -translate-x-1/2 sm:top-5 z-30 flex items-center justify-center gap-2 bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-sm"
+              style={{ width: 'fit-content', maxWidth: 'min(320px, 88vw)', padding: 'clamp(6px, 1.5vw, 10px) clamp(12px, 3vw, 20px)' }}
+            >
               <img
                 src="images/km100-logo.jpg"
                 alt="KM100 Logo"
-                className="w-8 h-8 rounded-full object-cover border-2 border-orange-500 bg-white flex-shrink-0"
+                className="rounded-full border-2 border-orange-500 bg-white flex-shrink-0"
+                style={{ width: 'clamp(32px, 6vw, 44px)', height: 'clamp(32px, 6vw, 44px)', objectFit: 'contain' }}
                 loading="eager"
                 decoding="async"
               />
@@ -2148,21 +2180,20 @@
                     <div className="text-center pt-2 border-t border-slate-200 dark:border-slate-800">
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         Don't have an account yet?{' '}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAuthError('');
-                            setAuthSuccess('');
-                            setSignupRole(isAdminLogin ? 'admin' : 'user');
-                            navigateTo('signup');
-                          }}
-                          className={`font-bold transition hover:underline ${isAdminLogin
-                            ? 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-600'
-                            : 'text-orange-600 dark:text-orange-400 hover:text-orange-500'
-                            }`}
-                        >
-                          {isAdminLogin ? 'Register Admin Account ' : 'Register Trainee Account '}
-                        </button>
+                        {!isAdminLogin && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAuthError('');
+                              setAuthSuccess('');
+                              setSignupRole('user');
+                              navigateTo('signup');
+                            }}
+                            className="font-bold transition hover:underline text-orange-600 dark:text-orange-400 hover:text-orange-500"
+                          >
+                            Register Trainee Account
+                          </button>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -2173,6 +2204,7 @@
                 Secured by Laravel Authentication &amp; Role-Based Access Control
               </p>
             </div>
+            {renderForgotPasswordModal()}
           </div>
         );
       }
@@ -2195,7 +2227,7 @@
 
           <div className="relative z-10 flex-1 flex flex-col animate-dashboard-in">
             {/* HEADER BAR */}
-            <header className="header-glass bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-40 transition-colors duration-200">
+            <header className="header-glass portal-top-header bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-40 transition-colors duration-200">
               <div className="flex items-center gap-3">
                 <div className="flex items-center flex-shrink-0">
                   <img
@@ -2287,23 +2319,35 @@
             <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-6">
               {/* ROLE STATUS BANNER (ADMIN ONLY) */}
               {currentUser?.is_admin ? (
-                <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 rounded-xl p-3.5 sm:p-4 flex items-center justify-between shadow-sm">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 flex-shrink-0">
+                <div className="role-status-banner bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 rounded-xl flex flex-wrap items-center justify-between shadow-sm">
+                  <div className="role-status-main flex items-center gap-2.5 min-w-0">
+                    <div className="role-status-icon bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 flex-shrink-0">
                       <Icons.Shield className="w-4 h-4" />
                     </div>
-                    <div>
-                      <h3 className="text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider">
-                        Administrator Mode Active
+                    <div className="min-w-0">
+                      <h3 className="role-status-title text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider">
+                        {currentUser?.is_super_admin || currentUser?.role === 'super_admin' ? 'Super Admin Mode Active' : 'Administrator Mode Active'}
                       </h3>
-                      <p className="text-xs text-emerald-900/80 dark:text-slate-300 mt-0.5">
+                      <p className="role-status-subtitle text-xs text-emerald-900/80 dark:text-slate-300">
                         You have authorization to edit student credentials, verify requirements, and manage the clearance registry.
                       </p>
                     </div>
                   </div>
-                  <span className="hidden sm:inline-flex items-center text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">
-                    Admin: Active
-                  </span>
+                  <div className="role-status-actions flex items-center">
+                    {(currentUser?.is_super_admin || currentUser?.role === 'super_admin') && (
+                      <button
+                        type="button"
+                        onClick={openCreateBatchModal}
+                        className="btn-create-batch inline-flex items-center font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition active:scale-95"
+                      >
+                        <Icons.Plus className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>Create Batch</span>
+                      </button>
+                    )}
+                    <span className="role-status-pill inline-flex items-center font-bold rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">
+                      Admin: Active
+                    </span>
+                  </div>
                 </div>
               ) : null}
 
@@ -2489,27 +2533,20 @@
                         Quick Check Registered Trainees:
                       </span>
                       <div className="flex flex-wrap gap-2">
-                        {[
-                          { batch: 'Batch-RQM49-0027', name: 'Jell Marie Alcotibo', course: 'BPP NC II' },
-                          { batch: 'Batch-RQM49-0141', name: 'Renan Becari', course: 'Driving NC II' },
-                          { batch: 'Batch-RQM49-0140', name: 'John Carlo Ababa', course: 'Driving NC II' },
-                          { batch: 'Batch-RQM49-0142', name: 'Alvin A. Arellano', course: 'Driving NC II' },
-                          { batch: 'Batch-RQM49-0212', name: 'Dan Michael Barte', course: 'SMAW NC II' },
-                          { batch: 'Batch-RQM49-0212', name: 'Johnrey Barro', course: 'SMAW NC II' }
-                        ].map((c) => (
+                        {(internDatabase || []).slice(0, 6).map((c) => (
                           <button
-                            key={c.name}
+                            key={c.id || `${c.batch_number}-${c.full_name}`}
                             type="button"
                             onClick={() => {
-                              setBatchNumber(c.batch);
-                              setFullName(c.name);
-                              performSearch(c.batch, c.name);
+                              setBatchNumber(c.batch_number);
+                              setFullName(c.full_name);
+                              performSearch(c.batch_number, c.full_name);
                             }}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-950/40 text-slate-700 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 border border-slate-200 dark:border-slate-700 hover:border-orange-300 dark:hover:border-orange-500/40 transition-all shadow-sm active:scale-95"
                           >
                             <Icons.User className="w-3.5 h-3.5 text-orange-500" />
-                            <span>{c.name}</span>
-                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">({c.batch})</span>
+                            <span>{c.full_name}</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">({c.batch_number})</span>
                           </button>
                         ))}
                       </div>
@@ -2827,43 +2864,69 @@
                                     </span>
                                     {(currentUser?.is_admin || (currentUser && searchResult && (currentUser.email?.toLowerCase() === searchResult.email?.toLowerCase() || currentUser.name?.toLowerCase() === searchResult.full_name?.toLowerCase()))) && (
                                       <label className="cursor-pointer py-1.5 px-3 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm active:scale-95">
-                                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                      </svg>
-                                      <span>Upload / Photo</span>
-                                      <input
-                                        type="file"
-                                        accept="image/*,.pdf"
-                                        capture="environment"
-                                        multiple
-                                        className="hidden"
-                                        onChange={(e) => {
-                                          const files = Array.from(e.target.files || []);
-                                          if (!files.length) return;
-                                          Promise.all(
-                                            files.map(
-                                              (file) =>
-                                                new Promise((resolve) => {
-                                                  const reader = new FileReader();
-                                                  reader.onload = (ev) => resolve(ev.target.result);
-                                                  reader.readAsDataURL(file);
-                                                })
-                                            )
-                                          ).then((urls) => {
-                                            const docVal = urls.length === 1 ? urls[0] : JSON.stringify(urls);
+                                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        </svg>
+                                        <span>Upload / Photo</span>
+                                        <input
+                                          type="file"
+                                          accept="image/*,.pdf"
+                                          capture="environment"
+                                          multiple
+                                          className="hidden"
+                                          onChange={async (e) => {
+                                            const files = Array.from(e.target.files || []);
+                                            if (!files.length) return;
+
                                             const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                                            const remarks = 'Uploaded by trainee (' + files.length + ' file' + (files.length > 1 ? 's' : '') + ') — Please submit physical copy for official scanning.';
+
+                                            // Persist scans through the backend so document_url in
+                                            // MySQL stays authoritative. Fall back to a data URL only
+                                            // when the upload endpoint is unreachable.
+                                            let urls = [];
+                                            if (window.api && window.api.uploadDocument) {
+                                              for (const file of files) {
+                                                try {
+                                                  const up = await window.api.uploadDocument(file);
+                                                  if (up && up.url) urls.push(up.url);
+                                                } catch (_) { }
+                                              }
+                                            }
+                                            if (urls.length === 0) {
+                                              urls = await Promise.all(files.map((file) => new Promise((resolve) => {
+                                                const reader = new FileReader();
+                                                reader.onload = (ev) => resolve(ev.target.result);
+                                                reader.readAsDataURL(file);
+                                              })));
+                                            }
+
+                                            const docVal = urls.length === 1 ? urls[0] : JSON.stringify(urls);
+
+                                            if (window.api && req.id) {
+                                              try {
+                                                await window.api.updateRequirement(req.id, {
+                                                  status: 'submitted',
+                                                  document_url: docVal,
+                                                  remarks,
+                                                });
+                                              } catch (err) {
+                                                console.warn('Could not save uploaded document to MySQL:', err);
+                                              }
+                                            }
+
                                             setSearchResult((prev) => {
                                               if (!prev) return prev;
                                               const updatedReqs = prev.requirements.map((item) =>
                                                 item.id === req.id
                                                   ? {
-                                                      ...item,
-                                                      status: 'submitted',
-                                                      document_url: docVal,
-                                                      scanned_at: today,
-                                                      remarks: 'Uploaded by trainee (' + files.length + ' file' + (files.length > 1 ? 's' : '') + ') — Please submit physical copy for official scanning.'
-                                                    }
+                                                    ...item,
+                                                    status: 'submitted',
+                                                    document_url: docVal,
+                                                    scanned_at: today,
+                                                    remarks
+                                                  }
                                                   : item
                                               );
                                               const subCount = updatedReqs.filter((x) => x.status === 'submitted').length;
@@ -2878,14 +2941,15 @@
                                                 overall_status: lackCount === 0 ? 'complete' : 'incomplete'
                                               };
                                               setInternDatabase((db) =>
-                                                db.map((st) => (st.student_id === prev.student_id ? updatedStudent : st))
+                                                db.map((st) => (st.id === prev.id ? updatedStudent : st))
                                               );
                                               return updatedStudent;
                                             });
-                                          });
-                                        }}
-                                      />
-                                    </label>
+
+                                            e.target.value = '';
+                                          }}
+                                        />
+                                      </label>
                                     )}
                                   </div>
                                 ) : (
@@ -3267,51 +3331,30 @@
                     </div>
 
                     <div>
-                      <label htmlFor="new-req-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Requirement Title</label>
-                      <input
-                        id="new-req-name"
-                        type="text"
-                        value={newReqName}
-                        onChange={(e) => setNewReqName(e.target.value)}
-                        placeholder="e.g. Birth Certificate NSO/PSA"
+                      <label htmlFor="new-req-type" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Requirement Type</label>
+                      <select
+                        id="new-req-type"
+                        value={newReqTypeId}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          setNewReqTypeId(id);
+                          const type = requirementTypes.find(t => String(t.id) === String(id));
+                          setNewReqName(type ? type.name : '');
+                          setNewReqRemarks(type ? (type.default_remarks || '') : '');
+                        }}
                         className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-transparent focus:outline-none focus:border-emerald-500 shadow-sm"
                         required
-                      />
-                      {/* Prescribed Requirements Quick Presets */}
-                      <div className="mt-2 space-y-1">
-                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Official Prescribed Presets:</span>
-                        <div className="flex flex-col gap-1 max-h-36 overflow-y-auto p-1.5 bg-slate-50 dark:bg-slate-950 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px]">
-                          {[
-                            'Birth Certificate NSO/PSA (For Married women bring Marriage Certificate)',
-                            'Either of the ff: T.O.R / Diploma / ALS Certificate / FORM 138 / FORM 137',
-                            'Picture (White Background w/Collar: Acid base): Passport size - 4pcs (w/nametag & signature)',
-                            'Barangay Certificate',
-                            'Medical Certificate & Chest X-RAY for SMAW',
-                            'Medical Certificate for BPP, Driving & CSS NCII',
-                            'Long Brown Envelope (1pc) & Long White Folder (1pc)'
-                          ].map(preset => (
-                            <button
-                              key={preset}
-                              type="button"
-                              onClick={() => {
-                                setNewReqName(preset);
-                                if (preset.includes('MIS 03-01') || preset.includes('Registration Form')) setNewReqRemarks('Official TESDA MIS 03-01 Learners Profile Form verified.');
-                                else if (preset.includes('SMAW')) setNewReqRemarks('Medical Certificate and Chest X-RAY are mandatory for SMAW welding trainees. Submit clinic findings.');
-                                else if (preset.includes('BPP')) setNewReqRemarks('Standard Medical Certificate required for BPP, Driving, and CSS NCII trainees. Submit physician clearance.');
-                                else if (preset.includes('Birth Certificate')) setNewReqRemarks('Official NSO/PSA copy required. (For married women, submit Marriage Certificate)');
-                                else if (preset.includes('Either')) setNewReqRemarks('Submit either Transcript of Records (TOR), Diploma, ALS Certificate, Form 138, or Form 137.');
-                                else if (preset.includes('Passport')) setNewReqRemarks('4 pcs passport-sized photos with white background, collar, nametag, and signature.');
-                                else if (preset.includes('Barangay')) setNewReqRemarks('Current valid Barangay Certificate/Clearance of residency required.');
-                                else if (preset.includes('Envelope')) setNewReqRemarks('Submit 1 pc Long Brown Envelope and 1 pc Long White Folder for document archiving.');
-                              }}
-                              className="text-left px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition truncate"
-                              title={preset}
-                            >
-                              + {preset}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      >
+                        <option value="">Select a prescribed requirement…</option>
+                        {availableRequirementTypes.map((type) => (
+                          <option key={type.id} value={type.id}>{type.name}</option>
+                        ))}
+                      </select>
+                      {availableRequirementTypes.length === 0 && (
+                        <p className="mt-2 text-[11px] text-amber-700 dark:text-amber-400">
+                          All seven prescribed requirements already exist for this trainee.
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -3383,7 +3426,7 @@
                       <button onClick={() => setSelectedDocument(null)} aria-label="Close document viewer" className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-95 text-slate-400 hover:text-slate-700 dark:hover:text-white text-base font-bold">✕</button>
                     </div>
 
-                    <div className="max-h-[55vh] overflow-y-auto rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 space-y-3">
+                    <div className="max-h-[55vh] overflow-y-auto overflow-x-hidden rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 space-y-3 flex flex-col items-center">
                       {(() => {
                         let urls = [];
                         const raw = selectedDocument.document_url;
@@ -3394,20 +3437,33 @@
                         } else if (raw) {
                           urls = [raw];
                         }
-                        return urls.map((docUrl, idx) => (
-                          <div key={idx} className="flex flex-col items-center justify-center bg-white dark:bg-slate-900 rounded-lg p-2 border border-slate-200/70 dark:border-slate-800">
-                            {urls.length > 1 && (
-                              <span className="self-start text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                                Document {idx + 1} of {urls.length}
-                              </span>
-                            )}
-                            {docUrl && (docUrl.toLowerCase().endsWith('.pdf') || docUrl.startsWith('data:application/pdf')) ? (
-                              <iframe src={docUrl} title={`Scanned Document ${idx + 1}`} className="w-full h-60 sm:h-68 rounded-lg border-0 bg-white" />
-                            ) : (
-                              <img src={docUrl} alt={`Scanned Document ${idx + 1}`} loading="lazy" decoding="async" className="max-h-60 sm:max-h-68 max-w-full object-contain rounded" />
-                            )}
-                          </div>
-                        ));
+                        return urls.map((docUrl, idx) => {
+                          const rawUrl = String(docUrl || '');
+                          const cleanUrl = rawUrl.split('#')[0].split('?')[0];
+                          const pageMatch = rawUrl.match(/[#&]page=(\d+)/i);
+                          const isPdf = cleanUrl.toLowerCase().endsWith('.pdf') || rawUrl.startsWith('data:application/pdf');
+                          return (
+                            <div key={idx} className="w-full flex flex-col items-center justify-center mx-auto bg-white dark:bg-slate-900 rounded-lg p-2 border border-slate-200/70 dark:border-slate-800">
+                              <div className="self-start flex items-center gap-2 mb-1.5">
+                                {urls.length > 1 && (
+                                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                    Document {idx + 1} of {urls.length}
+                                  </span>
+                                )}
+                                {pageMatch && (
+                                  <span className="text-[10px] font-bold text-orange-700 dark:text-orange-400 bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/30 px-1.5 py-0.5 rounded">
+                                    Page {pageMatch[1]}
+                                  </span>
+                                )}
+                              </div>
+                              {isPdf ? (
+                                <iframe src={rawUrl.includes('#') ? `${rawUrl}&view=FitH` : `${rawUrl}#view=FitH`} title={`Scanned Document ${idx + 1}`} className="w-full max-w-full h-72 sm:h-96 mx-auto block rounded-lg border-0 bg-white" />
+                              ) : (
+                                <img src={rawUrl} alt={`Scanned Document ${idx + 1}`} loading="lazy" decoding="async" className="max-h-72 sm:max-h-96 max-w-full object-contain rounded" />
+                              )}
+                            </div>
+                          );
+                        });
                       })()}
                     </div>
 
@@ -3544,39 +3600,626 @@
               </ModalPortal>
             )}
 
-            {showLogoutConfirm && (
+            {showCreateBatchModal && (
               <ModalPortal>
-                <div className="fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 flex items-center justify-center text-red-600 dark:text-red-400 flex-shrink-0">
-                      <Icons.LogOut className="w-5 h-5" />
+                <div className="fixed-modal-overlay">
+                  <div role="dialog" aria-modal="true" aria-labelledby="create-batch-title" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto overscroll-contain p-4 sm:p-6 shadow-2xl space-y-4 animate-modal-pop">
+                    <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 flex-shrink-0">
+                          <Icons.Shield className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h3 id="create-batch-title" className="text-base font-bold text-slate-900 dark:text-white">Create Batch</h3>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">Super Admin • Saved directly to ojt_db</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Close create batch dialog"
+                        onClick={() => { setShowCreateBatchModal(false); setCreateBatchError(''); setCreateBatchMsg(''); }}
+                        className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 text-sm font-bold transition"
+                      >
+                        ✕
+                      </button>
                     </div>
-                    <div>
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white">Confirm Log Out</h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Are you sure you want to log out?</p>
+
+                    {/* BATCH KIND */}
+                    <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/60">
+                      <button
+                        type="button"
+                        onClick={() => { setNewBatchKind('student'); setCreateBatchError(''); }}
+                        className={`py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${newBatchKind === 'student' ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+                      >
+                        <Icons.User className="w-3.5 h-3.5" />
+                        <span>Student / Trainee Batch</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setNewBatchKind('trainer'); setCreateBatchError(''); }}
+                        className={`py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${newBatchKind === 'trainer' ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+                      >
+                        <Icons.Shield className="w-3.5 h-3.5" />
+                        <span>Trainer Batch / Roster</span>
+                      </button>
                     </div>
-                  </div>
-                  <div className="flex gap-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setShowLogoutConfirm(false)}
-                      className="flex-1 py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition"
-                    >
-                      No
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowLogoutConfirm(false);
-                        handleLogout();
+
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setIsCreatingBatch(true);
+                        setCreateBatchMsg('');
+                        setCreateBatchError('');
+
+                        const students = newBatchKind === 'student'
+                          ? newStudents.filter(s => s.full_name.trim()).map(s => ({
+                            full_name: s.full_name.trim(),
+                            student_id: s.student_id.trim() || undefined,
+                            email: s.email.trim() || undefined,
+                            department: newBatchDept.trim(),
+                            school_year: s.school_year.trim() || undefined
+                          }))
+                          : [];
+                        const trainers = newBatchKind === 'trainer'
+                          ? newTrainers.filter(t => t.full_name.trim()).map(t => ({
+                            full_name: t.full_name.trim(),
+                            email: t.email.trim() || undefined,
+                            specialization: t.specialization.trim() || undefined
+                          }))
+                          : [];
+
+                        const requirements = newBatchKind === 'student'
+                          ? buildRequirementPayload(
+                              requirementTypes,
+                              newBatchStudentReqIds,
+                              newBatchCustomStudentReqs,
+                              'requirement_type_id'
+                            )
+                          : [];
+                        const trainerRequirements = newBatchKind === 'trainer'
+                          ? buildRequirementPayload(
+                              trainerRequirementTypes,
+                              newBatchTrainerReqIds,
+                              newBatchCustomTrainerReqs,
+                              'trainer_requirement_type_id'
+                            )
+                          : [];
+
+                        const payload = {
+                          batch_type: newBatchKind,
+                          batch_number: newBatchNumber.trim(),
+                          school_year: newBatchSchoolYear.trim() || undefined,
+                          batch_name: newBatchName.trim() || undefined,
+                          department: newBatchDept.trim(),
+                          schedule_status: newBatchSchedule.trim() || undefined,
+                          assigned_trainer: newBatchKind === 'student'
+                            ? (newBatchTrainer.trim() || undefined)
+                            : (trainers[0] ? trainers[0].full_name : undefined),
+                          students,
+                          trainers,
+                          requirements,
+                          trainer_requirements: trainerRequirements
+                        };
+
+                        const res = (window.api && window.api.createBatch)
+                          ? await window.api.createBatch(payload)
+                          : { error: 'API client unavailable.' };
+
+                        setIsCreatingBatch(false);
+
+                        if (!res || res.error) {
+                          setCreateBatchError((res && res.error) || 'Failed to create batch.');
+                          return;
+                        }
+
+                        setCreateBatchMsg(res.message || 'Batch created in ojt_db.');
+                        setNewBatchNumber('');
+                        setNewBatchName('');
+                        setNewBatchSchoolYear('');
+                        setNewBatchTrainer('');
+                        setNewStudents([{ full_name: '', student_id: '', email: '', school_year: '' }]);
+                        setNewTrainers([{ full_name: '', email: '', specialization: '' }]);
+                        setNewBatchCustomStudentReqs([]);
+                        setNewBatchCustomTrainerReqs([]);
+                        setStudentReqDraft('');
+                        setTrainerReqDraft('');
+                        setNewBatchStudentReqIds((requirementTypes || []).map(type => type.id));
+                        setNewBatchTrainerReqIds((trainerRequirementTypes || []).map(type => type.id));
+
+                        // Pull the live registry again so both Batch dropdowns
+                        // immediately offer the new batch, with no code edits.
+                        await loadCatalog();
+
+                        setTimeout(() => {
+                          setShowCreateBatchModal(false);
+                          setCreateBatchMsg('');
+                        }, 1600);
                       }}
-                      className="flex-1 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-md shadow-red-600/20 transition active:scale-95"
+                      className="space-y-4"
                     >
-                      Yes
-                    </button>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label htmlFor="new-batch-number" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Batch Number / Code</label>
+                          <input
+                            id="new-batch-number"
+                            type="text"
+                            required
+                            value={newBatchNumber}
+                            onChange={(e) => setNewBatchNumber(e.target.value)}
+                            placeholder="e.g. Batch-RQM49-0300"
+                            className="w-full border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500 shadow-sm"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="new-batch-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Batch Name / Description <span className="font-normal text-slate-400">(optional)</span></label>
+                          <input
+                            id="new-batch-name"
+                            type="text"
+                            value={newBatchName}
+                            onChange={(e) => setNewBatchName(e.target.value)}
+                            placeholder="e.g. TWSP 2026-0300 (BPP NC II)"
+                            className="w-full border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500 shadow-sm"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="new-batch-school-year" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">School Year / Year Enrolled <span className="font-normal text-slate-400">(optional)</span></label>
+                          <input
+                            id="new-batch-school-year"
+                            type="text"
+                            value={newBatchSchoolYear}
+                            onChange={(e) => setNewBatchSchoolYear(e.target.value)}
+                            placeholder="e.g. 2026-2027"
+                            className="w-full border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500 shadow-sm"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="new-batch-dept" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Qualification / Program</label>
+                          <input
+                            id="new-batch-dept"
+                            type="text"
+                            required
+                            value={newBatchDept}
+                            onChange={(e) => setNewBatchDept(e.target.value)}
+                            placeholder="e.g. TWSP - Bread and Pastry Production NC II"
+                            className="w-full border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500 shadow-sm"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="new-batch-schedule" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Schedule / Status</label>
+                          <input
+                            id="new-batch-schedule"
+                            type="text"
+                            list="batch-schedule-options"
+                            value={newBatchSchedule}
+                            onChange={(e) => setNewBatchSchedule(e.target.value)}
+                            placeholder="e.g. Ongoing / MWF 8:00 AM"
+                            className="w-full border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500 shadow-sm"
+                          />
+                          <datalist id="batch-schedule-options">
+                            <option value="Ongoing" />
+                            <option value="Upcoming" />
+                            <option value="Completed" />
+                            <option value="Suspended" />
+                          </datalist>
+                        </div>
+                        {newBatchKind === 'student' && (
+                          <div className="sm:col-span-2">
+                            <label htmlFor="new-batch-trainer" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Assigned Trainer <span className="font-normal text-slate-400">(optional)</span></label>
+                            <input
+                              id="new-batch-trainer"
+                              type="text"
+                              list="trainer-name-options"
+                              value={newBatchTrainer}
+                              onChange={(e) => setNewBatchTrainer(e.target.value)}
+                              placeholder="Select or type a trainer name"
+                              className="w-full border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500 shadow-sm"
+                            />
+                            <datalist id="trainer-name-options">
+                              {trainerRoster.map((t, idx) => (
+                                <option key={`${t.id || idx}-name`} value={t.full_name} />
+                              ))}
+                            </datalist>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* STUDENT / TRAINEE ROSTER */}
+                      {newBatchKind === 'student' && (
+                        <div className="space-y-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Students / Trainees</h4>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400">Each new trainee starts with the selected Batch Requirements set to LACKING.</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => addBatchRow(setNewStudents, { full_name: '', student_id: '', email: '', school_year: '' })}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-200 dark:hover:bg-emerald-500/25 transition active:scale-95"
+                            >
+                              <Icons.Plus className="w-3 h-3" />
+                              <span>Add Student</span>
+                            </button>
+                          </div>
+                          {newStudents.map((student, index) => (
+                            <div key={`student-row-${index}`} className="grid grid-cols-1 sm:grid-cols-[1.2fr_0.6fr_1.1fr_0.7fr_auto] gap-2 items-start">
+                              <input
+                                type="text"
+                                required
+                                value={student.full_name}
+                                onChange={(e) => updateBatchRow(setNewStudents, index, 'full_name', e.target.value)}
+                                placeholder="Full name"
+                                className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                              />
+                              <input
+                                type="text"
+                                value={student.student_id}
+                                onChange={(e) => updateBatchRow(setNewStudents, index, 'student_id', e.target.value)}
+                                placeholder="Student ID"
+                                className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                              />
+                              <input
+                                type="email"
+                                value={student.email}
+                                onChange={(e) => updateBatchRow(setNewStudents, index, 'email', e.target.value)}
+                                placeholder="Email (optional)"
+                                className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                              />
+                              <input
+                                type="text"
+                                value={student.school_year}
+                                onChange={(e) => updateBatchRow(setNewStudents, index, 'school_year', e.target.value)}
+                                placeholder="School year override"
+                                title="Optional per-student School Year override; blank uses the batch value."
+                                className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                              />
+                              <button
+                                type="button"
+                                aria-label="Remove student row"
+                                onClick={() => removeBatchRow(setNewStudents, index)}
+                                disabled={newStudents.length === 1}
+                                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-600 disabled:opacity-40 transition text-sm font-bold"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* BATCH REQUIREMENTS (STUDENT / TRAINEE) */}
+                      {newBatchKind === 'student' && (
+                        <div className="space-y-2.5 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Batch Requirements</h4>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400">Uncheck any document this batch does not need, or add a custom requirement.</p>
+                            </div>
+                            <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex-shrink-0">
+                              {newBatchStudentReqIds.length + newBatchCustomStudentReqs.length} selected
+                            </span>
+                          </div>
+                          {requirementTypes.length === 0 ? (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">Loading requirements from ojt_db...</p>
+                          ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                              {requirementTypes.map(type => {
+                                const checked = newBatchStudentReqIds.some(id => String(id) === String(type.id));
+                                return (
+                                  <label
+                                    key={`batch-req-${type.id}`}
+                                    className={`flex items-start gap-2 p-2 rounded-lg border cursor-pointer transition ${checked
+                                      ? 'border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10'
+                                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40'
+                                      }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() => toggleRequirementId(setNewBatchStudentReqIds, type.id)}
+                                      className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 accent-emerald-600"
+                                    />
+                                    <span className="text-[11px] leading-snug text-slate-700 dark:text-slate-300">{type.name}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                          {newBatchCustomStudentReqs.length > 0 && (
+                            <div className="space-y-1.5">
+                              {newBatchCustomStudentReqs.map(name => (
+                                <div key={`custom-student-req-${name}`} className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10">
+                                  <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                                    <Icons.Plus className="w-3 h-3" />
+                                    {name}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    aria-label={`Remove ${name}`}
+                                    onClick={() => setNewBatchCustomStudentReqs(names => names.filter(existing => existing !== name))}
+                                    className="w-6 h-6 rounded-md text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-xs font-bold transition"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="text"
+                              value={studentReqDraft}
+                              onChange={(e) => setStudentReqDraft(e.target.value)}
+                              onKeyDown={(e) => requirementDraftKeyDown(e, addStudentRequirement)}
+                              placeholder="Add a custom requirement (e.g. NBI Clearance)"
+                              className="flex-1 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={addStudentRequirement}
+                              disabled={!studentReqDraft.trim()}
+                              className="inline-flex items-center justify-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-200 dark:hover:bg-emerald-500/25 disabled:opacity-40 transition active:scale-95"
+                            >
+                              <Icons.Plus className="w-3 h-3" />
+                              <span>Add Requirement</span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* TRAINER ROSTER */}
+                      {newBatchKind === 'trainer' && (
+                        <div className="space-y-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Trainer Roster</h4>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400">An email creates a trainer login account. Each trainer also gets the Trainer Requirements below.</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => addBatchRow(setNewTrainers, { full_name: '', email: '', specialization: '' })}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-200 dark:hover:bg-emerald-500/25 transition active:scale-95"
+                            >
+                              <Icons.Plus className="w-3 h-3" />
+                              <span>Add Trainer</span>
+                            </button>
+                          </div>
+                          {newTrainers.map((trainer, index) => (
+                            <div key={`trainer-row-${index}`} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-start">
+                              <input
+                                type="text"
+                                required
+                                value={trainer.full_name}
+                                onChange={(e) => updateBatchRow(setNewTrainers, index, 'full_name', e.target.value)}
+                                placeholder="Trainer full name"
+                                className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                              />
+                              <input
+                                type="email"
+                                value={trainer.email}
+                                onChange={(e) => updateBatchRow(setNewTrainers, index, 'email', e.target.value)}
+                                placeholder="Email (optional)"
+                                className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                              />
+                              <input
+                                type="text"
+                                value={trainer.specialization}
+                                onChange={(e) => updateBatchRow(setNewTrainers, index, 'specialization', e.target.value)}
+                                placeholder="Specialization (optional)"
+                                className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                              />
+                              <button
+                                type="button"
+                                aria-label="Remove trainer row"
+                                onClick={() => removeBatchRow(setNewTrainers, index)}
+                                disabled={newTrainers.length === 1}
+                                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-600 disabled:opacity-40 transition text-sm font-bold"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* TRAINER REQUIREMENTS */}
+                      {newBatchKind === 'trainer' && (
+                        <div className="space-y-2.5 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Trainer Requirements</h4>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400">Every trainer in this roster starts with these documents set to LACKING.</p>
+                            </div>
+                            <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex-shrink-0">
+                              {newBatchTrainerReqIds.length + newBatchCustomTrainerReqs.length} selected
+                            </span>
+                          </div>
+                          {trainerRequirementTypes.length === 0 ? (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">Loading trainer requirements from ojt_db...</p>
+                          ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                              {trainerRequirementTypes.map(type => {
+                                const checked = newBatchTrainerReqIds.some(id => String(id) === String(type.id));
+                                return (
+                                  <label
+                                    key={`trainer-req-${type.id}`}
+                                    className={`flex items-start gap-2 p-2 rounded-lg border cursor-pointer transition ${checked
+                                      ? 'border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10'
+                                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40'
+                                      }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() => toggleRequirementId(setNewBatchTrainerReqIds, type.id)}
+                                      className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 accent-emerald-600"
+                                    />
+                                    <span className="text-[11px] leading-snug text-slate-700 dark:text-slate-300">{type.name}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                          {newBatchCustomTrainerReqs.length > 0 && (
+                            <div className="space-y-1.5">
+                              {newBatchCustomTrainerReqs.map(name => (
+                                <div key={`custom-trainer-req-${name}`} className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10">
+                                  <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                                    <Icons.Plus className="w-3 h-3" />
+                                    {name}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    aria-label={`Remove ${name}`}
+                                    onClick={() => setNewBatchCustomTrainerReqs(names => names.filter(existing => existing !== name))}
+                                    className="w-6 h-6 rounded-md text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-xs font-bold transition"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="text"
+                              value={trainerReqDraft}
+                              onChange={(e) => setTrainerReqDraft(e.target.value)}
+                              onKeyDown={(e) => requirementDraftKeyDown(e, addTrainerRequirement)}
+                              placeholder="Add a custom trainer requirement"
+                              className="flex-1 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={addTrainerRequirement}
+                              disabled={!trainerReqDraft.trim()}
+                              className="inline-flex items-center justify-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-200 dark:hover:bg-emerald-500/25 disabled:opacity-40 transition active:scale-95"
+                            >
+                              <Icons.Plus className="w-3 h-3" />
+                              <span>Add Requirement</span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {newBatchKind === 'trainer' && (
+                        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 items-end p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30">
+                          <div>
+                            <label htmlFor="assign-batch-target" className="block text-[11px] font-bold text-amber-900 dark:text-amber-300 mb-1">Or add these trainers to an existing batch</label>
+                            <select
+                              id="assign-batch-target"
+                              value={assignBatchTarget}
+                              onChange={(e) => setAssignBatchTarget(e.target.value)}
+                              className="w-full border border-amber-300 dark:border-amber-500/40 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-amber-500"
+                            >
+                              <option value="">Create the new batch instead</option>
+                              {availableBatches.map((b) => (
+                                <option key={`assign-${b.batch_number}`} value={b.batch_number}>
+                                  {b.batch_number}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={assignTrainersToExisting}
+                            disabled={!assignBatchTarget || isCreatingBatch}
+                            className="py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-white text-xs font-bold shadow-sm transition active:scale-95"
+                          >
+                            Assign to Batch
+                          </button>
+                        </div>
+                      )}
+
+                      {createBatchError && (
+                        <p className="text-xs font-semibold text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                          <Icons.AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span>{createBatchError}</span>
+                        </p>
+                      )}
+                      {createBatchMsg && (
+                        <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                          <Icons.CheckCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span>{createBatchMsg}</span>
+                        </p>
+                      )}
+
+                      <div className="flex gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => { setShowCreateBatchModal(false); setCreateBatchError(''); setCreateBatchMsg(''); }}
+                          className="flex-1 py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isCreatingBatch}
+                          className="flex-1 py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition active:scale-95"
+                        >
+                          {isCreatingBatch ? 'Saving to ojt_db...' : 'Create Batch'}
+                        </button>
+                      </div>
+                    </form>
                   </div>
                 </div>
+              </ModalPortal>
+            )}
+
+            {showLogoutConfirm && (
+              <ModalPortal>
+                <div
+                  className="fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+                  onClick={() => setShowLogoutConfirm(false)}
+                  role="presentation"
+                >
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="logout-dialog-title"
+                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 flex items-center justify-center text-red-600 dark:text-red-400 flex-shrink-0">
+                        <Icons.LogOut className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 id="logout-dialog-title" className="text-base font-bold text-slate-900 dark:text-white">Confirm Log Out</h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Are you sure you want to log out?</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowLogoutConfirm(false)}
+                        className="flex-1 py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          try {
+                            localStorage.removeItem('auth_user_session');
+                            localStorage.removeItem('auth_token');
+                            sessionStorage.clear();
+                          } catch (_) {}
+                          setShowLogoutConfirm(false);
+                          setCurrentUser(null);
+                          setSearchResult(null);
+                          setHasSearched(false);
+                          setBatchNumber('');
+                          setFullName('');
+                          setRedirectingUser(null);
+                          window.location.hash = '#login';
+                          navigateTo('login');
+                        }}
+                        className="flex-1 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-md shadow-red-600/20 transition active:scale-95"
+                      >
+                        Yes, Log Out
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </ModalPortal>
             )}
@@ -3590,6 +4233,6 @@
   </script>
 
   <!-- Light / Dark Mode Toggle -->
-  </body>
+</body>
 
 </html>

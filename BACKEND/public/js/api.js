@@ -43,6 +43,15 @@
   const API_BASE_URL = resolveApiBaseUrl();
   const FALLBACK_API_URL = 'http://localhost:8000/api';
 
+  // Bearer token issued by /auth/login, held for Super Admin write requests.
+  const authHeaders = () => {
+    let token = '';
+    try {
+      token = localStorage.getItem('auth_token') || '';
+    } catch (e) { }
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
+
   const fetchWithFallback = async (endpoint, options = {}) => {
     try {
       const res = await fetch(`${API_BASE_URL}${endpoint}`, options);
@@ -113,6 +122,58 @@
         return await res.json();
       } catch (e) {
         console.warn("List interns error:", e);
+        return [];
+      }
+    },
+
+    // Super Admin: create a student/trainee batch or trainer roster in ojt_db
+    createBatch: async (batchData) => {
+      try {
+        const res = await fetchWithFallback('/batches', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            ...authHeaders()
+          },
+          body: JSON.stringify(batchData)
+        });
+        const data = await res.json();
+        if (!res.ok) return { error: data.error || data.message || 'Failed to create batch.' };
+        return data;
+      } catch (e) {
+        return { error: e.message };
+      }
+    },
+
+    // Super Admin: add or assign a trainer account to an existing batch
+    assignTrainer: async (trainerData) => {
+      try {
+        const res = await fetchWithFallback('/trainers', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            ...authHeaders()
+          },
+          body: JSON.stringify(trainerData)
+        });
+        const data = await res.json();
+        if (!res.ok) return { error: data.error || data.message || 'Failed to assign trainer.' };
+        return data;
+      } catch (e) {
+        return { error: e.message };
+      }
+    },
+
+    // Trainer roster, read live from ojt_db
+    listTrainers: async () => {
+      try {
+        const res = await fetchWithFallback('/trainers');
+        if (!res.ok) throw new Error('Failed to fetch trainers');
+        return await res.json();
+      } catch (e) {
+        console.warn("List trainers error:", e);
         return [];
       }
     },
@@ -197,6 +258,20 @@
       }
     },
 
+    // Upload a scanned document and return its stored relative path
+    uploadDocument: async (file) => {
+      try {
+        const form = new FormData();
+        form.append('file', file);
+        const res = await fetchWithFallback('/uploads', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) return { error: data.error || data.message || 'Upload failed' };
+        return data;
+      } catch (e) {
+        return { error: e.message };
+      }
+    },
+
     // User / Admin Login
     login: async (email, password) => {
       try {
@@ -208,6 +283,11 @@
         const data = await res.json();
         if (!res.ok) {
           return { error: data.error || 'Login failed' };
+        }
+        if (data.token) {
+          try {
+            localStorage.setItem('auth_token', data.token);
+          } catch (e) { }
         }
         return data;
       } catch (e) {
