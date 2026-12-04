@@ -22,6 +22,13 @@ function normaliseApiBase(value) {
   const raw = String(value || '').trim();
   if (!raw) return '';
   let base = raw.replace(/\/+$/, '');
+  // Vercel env vars are easy to enter without a scheme ("host.ngrok-free.dev/api").
+  // Left as-is the browser resolves that as a relative path on the site's own
+  // host, which is what produced the "The page could not be found" 404.
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(base)) {
+    const isLoopback = /^(localhost|127\.0\.0\.1|\[::1\]|::1)([:/]|$)/i.test(base);
+    base = `${isLoopback ? 'http' : 'https'}://${base}`;
+  }
   if (!/\/api$/i.test(base)) base += '/api';
   return base;
 }
@@ -37,8 +44,8 @@ if (!configured) {
     'in Vercel Project Settings and redeploy.'
   );
 } else if (!/^https?:\/\//i.test(configured)) {
-  console.warn(
-    `[vercel-build] API_BASE_URL "${configured}" does not start with http:// or https://.`
+  throw new Error(
+    `[vercel-build] API_BASE_URL "${configured}" is not an http(s) URL.`
   );
 }
 

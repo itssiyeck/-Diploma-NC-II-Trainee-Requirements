@@ -10,12 +10,19 @@
   }
 })(typeof self !== 'undefined' ? self : this, function () {
 
-  // Accept "https://host", "https://host/api" and trailing slashes, and always
-  // return a base that ends in "/api" (Laravel's api.php route prefix).
+  // Accept "https://host", "https://host/api", a trailing slash, or a bare
+  // "host/api" (as entered in Vercel env vars), and always return an absolute
+  // base ending in "/api". Without a scheme the browser would treat the value
+  // as a path on the page's own host and request e.g.
+  // https://site.vercel.app/HOST/api/login -> Vercel 404.
   const normaliseApiBase = (value) => {
     const raw = String(value || '').trim();
     if (!raw) return '';
     let base = raw.replace(/\/+$/, '');
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(base)) {
+      const isLoopback = /^(localhost|127\.0\.0\.1|\[::1\]|::1)([:/]|$)/i.test(base);
+      base = `${isLoopback ? 'http' : 'https'}://${base}`;
+    }
     if (!/\/api$/i.test(base)) base += '/api';
     return base;
   };
