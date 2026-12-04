@@ -10,7 +10,37 @@
   }
 })(typeof self !== 'undefined' ? self : this, function () {
 
+  // Accept "https://host", "https://host/api" and trailing slashes, and always
+  // return a base that ends in "/api" (Laravel's api.php route prefix).
+  const normaliseApiBase = (value) => {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    let base = raw.replace(/\/+$/, '');
+    if (!/\/api$/i.test(base)) base += '/api';
+    return base;
+  };
+
+  // Configured base (Vercel build / window.__APP_CONFIG__) wins over guessing.
+  const runtimeApiBase = () => {
+    if (typeof window !== 'undefined' && window.__APP_CONFIG__) {
+      return normaliseApiBase(window.__APP_CONFIG__.API_BASE_URL);
+    }
+    return '';
+  };
+
+  const isLocalHost = () => {
+    if (typeof window === 'undefined' || !window.location) return true;
+    const loc = window.location;
+    if (loc.protocol === 'file:') return true;
+    const host = (loc.hostname || '').toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  };
+
   const resolveApiBaseUrl = () => {
+    // 0. Explicit configuration (production / ngrok tunnel).
+    const configured = runtimeApiBase();
+    if (configured) return configured;
+
     if (typeof window !== 'undefined' && window.location) {
       const loc = window.location;
       const pathLower = (loc.pathname || '').toLowerCase();
@@ -35,13 +65,31 @@
       if (loc.port === '8000') {
         return `${loc.origin}/api`;
       }
+      // 5. Deployed static host (e.g. Vercel) with no API_BASE_URL set. Same
+      //    origin is the least surprising default; set API_BASE_URL to tunnel.
+      if (!isLocalHost()) {
+        return `${loc.origin}/api`;
+      }
       return `${loc.origin}/OJT/public/api`;
     }
     return 'http://localhost/OJT/public/api';
   };
 
   const API_BASE_URL = resolveApiBaseUrl();
+  // Only ever used as a local-development convenience fallback.
   const FALLBACK_API_URL = 'http://localhost:8000/api';
+
+  // ngrok's free tier answers browser-like requests with an HTML warning page.
+  // This header opts API calls out of that interstitial. It is ignored by
+  // Laravel and by any other host.
+  const withTunnelHeaders = (options = {}) => {
+    const headers = new Headers(options.headers || {});
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    if (!headers.has('ngrok-skip-browser-warning')) {
+      headers.set('ngrok-skip-browser-warning', 'true');
+    }
+    return { ...options, headers };
+  };
 
   // Bearer token issued by /auth/login, held for Super Admin write requests.
   const authHeaders = () => {
@@ -53,17 +101,22 @@
   };
 
   const fetchWithFallback = async (endpoint, options = {}) => {
+    const requestOptions = withTunnelHeaders(options);
     try {
-      const res = await fetch(`${API_BASE_URL}${endpoint}`, options);
-      if (res.ok || res.status === 400 || res.status === 401 || res.status === 404 || res.status === 422) {
+      const res = await fetch(`${API_BASE_URL}${endpoint}`, requestOptions);
+      // These are real application responses (validation, auth, duplicate...).
+      // Return them so callers can show the server's message instead of a bare
+      // "HTTP 403/409" after a pointless fallback retry.
+      if (res.ok || [400, 401, 403, 404, 409, 422].includes(res.status)) {
         return res;
       }
       throw new Error(`HTTP ${res.status}`);
     } catch (err) {
-      // If primary URL failed, try fallback (e.g. standalone php artisan serve on port 8000)
-      if (API_BASE_URL !== FALLBACK_API_URL) {
+      // If primary URL failed, try the local fallback. Only do this on a local
+      // machine: from a deployed site "localhost" is the visitor's own computer.
+      if (isLocalHost() && API_BASE_URL !== FALLBACK_API_URL) {
         try {
-          return await fetch(`${FALLBACK_API_URL}${endpoint}`, options);
+          return await fetch(`${FALLBACK_API_URL}${endpoint}`, requestOptions);
         } catch (fallbackErr) {
           throw err;
         }
@@ -74,6 +127,21 @@
 
   const api = {
     baseUrl: API_BASE_URL,
+
+    // Relative document paths in ojt_db ("documents/2026/...") are served by
+    // Laravel's public/ folder, not by the static frontend host. Resolve them
+    // against the API origin so scans still open when the UI is on Vercel.
+    resolveDocumentUrl: (value) => {
+      const raw = String(value || '').trim();
+      if (!raw) return raw;
+      if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
+      try {
+        const origin = new URL(API_BASE_URL, window.location.href).origin;
+        return `${origin}/${raw.replace(/^\/+/, '')}`;
+      } catch (e) {
+        return raw;
+      }
+    },
 
     // Health check & probe connection to Laragon MySQL
     health: async () => {

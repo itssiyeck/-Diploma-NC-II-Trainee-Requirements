@@ -1,0 +1,4 @@
+# Scanned documents are ~630 MB and are served by the Laravel backend
+# (BACKEND/public/documents) through the ngrok tunnel instead of being
+# uploaded to Vercel on every deployment.
+documents/

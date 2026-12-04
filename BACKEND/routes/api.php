@@ -31,7 +31,10 @@ Route::get('/health', function () {
     }
 
     return response()->json([
+        // "ok" is kept because the portal UI checks for it exactly. The
+        // message field is additive for humans/tunnel smoke tests.
         'status' => 'ok',
+        'message' => 'Laravel backend is connected.',
         'backend' => 'Laragon / Laravel',
         'database' => $dbStatus,
         'interns_count' => $internsCount,

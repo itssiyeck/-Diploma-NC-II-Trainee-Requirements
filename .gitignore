@@ -4,6 +4,10 @@
 /BACKEND/.env
 /BACKEND/.env.*
 !/BACKEND/.env.example
+!/BACKEND/.env.ngrok.example
+/FRONTEND/.env
+/FRONTEND/.env.local
+/FRONTEND/.env.*.local
 
 # ---------------------------------------------------------------------------
 # Laravel runtime & generated files

@@ -23,7 +23,8 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- KM100 OJT Laravel API Service (all student/requirement data comes from MySQL via /api) -->
-  <script src="js/api.js"></script>
+  <script src="js/runtime-config.js"></script>
+<script src="js/api.js"></script>
   <!-- Production React & Babel Standalone (Local First with CDN Fallback) -->
   <script src="vendor/react.production.min.js"></script>
   <script>if (!window.React) document.write('<script src="https://unpkg.com/react@18/umd/react.production.min.js"><\/script>');</script>
@@ -386,14 +387,23 @@
       const [trainerRoster, setTrainerRoster] = useState([]);
 
       const fetchApiJson = async (path) => {
+        const host = (window.location.hostname || '').toLowerCase();
+        const isLocal = window.location.protocol === 'file:' ||
+          host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+        // Only probe localhost mirrors when the page itself is local; from a
+        // deployed site these would point at the visitor's own computer.
         const bases = Array.from(new Set([
           (window.api && window.api.baseUrl) ? window.api.baseUrl : '/api',
-          'http://127.0.0.1:8000/api',
-          'http://localhost/OJT/public/api',
+          ...(isLocal ? ['http://127.0.0.1:8000/api', 'http://localhost/OJT/public/api'] : []),
         ]));
+        const headers = {
+          Accept: 'application/json',
+          // Skip ngrok's free-tier browser warning page for API requests.
+          'ngrok-skip-browser-warning': 'true',
+        };
         for (const base of bases) {
           try {
-            const res = await fetch(base + path);
+            const res = await fetch(base + path, { headers });
             if (res.ok) return await res.json();
           } catch (_) { }
         }
@@ -3438,7 +3448,12 @@
                           urls = [raw];
                         }
                         return urls.map((docUrl, idx) => {
-                          const rawUrl = String(docUrl || '');
+                          // Relative ojt_db paths are served by Laravel public/,
+                          // so open them on the API host (works from Vercel).
+                          const resolvedUrl = (window.api && typeof window.api.resolveDocumentUrl === 'function')
+                            ? window.api.resolveDocumentUrl(docUrl)
+                            : docUrl;
+                          const rawUrl = String(resolvedUrl || '');
                           const cleanUrl = rawUrl.split('#')[0].split('?')[0];
                           const pageMatch = rawUrl.match(/[#&]page=(\d+)/i);
                           const isPdf = cleanUrl.toLowerCase().endsWith('.pdf') || rawUrl.startsWith('data:application/pdf');

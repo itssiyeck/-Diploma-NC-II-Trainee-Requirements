@@ -12,6 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // ngrok terminates HTTPS and forwards the request to this local server.
+        // Trust its forwarded headers so Laravel sees the original scheme/host
+        // (needed for correct URL generation and secure-request detection).
+        $middleware->trustProxies(at: '*');
+
         // Enable CORS for frontend portal requests
         $middleware->validateCsrfTokens(except: [
             'api/*',
