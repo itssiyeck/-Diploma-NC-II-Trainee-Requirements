@@ -229,6 +229,7 @@
       const [revision, setRevision] = useState(0);
       const [probes, setProbes] = useState({});
       const [failed, setFailed] = useState({});
+      const [objectUrls, setObjectUrls] = useState({});
       const [serverInput, setServerInput] = useState(() => (
         window.api && typeof window.api.getApiBaseUrl === 'function' ? window.api.getApiBaseUrl() : ''
       ));
@@ -255,17 +256,57 @@
       useEffect(() => {
         let cancelled = false;
         const controller = new AbortController();
+        const createdObjectUrls = [];
         setProbes({});
         setFailed({});
+        setObjectUrls((previous) => {
+          Object.values(previous).forEach((value) => {
+            if (typeof value === 'string' && value.startsWith('blob:')) URL.revokeObjectURL(value);
+          });
+          return {};
+        });
+
         resolvedUrls.forEach((url) => {
           if (!url) return;
-          fetch(url, { method: 'HEAD', mode: 'cors', cache: 'no-store', signal: controller.signal })
-            .then((response) => {
+
+          // data:/blob: URLs already carry their bytes, so they do not need a
+          // network request (and cannot be re-fetched cross-origin).
+          if (/^(data:|blob:)/i.test(url)) {
+            setProbes((prev) => ({
+              ...prev,
+              [url]: { ok: true, status: 200, statusText: 'OK', networkError: false },
+            }));
+            setObjectUrls((prev) => ({ ...prev, [url]: url }));
+            return;
+          }
+
+          // Fetch the bytes with the ngrok browser-warning bypass header so the
+          // free ngrok interstitial page is never returned to an <img>/<iframe>.
+          // The resulting blob URL is what the viewer actually renders.
+          fetch(url, {
+            method: 'GET',
+            mode: 'cors',
+            cache: 'no-store',
+            headers: { 'ngrok-skip-browser-warning': 'true' },
+            signal: controller.signal,
+          })
+            .then(async (response) => {
               if (cancelled) return;
               setProbes((prev) => ({
                 ...prev,
-                [url]: { ok: response.ok, status: response.status, statusText: response.statusText || '', networkError: false },
+                [url]: {
+                  ok: response.ok,
+                  status: response.status,
+                  statusText: response.statusText || '',
+                  networkError: false,
+                },
               }));
+              if (!response.ok) return;
+              const blob = await response.blob();
+              if (cancelled) return;
+              const objectUrl = URL.createObjectURL(blob);
+              createdObjectUrls.push(objectUrl);
+              setObjectUrls((prev) => ({ ...prev, [url]: objectUrl }));
             })
             .catch((error) => {
               if (cancelled || (error && error.name === 'AbortError')) return;
@@ -280,9 +321,11 @@
               }));
             });
         });
+
         return () => {
           cancelled = true;
           controller.abort();
+          createdObjectUrls.forEach((value) => URL.revokeObjectURL(value));
         };
       }, [resolvedUrls]);
 
@@ -306,7 +349,7 @@
 
       const apiBase = window.api && typeof window.api.getApiBaseUrl === 'function' ? window.api.getApiBaseUrl() : '';
       const anyProblem = resolvedUrls.length === 0 || resolvedUrls.some((url) => (
-        !url || failed[url] || (probes[url] && !probes[url].ok)
+        !url || (!objectUrls[url] && (failed[url] || (probes[url] && !probes[url].ok)))
       ));
 
       const renderServerSettings = anyProblem ? (
@@ -346,9 +389,10 @@
         <React.Fragment>
           {resolvedUrls.map((url, idx) => {
             const probe = probes[url];
-            const isBroken = Boolean(url) && (failed[url] || (probe && !probe.networkError && !probe.ok));
+            const isBroken = Boolean(url) && !objectUrls[url] && (failed[url] || (probe && !probe.networkError && !probe.ok));
             const displayUrl = absoluteUrl(url);
             const cleanUrl = url.split('#')[0].split('?')[0];
+            const renderUrl = objectUrls[url] || url;
             const pageMatch = url.match(/[#&]page=(\d+)/i);
             const isPdf = /\.pdf$/i.test(cleanUrl);
             const isImage = /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(cleanUrl)
@@ -424,13 +468,13 @@
                   </div>
                 ) : isPdf ? (
                   <iframe
-                    src={url.includes('#') ? `${url}&view=FitH` : `${url}#view=FitH`}
+                    src={renderUrl.includes('#') ? `${renderUrl}&view=FitH` : `${renderUrl}#view=FitH`}
                     title={`Scanned Document ${idx + 1}`}
                     className="w-full max-w-full h-72 sm:h-96 mx-auto block rounded-lg border-0 bg-white"
                   />
                 ) : isImage ? (
                   <img
-                    src={url}
+                    src={renderUrl}
                     alt={`Scanned Document ${idx + 1}`}
                     loading="lazy"
                     decoding="async"
