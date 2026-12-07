@@ -391,6 +391,25 @@
                       <code className="font-mono">{displayUrl}</code>
                     </p>
                     <p><span className="font-semibold">Status:</span> {statusLabel}</p>
+                    {!apiBase && !/^https?:/i.test(sourceUrls[idx] || '') ? (
+                      <p className="break-all">
+                        This portal does not host the scans. The file is stored at
+                        <code className="font-mono"> {sourceUrls[idx]}</code> on the Laravel backend.
+                        Set the <span className="font-semibold">Document server</span> URL below to that backend
+                        (e.g. <code className="font-mono">https://your-backend.ngrok-free.app</code>) and click Save.
+                      </p>
+                    ) : apiBase && probe && !probe.networkError && probe.status === 404 ? (
+                      <p className="break-all">
+                        The document server at <code className="font-mono">{apiBase}</code> does not have this file
+                        (<code className="font-mono">{sourceUrls[idx]}</code>). Confirm it exists under
+                        <code className="font-mono">BACKEND/public/documents/</code> (or <code className="font-mono">FRONTEND/documents/</code>)
+                        at that relative path, then retry.
+                      </p>
+                    ) : /^https?:/i.test(sourceUrls[idx] || '') ? (
+                      <p className="break-all">
+                        That direct link returned {statusLabel}; the file may have been moved or deleted.
+                      </p>
+                    ) : null}
                     {probe && probe.networkError && probe.message ? (
                       <p className="break-all"><span className="font-semibold">Browser error:</span> {probe.message}</p>
                     ) : null}

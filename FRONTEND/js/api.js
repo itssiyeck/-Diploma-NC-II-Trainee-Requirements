@@ -1118,7 +1118,26 @@
     resolveDocumentUrl: (value) => {
       const raw = clean(value);
       if (!raw) return '';
-      if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
+      // Direct http(s) URLs: re-encode every path segment so spaces, '&',
+      // unicode, etc. survive intact, while preserving the query string and
+      // fragment (and any already-percent-encoded escapes).
+      if (/^https?:/i.test(raw)) {
+        try {
+          const parsed = new URL(raw);
+          parsed.pathname = parsed.pathname
+            .split('/')
+            .map((segment) => {
+              let decoded = segment;
+              try { decoded = decodeURIComponent(segment); } catch (e) { }
+              return encodeURIComponent(decoded);
+            })
+            .join('/');
+          return parsed.toString();
+        } catch (e) {
+          return raw;
+        }
+      }
+      if (/^(data:|blob:)/i.test(raw)) return raw;
 
       if (raw.startsWith('idb://')) {
         return documentUrls.get(raw.slice('idb://'.length)) || '';
