@@ -1524,54 +1524,6 @@
         handleLogout();
       };
 
-      // SUPER ADMIN BACKUP: download every record currently held by the portal
-      // (students, requirements, accounts, batches + uploaded document previews).
-      const handleExportBackup = async () => {
-        if (!window.api || typeof window.api.exportBackup !== 'function') {
-          alert('Backup is unavailable because the local data store did not load.');
-          return;
-        }
-        try {
-          const json = await window.api.exportBackup();
-          const blob = new Blob([json], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `km100-portal-backup-${new Date().toISOString().slice(0, 10)}.json`;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 2000);
-        } catch (err) {
-          alert('Backup failed: ' + (err.message || err));
-        }
-      };
-
-      const handleImportBackup = async (event) => {
-        const input = event.target;
-        const file = input.files && input.files[0];
-        input.value = '';
-        if (!file) return;
-
-        if (!window.confirm(`Import "${file.name}"? This replaces the portal data saved in this browser.`)) return;
-        if (!window.api || typeof window.api.importBackup !== 'function') {
-          alert('Import is unavailable because the local data store did not load.');
-          return;
-        }
-
-        try {
-          const res = await window.api.importBackup(await file.text());
-          if (res && res.error) {
-            alert(res.error);
-            return;
-          }
-          alert(res && res.message ? res.message : 'Backup imported.');
-          window.location.reload();
-        } catch (err) {
-          alert('Import failed: ' + (err.message || err));
-        }
-      };
-
       // SEARCH FUNCTION
       const performSearch = async (bArg, nArg) => {
         const b = (bArg !== undefined ? bArg : batchNumber).trim();
@@ -2680,34 +2632,6 @@
                   <div className="role-status-actions flex items-center">
                     {(currentUser?.is_super_admin || currentUser?.role === 'super_admin') && (
                       <>
-                        <button
-                          type="button"
-                          onClick={handleExportBackup}
-                          title="Download all portal data as a .json backup"
-                          className="btn-create-batch inline-flex items-center font-bold rounded-lg bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 shadow-sm transition active:scale-95"
-                        >
-                          <Icons.FileText className="w-3.5 h-3.5 flex-shrink-0" />
-                          <span>Export Backup</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const input = document.getElementById('import-backup-input');
-                            if (input) input.click();
-                          }}
-                          title="Restore portal data from a .json backup"
-                          className="btn-create-batch inline-flex items-center font-bold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-sm transition active:scale-95"
-                        >
-                          <Icons.FileText className="w-3.5 h-3.5 flex-shrink-0" />
-                          <span>Import Backup</span>
-                        </button>
-                        <input
-                          id="import-backup-input"
-                          type="file"
-                          accept=".json,application/json"
-                          className="hidden"
-                          onChange={handleImportBackup}
-                        />
                         <button
                           type="button"
                           onClick={openCreateBatchModal}
