@@ -3073,6 +3073,7 @@
                         {filteredRequirements.map(req => {
                           const isLacking = req.status === 'lacking';
                           const isPending = req.status === 'pending';
+                          const isPassportPhoto = req.name === '1pc. Passport Size Picture (White Background, with collar, no eyeglasses)';
 
                           return (
                             <div
@@ -3147,13 +3148,94 @@
                                         <span>Upload / Photo</span>
                                         <input
                                           type="file"
-                                          accept="image/*,.pdf"
+                                          accept={isPassportPhoto ? 'image/jpeg,image/png,image/webp' : 'image/*,.pdf'}
                                           capture="environment"
                                           multiple
                                           className="hidden"
                                           onChange={async (e) => {
                                             const files = Array.from(e.target.files || []);
                                             if (!files.length) return;
+
+                                            // Strict validation for the passport-size picture requirement only.
+                                            if (isPassportPhoto) {
+                                              const invalidMessage = 'Invalid photo: Please upload a portrait passport-size picture with a white background (with collar, no eyeglasses). Documents or non-passport images are not accepted.';
+                                              for (const file of files) {
+                                                if (!/^image\/(jpeg|png|webp)$/i.test(file.type || '')) {
+                                                  alert(invalidMessage);
+                                                  e.target.value = '';
+                                                  return;
+                                                }
+                                                const check = await new Promise((resolve) => {
+                                                  const img = new Image();
+                                                  const objectUrl = URL.createObjectURL(file);
+                                                  img.onload = () => {
+                                                    try {
+                                                      const ratio = img.width / img.height;
+                                                      if (img.width < 300 || img.height < 380 || ratio < 0.65 || ratio > 0.95) {
+                                                        resolve('dimensions');
+                                                        return;
+                                                      }
+                                                      const canvas = document.createElement('canvas');
+                                                      canvas.width = img.width;
+                                                      canvas.height = img.height;
+                                                      const ctx = canvas.getContext('2d');
+                                                      if (!ctx) { resolve('load'); return; }
+                                                      ctx.drawImage(img, 0, 0);
+                                                      const data = ctx.getImageData(0, 0, img.width, img.height).data;
+                                                      let total = 0;
+                                                      let white = 0;
+                                                      for (let x = 0; x < img.width; x++) {
+                                                        const idx = x * 4;
+                                                        total += 1;
+                                                        if (data[idx] >= 230 && data[idx + 1] >= 230 && data[idx + 2] >= 230) white += 1;
+                                                      }
+                                                      for (let y = 1; y < img.height - 1; y++) {
+                                                        for (const x of [0, img.width - 1]) {
+                                                          const idx = (y * img.width + x) * 4;
+                                                          total += 1;
+                                                          if (data[idx] >= 230 && data[idx + 1] >= 230 && data[idx + 2] >= 230) white += 1;
+                                                        }
+                                                      }
+                                                      if (total > 0 && white / total < 0.7) resolve('background');
+                                                      else resolve(null);
+                                                    } catch (err) {
+                                                      resolve('load');
+                                                    } finally {
+                                                      URL.revokeObjectURL(objectUrl);
+                                                    }
+                                                  };
+                                                  img.onerror = () => {
+                                                    URL.revokeObjectURL(objectUrl);
+                                                    resolve('load');
+                                                  };
+                                                  img.src = objectUrl;
+                                                });
+                                                if (check === 'dimensions' || check === 'background') {
+                                                  alert(invalidMessage);
+                                                  e.target.value = '';
+                                                  return;
+                                                }
+                                                if (check === 'load') {
+                                                  alert('Invalid photo: Could not read the selected image. Please choose a valid JPG, PNG, or WebP photo.');
+                                                  e.target.value = '';
+                                                  return;
+                                                }
+                                                // Optional OCR guard: only runs if an OCR engine is actually loaded.
+                                                if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
+                                                  try {
+                                                    const ocr = await window.Tesseract.recognize(file, 'eng');
+                                                    const text = String(ocr && ocr.data && ocr.data.text ? ocr.data.text : '').trim();
+                                                    if (text.length > 40) {
+                                                      alert(invalidMessage);
+                                                      e.target.value = '';
+                                                      return;
+                                                    }
+                                                  } catch (ocrErr) {
+                                                    // Ignore OCR failures; image checks above still apply.
+                                                  }
+                                                }
+                                              }
+                                            }
 
                                             const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
                                             const remarks = 'Uploaded by trainee (' + files.length + ' file' + (files.length > 1 ? 's' : '') + ') — Please submit physical copy for official scanning.';
