@@ -12,6 +12,7 @@
 # ---------------------------------------------------------------------------
 # Laravel runtime & generated files
 # ---------------------------------------------------------------------------
+/BACKEND/public/storage
 /BACKEND/storage/app/
 /BACKEND/storage/framework/cache/
 /BACKEND/storage/framework/sessions/

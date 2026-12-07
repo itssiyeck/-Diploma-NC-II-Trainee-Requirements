@@ -49,7 +49,9 @@ if ($configured) {
 
 return [
 
-    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+    // api/documents/* carries the scan files the static portal opens, and
+    // documents/* + storage/* cover files served straight from public/.
+    'paths' => ['api/*', 'documents/*', 'storage/*', 'sanctum/csrf-cookie'],
 
     'allowed_methods' => ['*'],
 

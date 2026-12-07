@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\BatchController;
 use App\Http\Controllers\Api\InternController;
 use App\Http\Controllers\Api\RequirementController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DocumentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -67,6 +68,11 @@ Route::post('/trainers', [BatchController::class, 'storeTrainer']);
 // Suggested trainer document catalog + per-trainer compliance updates.
 Route::get('/trainer-requirement-types', [BatchController::class, 'trainerRequirementTypes']);
 Route::put('/trainer-requirements/{id}', [BatchController::class, 'updateTrainerRequirement']);
+
+// Serve stored student/trainer scans (public/documents or storage/app/public).
+// The Vercel portal requests these as <API_BASE>/api/documents/...
+Route::get('/documents/{path?}', [DocumentController::class, 'show'])
+    ->where('path', '.*');
 
 // Store an uploaded scan and return the relative path saved in document_url.
 Route::post('/uploads', function (\Illuminate\Http\Request $request) {

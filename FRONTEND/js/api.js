@@ -11,8 +11,9 @@
 //
 // Every public method keeps the exact shape the existing UI expects
 // (window.api.login, searchIntern, updateRequirement, ...), so no page logic
-// had to be rewritten. Nothing here performs a network request except loading
-// the seed file, which is a static asset on the same origin.
+// had to be rewritten. Data never leaves the browser, but the ~638 MB of
+// scans referenced by document_url cannot be deployed, so those files are
+// streamed from the Laravel backend through resolveDocumentUrl().
 // ---------------------------------------------------------------------------
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {
@@ -89,23 +90,66 @@
     trainer_batch_requirements: [],
   });
 
-  // Placeholder shown instead of a broken image when a seeded scan was not
-  // bundled with the static build (the snapshot references a local Laragon
-  // documents/ folder that is not shipped).
-  const PLACEHOLDER_SVG = (() => {
-    const svg = [
-      '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">',
-      '<rect width="640" height="360" fill="#f8fafc"/>',
-      '<rect x="24" y="24" width="592" height="312" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>',
-      '<circle cx="320" cy="140" r="34" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>',
-      '<path d="M306 140h28M320 126v28" stroke="#ea580c" stroke-width="4" stroke-linecap="round"/>',
-      '<text x="320" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Scanned file not bundled</text>',
-      '<text x="320" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#475569">This offline snapshot stores the record, not the 638 MB scan folder.</text>',
-      '<text x="320" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#475569">Upload the document again to preview it in this browser.</text>',
-      '</svg>',
-    ].join('');
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  })();
+  // -------------------------------------------------------------------------
+  // Document server (Laravel backend that streams the stored scans)
+  // -------------------------------------------------------------------------
+  // Precedence: ?backend=... (remembered) > saved setting > build-time
+  // API_BASE_URL > http://127.0.0.1:8000 when running locally off-port.
+  const API_BASE_STORAGE_KEY = 'km100_api_base_url';
+
+  const normaliseBase = (value) => {
+    let raw = clean(value);
+    if (!raw) return '';
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw = `https://${raw}`;
+    if (!/^https?:\/\//i.test(raw)) return '';
+    // Accept "https://host", "https://host/" and the older "https://host/api".
+    return raw.replace(/\/+$/, '').replace(/\/api$/i, '');
+  };
+
+  const readApiBase = () => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = normaliseBase(params.get('backend'));
+      if (fromQuery) {
+        localStorage.setItem(API_BASE_STORAGE_KEY, fromQuery);
+        return fromQuery;
+      }
+    } catch (e) { }
+
+    try {
+      const saved = normaliseBase(localStorage.getItem(API_BASE_STORAGE_KEY));
+      if (saved) return saved;
+    } catch (e) { }
+
+    try {
+      const configured = normaliseBase(window.__APP_CONFIG__ && window.__APP_CONFIG__.API_BASE_URL);
+      if (configured) return configured;
+    } catch (e) { }
+
+    try {
+      const { protocol, hostname, port } = window.location;
+      const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+      if (protocol === 'file:' || (isLocalHost && port !== '8000')) {
+        return 'http://127.0.0.1:8000';
+      }
+    } catch (e) { }
+
+    return '';
+  };
+
+  // ojt_db stores URL-encoded names (e.g. "ANDO%20ALYSSA%20FAITH"); decode and
+  // re-encode every segment so both encoded and raw names produce a safe URL.
+  const encodeSegments = (value) => String(value)
+    .split('/')
+    .filter((segment) => segment !== '' && segment !== '.')
+    .map((segment) => {
+      let decoded = segment;
+      try {
+        decoded = decodeURIComponent(segment);
+      } catch (e) { }
+      return encodeURIComponent(decoded);
+    })
+    .join('/');
 
   // -------------------------------------------------------------------------
   // Persistence
@@ -1067,20 +1111,60 @@
       };
     },
 
-    // Legacy ojt_db rows point at local Laragon scans that are not part of the
-    // static build; uploaded files resolve to their IndexedDB blob URL.
+    // Builds the absolute URL the viewer should request. Legacy ojt_db rows use
+    // paths like "documents/Batch-X/NAME/Image_00001.jpg", which the backend
+    // serves at <API_BASE>/api/documents/Batch-X/NAME/Image_00001.jpg.
+    // Uploaded files resolve to their IndexedDB blob URL.
     resolveDocumentUrl: (value) => {
       const raw = clean(value);
-      if (!raw) return raw;
+      if (!raw) return '';
       if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
 
       if (raw.startsWith('idb://')) {
-        return documentUrls.get(raw.slice('idb://'.length)) || PLACEHOLDER_SVG;
+        return documentUrls.get(raw.slice('idb://'.length)) || '';
       }
 
-      if (/^(documents|scans|uploads)\//i.test(raw)) return PLACEHOLDER_SVG;
+      const hashIndex = raw.indexOf('#');
+      const fragment = hashIndex >= 0 ? raw.slice(hashIndex) : '';
+      const withoutHash = hashIndex >= 0 ? raw.slice(0, hashIndex) : raw;
+      const queryIndex = withoutHash.indexOf('?');
+      const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
+      let filePath = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+
+      filePath = filePath.replace(/^(\.\/|\/|\.\.\/)+/, '');
+
+      const base = readApiBase();
+
+      if (/^storage\//i.test(filePath)) {
+        return `${base}/storage/${encodeSegments(filePath.replace(/^storage\//i, ''))}${query}${fragment}`;
+      }
+
+      if (/^(documents|scans|uploads)\//i.test(filePath)) {
+        // uploads/ lives under documents/uploads/ on the backend.
+        const relative = filePath
+          .replace(/^scans\//i, 'documents/')
+          .replace(/^uploads\//i, 'documents/uploads/')
+          .replace(/^documents\//i, '');
+        return `${base}/api/documents/${encodeSegments(relative)}${query}${fragment}`;
+      }
+
+      // A bare file name (some legacy rows store only "Image_00001.jpg").
+      if (!filePath.includes('/')) {
+        return `${base}/api/documents/${encodeSegments(filePath)}${query}${fragment}`;
+      }
 
       return raw;
+    },
+
+    getApiBaseUrl: () => readApiBase(),
+
+    setApiBaseUrl: (value) => {
+      const base = normaliseBase(value);
+      try {
+        if (base) localStorage.setItem(API_BASE_STORAGE_KEY, base);
+        else localStorage.removeItem(API_BASE_STORAGE_KEY);
+      } catch (e) { }
+      return base;
     },
 
     // --------------------------------------------------------- Backup / restore
