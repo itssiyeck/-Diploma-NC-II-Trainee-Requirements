@@ -1,5 +1,19 @@
-// KM100 OJT Document Management Portal - Laravel API Service
-// Connected to Laragon / Laravel backend (MySQL: ojt_db)
+// KM100 OJT Document Management Portal - Standalone Data Service
+// ---------------------------------------------------------------------------
+// This portal is deployed as a 100% static site (Vercel). There is no PHP
+// backend and no MySQL server in production, so this file is the whole server:
+//
+//   * FRONTEND/data/portal_seed.json  - read-only snapshot exported from the
+//                                       local Laragon database (ojt_db).
+//   * localStorage                    - the live editable copy of that data
+//                                       (students, requirements, batches, users).
+//   * IndexedDB                       - uploaded document previews (images/PDFs).
+//
+// Every public method keeps the exact shape the existing UI expects
+// (window.api.login, searchIntern, updateRequirement, ...), so no page logic
+// had to be rewritten. Nothing here performs a network request except loading
+// the seed file, which is a static asset on the same origin.
+// ---------------------------------------------------------------------------
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {
     define([], factory);
@@ -10,446 +24,1176 @@
   }
 })(typeof self !== 'undefined' ? self : this, function () {
 
-  // Accept "https://host", "https://host/api", a trailing slash, or a bare
-  // "host/api" (as entered in Vercel env vars), and always return an absolute
-  // base ending in "/api". Without a scheme the browser would treat the value
-  // as a path on the page's own host and request e.g.
-  // https://site.vercel.app/HOST/api/login -> Vercel 404.
-  const normaliseApiBase = (value) => {
-    const raw = String(value || '').trim();
-    if (!raw) return '';
-    let base = raw.replace(/\/+$/, '');
-    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(base)) {
-      const isLoopback = /^(localhost|127\.0\.0\.1|\[::1\]|::1)([:/]|$)/i.test(base);
-      base = `${isLoopback ? 'http' : 'https'}://${base}`;
-    }
-    if (!/\/api$/i.test(base)) base += '/api';
-    return base;
+  const DB_KEY = 'km100_portal_db_v1';
+  const TOKEN_KEY = 'auth_token';
+  const IDB_NAME = 'km100_portal_files';
+  const IDB_STORE = 'files';
+  const SEED_URL = 'data/portal_seed.json';
+  const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+  const TRAINER_PASSWORD = 'trainer123';
+
+  // In-memory database (a clone of the seed on first run).
+  let db = null;
+  let initPromise = null;
+  // idb://id -> blob: URL, populated on boot so stored scans can be previewed.
+  const documentUrls = new Map();
+
+  // -------------------------------------------------------------------------
+  // Small helpers
+  // -------------------------------------------------------------------------
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+
+  const uuid = () => {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+      const rand = Math.random() * 16 | 0;
+      const value = char === 'x' ? rand : ((rand & 0x3) | 0x8);
+      return value.toString(16);
+    });
   };
 
-  // Configured base (Vercel build / window.__APP_CONFIG__) wins over guessing.
-  const runtimeApiBase = () => {
-    if (typeof window !== 'undefined' && window.__APP_CONFIG__) {
-      return normaliseApiBase(window.__APP_CONFIG__.API_BASE_URL);
-    }
-    return '';
-  };
+  const nowIso = () => new Date().toISOString();
 
-  const isLocalHost = () => {
-    if (typeof window === 'undefined' || !window.location) return true;
-    const loc = window.location;
-    if (loc.protocol === 'file:') return true;
-    const host = (loc.hostname || '').toLowerCase();
-    return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
-  };
+  const todayLabel = () => new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+  });
 
-  const resolveApiBaseUrl = () => {
-    // 0. Explicit configuration (production / ngrok tunnel).
-    const configured = runtimeApiBase();
-    if (configured) return configured;
+  const normaliseEmail = (value) => String(value || '').trim().toLowerCase();
+  const clean = (value) => String(value === null || value === undefined ? '' : value).trim();
 
-    if (typeof window !== 'undefined' && window.location) {
-      const loc = window.location;
-      const pathLower = (loc.pathname || '').toLowerCase();
-      // 1. If running under Laragon Apache subfolder /OJT/public (any casing)
-      if (pathLower.includes('/ojt/public')) {
-        const idx = pathLower.indexOf('/ojt/public');
-        const prefix = loc.pathname.substring(0, idx + 11);
-        return `${loc.origin}${prefix}/api`;
-      }
-      if (pathLower.includes('/ojt')) {
-        return `${loc.origin}/OJT/public/api`;
-      }
-      // 2. If running under Laragon virtual host (e.g. http://ojt.test)
-      if (loc.hostname.endsWith('.test')) {
-        return `${loc.origin}/api`;
-      }
-      // 3. If running on frontend dev server or file protocol
-      if (loc.protocol === 'file:' || loc.port === '3000' || loc.port === '5173' || loc.port === '19006') {
-        return 'http://localhost/OJT/public/api';
-      }
-      // 4. If running directly under localhost:8000
-      if (loc.port === '8000') {
-        return `${loc.origin}/api`;
-      }
-      // 5. Deployed static host (e.g. Vercel) with no API_BASE_URL set. Same
-      //    origin is the least surprising default; set API_BASE_URL to tunnel.
-      if (!isLocalHost()) {
-        return `${loc.origin}/api`;
-      }
-      return `${loc.origin}/OJT/public/api`;
-    }
-    return 'http://localhost/OJT/public/api';
-  };
-
-  const API_BASE_URL = resolveApiBaseUrl();
-  // Only ever used as a local-development convenience fallback.
-  const FALLBACK_API_URL = 'http://localhost:8000/api';
-
-  // APIs can return an error as a string, {"message": ...}, or (Vercel) a
-  // nested {"error": {"code", "message"}}. Always hand callers a string so a
-  // raw object can never be rendered by React.
   const errorMessage = (value, fallback) => {
     if (value === null || value === undefined || value === '') return fallback;
     if (typeof value === 'string') return value;
-    if (typeof value === 'object') {
-      return errorMessage(value.message, null)
-        || errorMessage(value.error, null)
-        || errorMessage(value.msg, null)
-        || fallback;
-    }
+    if (typeof value === 'object') return value.message || value.error || fallback;
     return String(value);
   };
 
-  // ngrok's free tier answers browser-like requests with an HTML warning page.
-  // This header opts API calls out of that interstitial. It is ignored by
-  // Laravel and by any other host.
-  const withTunnelHeaders = (options = {}) => {
-    const headers = new Headers(options.headers || {});
-    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
-    if (!headers.has('ngrok-skip-browser-warning')) {
-      headers.set('ngrok-skip-browser-warning', 'true');
+  const emptyDatabase = () => ({
+    meta: {
+      version: 1,
+      source: 'standalone (no seed loaded)',
+      generated_at: nowIso(),
+      data_version: 1,
+      counts: {},
+    },
+    requirement_types: [],
+    trainer_requirement_types: [],
+    batches: [],
+    interns: [],
+    profiles: [],
+    trainers: [],
+    trainer_requirements: [],
+    batch_requirements: [],
+    trainer_batch_requirements: [],
+  });
+
+  // Placeholder shown instead of a broken image when a seeded scan was not
+  // bundled with the static build (the snapshot references a local Laragon
+  // documents/ folder that is not shipped).
+  const PLACEHOLDER_SVG = (() => {
+    const svg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">',
+      '<rect width="640" height="360" fill="#f8fafc"/>',
+      '<rect x="24" y="24" width="592" height="312" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>',
+      '<circle cx="320" cy="140" r="34" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>',
+      '<path d="M306 140h28M320 126v28" stroke="#ea580c" stroke-width="4" stroke-linecap="round"/>',
+      '<text x="320" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Scanned file not bundled</text>',
+      '<text x="320" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#475569">This offline snapshot stores the record, not the 638 MB scan folder.</text>',
+      '<text x="320" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#475569">Upload the document again to preview it in this browser.</text>',
+      '</svg>',
+    ].join('');
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  })();
+
+  // -------------------------------------------------------------------------
+  // Persistence
+  // -------------------------------------------------------------------------
+  const readStored = () => {
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      console.warn('[portal] Could not read saved portal data:', e);
+      return null;
     }
-    return { ...options, headers };
   };
 
-  // Bearer token issued by /auth/login, held for Super Admin write requests.
-  const authHeaders = () => {
-    let token = '';
-    try {
-      token = localStorage.getItem('auth_token') || '';
-    } catch (e) { }
-    return token ? { Authorization: `Bearer ${token}` } : {};
+  const persist = () => {
+    const payload = clone(db);
+    payload.meta = payload.meta || {};
+    payload.meta.data_version = (payload.meta.data_version || 1) + 1;
+    payload.meta.saved_at = nowIso();
+    payload.meta.counts = computeCounts(payload);
+    localStorage.setItem(DB_KEY, JSON.stringify(payload));
+    db = payload;
   };
 
-  const fetchWithFallback = async (endpoint, options = {}) => {
-    const requestOptions = withTunnelHeaders(options);
+  const computeCounts = (data) => ({
+    batches: (data.batches || []).length,
+    interns: (data.interns || []).length,
+    requirements: (data.interns || []).reduce((total, intern) => total + (intern.requirements || []).length, 0),
+    profiles: (data.profiles || []).length,
+    requirement_types: (data.requirement_types || []).length,
+    trainer_requirement_types: (data.trainer_requirement_types || []).length,
+    trainers: (data.trainers || []).length,
+  });
+
+  const loadSeed = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}${endpoint}`, requestOptions);
-      // These are real application responses (validation, auth, duplicate...).
-      // Return them so callers can show the server's message instead of a bare
-      // "HTTP 403/409" after a pointless fallback retry.
-      if (res.ok || [400, 401, 403, 404, 409, 422].includes(res.status)) {
-        return res;
+      const response = await fetch(SEED_URL, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const seed = await response.json();
+      if (!seed || !Array.isArray(seed.interns) || !Array.isArray(seed.batches)) {
+        throw new Error('seed file is not in the expected format');
       }
-      throw new Error(`HTTP ${res.status}`);
-    } catch (err) {
-      // If primary URL failed, try the local fallback. Only do this on a local
-      // machine: from a deployed site "localhost" is the visitor's own computer.
-      if (isLocalHost() && API_BASE_URL !== FALLBACK_API_URL) {
+      return seed;
+    } catch (e) {
+      console.warn(
+        `[portal] Could not load ${SEED_URL} (${e.message}). ` +
+        'Serve the FRONTEND folder over HTTP (Laragon/Live Server) so the seed can be read.'
+      );
+      return null;
+    }
+  };
+
+  const ensureDb = () => {
+    if (db) return Promise.resolve(db);
+    if (initPromise) return initPromise;
+
+    initPromise = (async () => {
+      const seed = await loadSeed();
+      const stored = readStored();
+      const seedVersion = seed && seed.meta ? seed.meta.version : null;
+      const storedVersion = stored && stored.meta ? stored.meta.seed_version : null;
+
+      // A saved copy wins as long as it came from the same seed generation;
+      // otherwise the freshly exported snapshot replaces it.
+      if (stored && Array.isArray(stored.interns) && Array.isArray(stored.batches)
+        && (seedVersion === null || storedVersion === seedVersion)) {
+        db = stored;
+      } else if (seed) {
+        db = clone(seed);
+        db.meta.seed_version = seedVersion;
         try {
-          return await fetch(`${FALLBACK_API_URL}${endpoint}`, requestOptions);
-        } catch (fallbackErr) {
-          throw err;
+          persist();
+        } catch (e) {
+          console.warn('[portal] Could not cache the seed in localStorage:', e);
+          db = clone(seed);
         }
+      } else {
+        db = emptyDatabase();
       }
-      throw err;
+
+      await hydrateDocuments();
+      return db;
+    })();
+
+    return initPromise;
+  };
+
+  // Recompute derived counters so imported/edited data is always consistent.
+  const refreshIntern = (intern) => {
+    if (!intern) return intern;
+    const requirements = Array.isArray(intern.requirements) ? intern.requirements : [];
+    intern.lacking_count = requirements.filter((req) => req.status === 'lacking').length;
+    intern.pending_count = requirements.filter((req) => req.status === 'pending').length;
+    intern.submitted_count = requirements.filter((req) => req.status === 'submitted').length;
+    intern.overall_status = intern.lacking_count === 0 ? 'complete' : 'incomplete';
+    return intern;
+  };
+
+  const findIntern = (id) => (db.interns || []).find((intern) => intern.id === id);
+  const findRequirement = (id) => {
+    for (const intern of db.interns || []) {
+      const match = (intern.requirements || []).find((req) => req.id === id);
+      if (match) return { requirement: match, intern };
+    }
+    for (const trainer of db.trainers || []) {
+      const match = (trainer.requirements || []).find((req) => req.id === id);
+      if (match) return { requirement: match, trainer };
+    }
+    return null;
+  };
+
+  const requirementName = (requirement) => {
+    if (requirement.name) return requirement.name;
+    const type = (db.requirement_types || []).find(
+      (item) => String(item.id) === String(requirement.requirement_type_id)
+    );
+    return (type && type.name) || requirement.requirement_name || 'Requirement';
+  };
+
+  const internPayload = (intern) => {
+    refreshIntern(intern);
+    const order = new Map(
+      (db.requirement_types || []).map((type) => [String(type.id), type.sort_order])
+    );
+    const requirements = (intern.requirements || [])
+      .map((req) => ({
+        id: req.id,
+        requirement_type_id: req.requirement_type_id,
+        name: requirementName(req),
+        status: req.status,
+        remarks: req.remarks,
+        document_url: req.document_url,
+        scanned_at: req.scanned_at || null,
+      }))
+      .sort((a, b) => {
+        const left = order.has(String(a.requirement_type_id)) ? order.get(String(a.requirement_type_id)) : 99;
+        const right = order.has(String(b.requirement_type_id)) ? order.get(String(b.requirement_type_id)) : 99;
+        return left - right;
+      });
+
+    return {
+      id: intern.id,
+      full_name: intern.full_name,
+      batch_number: intern.batch_number,
+      school_year: intern.school_year,
+      student_id: intern.student_id,
+      email: intern.email,
+      department: intern.department,
+      overall_status: intern.overall_status,
+      lacking_count: intern.lacking_count,
+      pending_count: intern.pending_count,
+      submitted_count: intern.submitted_count,
+      requirements,
+    };
+  };
+
+  const batchPayload = (batch) => ({
+    batch_number: batch.batch_number,
+    school_year: batch.school_year || null,
+    batch_type: batch.batch_type || 'student',
+    batch_name: batch.batch_name || batch.batch_number,
+    department: batch.department || null,
+    schedule_status: batch.schedule_status || null,
+    assigned_trainer: batch.assigned_trainer || null,
+    total_students: (db.interns || []).filter((intern) => intern.batch_number === batch.batch_number).length,
+    total_trainers: (db.trainers || []).filter((trainer) => trainer.batch_number === batch.batch_number).length,
+    requirements: (db.batch_requirements || []).filter((req) => req.batch_number === batch.batch_number),
+    trainer_requirements: (db.trainer_batch_requirements || []).filter((req) => req.batch_number === batch.batch_number),
+  });
+
+  // -------------------------------------------------------------------------
+  // IndexedDB document store (uploaded previews / photos)
+  // -------------------------------------------------------------------------
+  const openFilesDb = () => new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('This browser does not support IndexedDB.'));
+      return;
+    }
+    const request = indexedDB.open(IDB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const store = request.result;
+      if (!store.objectStoreNames.contains(IDB_STORE)) {
+        store.createObjectStore(IDB_STORE, { keyPath: 'id' });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open IndexedDB.'));
+  });
+
+  const withFiles = async (mode, run) => {
+    const store = await openFilesDb();
+    return new Promise((resolve, reject) => {
+      const transaction = store.transaction(IDB_STORE, mode);
+      const objectStore = transaction.objectStore(IDB_STORE);
+      let result;
+      try {
+        result = run(objectStore);
+      } catch (e) {
+        reject(e);
+        return;
+      }
+      transaction.oncomplete = () => {
+        store.close();
+        resolve(result);
+      };
+      transaction.onerror = () => {
+        store.close();
+        reject(transaction.error || new Error('IndexedDB transaction failed.'));
+      };
+    });
+  };
+
+  const idbPut = (record) => withFiles('readwrite', (store) => store.put(record));
+  const idbGet = (id) => new Promise((resolve, reject) => {
+    withFiles('readonly', (store) => {
+      const request = store.get(id);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    }).catch(reject);
+  });
+  const idbAll = () => new Promise((resolve, reject) => {
+    withFiles('readonly', (store) => {
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    }).catch(reject);
+  });
+  const idbClear = () => withFiles('readwrite', (store) => store.clear());
+
+  const cacheBlobUrl = (record) => {
+    if (!record || !record.blob) return '';
+    const existing = documentUrls.get(record.id);
+    if (existing) return existing;
+    try {
+      const url = URL.createObjectURL(record.blob);
+      documentUrls.set(record.id, url);
+      return url;
+    } catch (e) {
+      return '';
     }
   };
 
-  const api = {
-    baseUrl: API_BASE_URL,
+  const hydrateDocuments = async () => {
+    try {
+      const records = await idbAll();
+      records.forEach(cacheBlobUrl);
+    } catch (e) {
+      console.warn('[portal] Could not hydrate stored documents:', e);
+    }
+  };
 
-    // Relative document paths in ojt_db ("documents/2026/...") are served by
-    // Laravel's public/ folder, not by the static frontend host. Resolve them
-    // against the API origin so scans still open when the UI is on Vercel.
-    resolveDocumentUrl: (value) => {
-      const raw = String(value || '').trim();
-      if (!raw) return raw;
-      if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
-      try {
-        const origin = new URL(API_BASE_URL, window.location.href).origin;
-        return `${origin}/${raw.replace(/^\/+/, '')}`;
-      } catch (e) {
-        return raw;
-      }
-    },
+  const blobToDataUrl = (blob) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error('Could not read file.'));
+    reader.readAsDataURL(blob);
+  });
 
-    // Health check & probe connection to Laragon MySQL
-    health: async () => {
-      try {
-        const res = await fetchWithFallback('/health');
-        if (!res.ok) throw new Error('Health check failed');
-        return await res.json();
-      } catch (e) {
-        return {
-          status: 'error',
-          backend: 'Laragon / Laravel',
-          database: 'Backend offline or unreachable',
-          error: e.message
-        };
-      }
-    },
+  const dataUrlToBlob = async (dataUrl) => {
+    const response = await fetch(dataUrl);
+    return response.blob();
+  };
 
-    // Search Intern Requirements by Batch Number and Full Name
-    searchIntern: async (batchNumber, fullName) => {
-      try {
-        const params = new URLSearchParams({
-          batch_number: (batchNumber || '').trim(),
-          name: (fullName || '').trim()
+  // -------------------------------------------------------------------------
+  // Requirement definitions used by batch creation
+  // -------------------------------------------------------------------------
+  const resolveDefinitions = (items, catalog, idKey, defaults) => {
+    if (items === undefined || items === null) {
+      return catalog.map((type) => ({
+        [idKey]: type.id,
+        name: type.name,
+        is_custom: false,
+        remarks: type.default_remarks || null,
+      }));
+    }
+
+    const resolved = [];
+    const seen = new Set();
+
+    items.forEach((item) => {
+      const entry = typeof item === 'string' ? { name: item } : item;
+      if (!entry) return;
+
+      const typeId = entry[idKey];
+      if (typeId) {
+        const type = catalog.find((candidate) => String(candidate.id) === String(typeId));
+        if (!type) return;
+        const key = `type:${type.id}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        resolved.push({
+          [idKey]: type.id,
+          name: type.name,
+          is_custom: false,
+          remarks: type.default_remarks || null,
         });
-        const res = await fetchWithFallback(`/interns/search?${params.toString()}`);
-        const data = await res.json();
-        if (!res.ok) {
-          return { found: false, message: data.message || 'No record found' };
+        return;
+      }
+
+      const name = clean(entry.name);
+      if (!name) return;
+      const key = `name:${name.toLowerCase()}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      resolved.push({ [idKey]: null, name, is_custom: true, remarks: entry.remarks || null });
+    });
+
+    return resolved;
+  };
+
+  const storeBatchDefinitions = (batchNumber, definitions, kind) => {
+    const collection = kind === 'trainer' ? 'trainer_batch_requirements' : 'batch_requirements';
+    const idKey = kind === 'trainer' ? 'trainer_requirement_type_id' : 'requirement_type_id';
+    definitions.forEach((definition, index) => {
+      const exists = db[collection].some(
+        (row) => row.batch_number === batchNumber && row.name === definition.name
+      );
+      if (exists) return;
+      db[collection].push({
+        id: uuid(),
+        batch_number: batchNumber,
+        [idKey]: definition[idKey] || null,
+        name: definition.name,
+        is_custom: Boolean(definition.is_custom),
+        sort_order: index + 1,
+      });
+    });
+  };
+
+  const seedInternRequirements = (intern, definitions) => {
+    definitions.forEach((definition) => {
+      intern.requirements.push({
+        id: uuid(),
+        requirement_type_id: definition.requirement_type_id || null,
+        name: definition.name,
+        status: 'lacking',
+        remarks: definition.remarks || null,
+        document_url: null,
+        scanned_at: null,
+      });
+    });
+    refreshIntern(intern);
+  };
+
+  const seedTrainerRequirements = (trainer, definitions) => {
+    definitions.forEach((definition) => {
+      trainer.requirements.push({
+        id: uuid(),
+        trainer_requirement_type_id: definition.trainer_requirement_type_id || null,
+        name: definition.name,
+        status: 'lacking',
+        remarks: definition.remarks || null,
+        document_url: null,
+        scanned_at: null,
+      });
+    });
+  };
+
+  const attachTrainer = (input, batchNumber, definitions) => {
+    const email = input.email ? normaliseEmail(input.email) : null;
+    let profileId = null;
+    let account = null;
+
+    if (email) {
+      const existing = db.profiles.find((profile) => profile.email === email);
+      if (existing) {
+        profileId = existing.id;
+      } else {
+        const profile = {
+          id: uuid(),
+          email,
+          full_name: clean(input.full_name),
+          password: TRAINER_PASSWORD,
+          role: 'trainer',
+          created_at: nowIso(),
+        };
+        db.profiles.push(profile);
+        profileId = profile.id;
+        account = { email, full_name: profile.full_name };
+      }
+    }
+
+    const trainer = {
+      id: uuid(),
+      profile_id: profileId,
+      full_name: clean(input.full_name),
+      email,
+      specialization: input.specialization || null,
+      batch_number: batchNumber,
+      requirements: [],
+    };
+    db.trainers.push(trainer);
+    seedTrainerRequirements(trainer, definitions);
+
+    return { trainer, account };
+  };
+
+  // -------------------------------------------------------------------------
+  // Public API (same surface as the old Laravel client)
+  // -------------------------------------------------------------------------
+  const api = {
+    // Kept for the (now informational) backend status panel.
+    baseUrl: 'standalone',
+    localBaseUrl: 'standalone',
+    isStandalone: true,
+
+    // Resolved once so callers can await boot if they want to.
+    ready: () => ensureDb(),
+
+    storeName: () => DB_KEY,
+
+    health: async () => {
+      await ensureDb();
+      return {
+        status: 'ok',
+        backend: 'Standalone browser storage',
+        database: `portal_seed.json + localStorage (${(db.interns || []).length} trainees)`,
+        counts: computeCounts(db),
+      };
+    },
+
+    // Catalog reader used by the page instead of fetch("/api/...").
+    fetchJson: async (path) => {
+      await ensureDb();
+      const route = String(path || '').split('?')[0];
+      if (route === '/interns') return api.listInterns();
+      if (route === '/requirement-types') return clone(db.requirement_types || []);
+      if (route === '/trainer-requirement-types') return clone(db.trainer_requirement_types || []);
+      if (route === '/batches') return api.getBatches();
+      if (route === '/trainers') return api.listTrainers();
+      if (route === '/health') return api.health();
+      console.warn(`[portal] No local handler for "${route}".`);
+      return null;
+    },
+
+    // ----------------------------------------------------------------- Auth
+    login: async (email, password) => {
+      await ensureDb();
+      const emailClean = normaliseEmail(email);
+      const pass = clean(password);
+
+      if (!emailClean || !pass) return { error: 'Email and password are required.' };
+
+      const profile = db.profiles.find((item) => normaliseEmail(item.email) === emailClean);
+      if (!profile || String(profile.password) !== pass) {
+        return { error: 'Invalid credentials.' };
+      }
+
+      const isAdmin = profile.role === 'admin' || profile.role === 'super_admin';
+      const token = `local-${uuid()}`;
+      try {
+        localStorage.setItem(TOKEN_KEY, token);
+      } catch (e) { /* private mode */ }
+
+      return {
+        message: 'Login successful',
+        token,
+        user: {
+          id: profile.id,
+          email: profile.email,
+          full_name: profile.full_name,
+          role: profile.role,
+          is_admin: isAdmin,
+          is_super_admin: profile.role === 'super_admin',
+        },
+      };
+    },
+
+    logout: async () => {
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+      } catch (e) { }
+      return { message: 'Logged out.' };
+    },
+
+    signup: async (userData) => {
+      await ensureDb();
+      const email = normaliseEmail(userData && userData.email);
+      const fullName = clean(userData && userData.full_name);
+      const password = clean(userData && userData.password);
+      const role = userData && userData.role === 'admin' ? 'admin' : 'user';
+
+      if (!email || !fullName) return { error: 'Full name and email address are required.' };
+      if (password.length < 4) return { error: 'Password must be at least 4 characters.' };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'Enter a valid email address.' };
+
+      let profile = db.profiles.find((item) => normaliseEmail(item.email) === email);
+      try {
+        if (profile) {
+          // Existing accounts keep their role; only the profile details change.
+          profile.full_name = fullName;
+          profile.password = password;
+        } else {
+          profile = {
+            id: uuid(),
+            email,
+            full_name: fullName,
+            password,
+            role,
+            created_at: nowIso(),
+          };
+          db.profiles.push(profile);
         }
-        return data;
+        persist();
       } catch (e) {
-        console.warn("Search API network error:", e);
+        return { error: `Could not save the account: ${e.message}` };
+      }
+
+      return {
+        message: 'Account registered successfully',
+        user: {
+          id: profile.id,
+          email: profile.email,
+          full_name: profile.full_name,
+          role: profile.role,
+        },
+      };
+    },
+
+    changePassword: async (userId, email, currentPassword, newPassword) => {
+      await ensureDb();
+      const next = clean(newPassword);
+      if (!next) return { error: 'New password cannot be empty.' };
+
+      const profile = (userId && db.profiles.find((item) => item.id === userId))
+        || (email && db.profiles.find((item) => normaliseEmail(item.email) === normaliseEmail(email)));
+
+      if (!profile) return { error: 'User profile not found.' };
+      if (currentPassword && String(profile.password) !== String(currentPassword)) {
+        return { error: 'Current password does not match.' };
+      }
+
+      try {
+        profile.password = next;
+        persist();
+      } catch (e) {
+        return { error: `Could not save the new password: ${e.message}` };
+      }
+      return { message: 'Password updated successfully.' };
+    },
+
+    resetPassword: async (email, newPassword) => {
+      await ensureDb();
+      const emailClean = normaliseEmail(email);
+      const next = clean(newPassword);
+      if (!emailClean) return { error: 'Registered email is required.' };
+      if (next.length < 4) return { error: 'New password must be at least 4 characters.' };
+
+      let profile = db.profiles.find((item) => normaliseEmail(item.email) === emailClean);
+
+      // Trainees whose account was never created can still reset by email.
+      if (!profile) {
+        const intern = db.interns.find((item) => normaliseEmail(item.email) === emailClean);
+        if (!intern) return { error: 'No account found matching this email address.' };
+        profile = {
+          id: uuid(),
+          email: emailClean,
+          full_name: intern.full_name,
+          password: next,
+          role: 'user',
+          created_at: nowIso(),
+        };
+        db.profiles.push(profile);
+      }
+
+      try {
+        profile.password = next;
+        persist();
+      } catch (e) {
+        return { error: `Could not reset the password: ${e.message}` };
+      }
+
+      return {
+        message: 'Password reset successful! You can now sign in with your new password.',
+        email: profile.email,
+        full_name: profile.full_name,
+      };
+    },
+
+    // ------------------------------------------------------------- Trainees
+    listInterns: async (batch = '') => {
+      await ensureDb();
+      const filter = clean(batch).toLowerCase();
+      return (db.interns || [])
+        .filter((intern) => !filter || String(intern.batch_number || '').toLowerCase().includes(filter))
+        .map(internPayload);
+    },
+
+    searchIntern: async (batchNumber, fullName) => {
+      await ensureDb();
+      const batch = clean(batchNumber);
+      const name = clean(fullName);
+
+      if (!batch || !name) {
+        return { found: false, error: 'Batch and full name query parameters are required.' };
+      }
+
+      const batchLower = batch.toLowerCase();
+      const batchNoPrefix = batchLower.replace(/^batch-/, '');
+      const batchWithPrefix = `batch-${batchNoPrefix}`;
+      const nameLower = name.toLowerCase();
+
+      const matchesBatch = (value) => {
+        const candidate = String(value || '').toLowerCase();
+        const bare = candidate.replace(/^batch-/, '');
+        return candidate.includes(batchLower)
+          || bare.includes(batchNoPrefix)
+          || candidate.includes(batchWithPrefix)
+          || batchNoPrefix.includes(bare);
+      };
+
+      const match = (db.interns || []).find(
+        (intern) => matchesBatch(intern.batch_number)
+          && String(intern.full_name || '').toLowerCase().includes(nameLower)
+      );
+
+      if (!match) {
         return {
           found: false,
-          message: `Could not connect to Laravel backend at ${API_BASE_URL}. Ensure Laragon is running.`
+          message: 'No student found for the given batch and name.',
+          search: { batch, name },
         };
       }
+
+      return { found: true, data: internPayload(match) };
     },
 
-    // List all interns (optionally filtered by batch)
-    listInterns: async (batch = '') => {
-      try {
-        const qs = batch ? `?batch=${encodeURIComponent(batch)}` : '';
-        const res = await fetchWithFallback(`/interns${qs}`);
-        if (!res.ok) throw new Error('Failed to fetch interns');
-        return await res.json();
-      } catch (e) {
-        console.warn("List interns error:", e);
-        return [];
-      }
-    },
-
-    // Super Admin: create a student/trainee batch or trainer roster in ojt_db
-    createBatch: async (batchData) => {
-      try {
-        const res = await fetchWithFallback('/batches', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            ...authHeaders()
-          },
-          body: JSON.stringify(batchData)
-        });
-        const data = await res.json();
-        if (!res.ok) return { error: errorMessage(data && (data.error || data.message), 'Failed to create batch.') };
-        return data;
-      } catch (e) {
-        return { error: e.message };
-      }
-    },
-
-    // Super Admin: add or assign a trainer account to an existing batch
-    assignTrainer: async (trainerData) => {
-      try {
-        const res = await fetchWithFallback('/trainers', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            ...authHeaders()
-          },
-          body: JSON.stringify(trainerData)
-        });
-        const data = await res.json();
-        if (!res.ok) return { error: errorMessage(data && (data.error || data.message), 'Failed to assign trainer.') };
-        return data;
-      } catch (e) {
-        return { error: e.message };
-      }
-    },
-
-    // Trainer roster, read live from ojt_db
-    listTrainers: async () => {
-      try {
-        const res = await fetchWithFallback('/trainers');
-        if (!res.ok) throw new Error('Failed to fetch trainers');
-        return await res.json();
-      } catch (e) {
-        console.warn("List trainers error:", e);
-        return [];
-      }
-    },
-
-    // Fetch batch-grouped student data file
-    getBatches: async () => {
-      try {
-        const res = await fetchWithFallback('/batches');
-        if (!res.ok) throw new Error('Failed to fetch batches');
-        return await res.json();
-      } catch (e) {
-        console.warn("Get batches error:", e);
-        return null;
-      }
-    },
-
-    // Store new intern
     createIntern: async (internData) => {
-      try {
-        const res = await fetchWithFallback('/interns', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(internData)
-        });
-        return await res.json();
-      } catch (e) {
-        return { error: e.message };
+      await ensureDb();
+      const fullName = clean(internData && internData.full_name);
+      const batchNumber = clean(internData && internData.batch_number);
+
+      if (!fullName || !batchNumber) {
+        return { error: 'Full name and batch number are required.' };
       }
+
+      const intern = {
+        id: uuid(),
+        full_name: fullName,
+        batch_number: batchNumber,
+        school_year: clean(internData.school_year) || null,
+        student_id: clean(internData.student_id) || null,
+        email: normaliseEmail(internData.email) || null,
+        department: clean(internData.department) || null,
+        overall_status: 'incomplete',
+        requirements: [],
+      };
+
+      const definitions = (db.batch_requirements || []).filter((req) => req.batch_number === batchNumber);
+      const catalog = db.requirement_types || [];
+      const resolved = definitions.length
+        ? definitions.map((req) => ({
+          requirement_type_id: req.requirement_type_id,
+          name: req.name,
+          remarks: null,
+        }))
+        : resolveDefinitions(null, catalog, 'requirement_type_id', []);
+
+      db.interns.push(intern);
+      seedInternRequirements(intern, resolved);
+
+      try {
+        persist();
+      } catch (e) {
+        return { error: `Could not save the trainee: ${e.message}` };
+      }
+
+      return { message: 'Intern registered successfully.', intern: internPayload(intern) };
     },
 
-    // Admin: Update Intern Credentials
     updateInternCredentials: async (internId, updates) => {
-      try {
-        const res = await fetchWithFallback(`/interns/${internId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(updates)
-        });
-        return await res.json();
-      } catch (e) {
-        return { error: e.message };
+      await ensureDb();
+      const intern = findIntern(internId);
+      if (!intern) return { error: 'Intern not found' };
+
+      const next = updates || {};
+      if (next.full_name !== undefined) intern.full_name = clean(next.full_name);
+      if (next.batch_number !== undefined) intern.batch_number = clean(next.batch_number);
+      if (next.school_year !== undefined) intern.school_year = clean(next.school_year) || null;
+      if (next.student_id !== undefined) intern.student_id = clean(next.student_id) || null;
+      if (next.department !== undefined) intern.department = clean(next.department) || null;
+      if (next.email !== undefined) intern.email = normaliseEmail(next.email) || null;
+      if (next.overall_status !== undefined) intern.overall_status = next.overall_status;
+
+      if (intern.email) {
+        const profile = db.profiles.find((item) => normaliseEmail(item.email) === intern.email);
+        if (profile) profile.full_name = intern.full_name;
       }
+
+      try {
+        persist();
+      } catch (e) {
+        return { error: `Could not save the trainee: ${e.message}` };
+      }
+
+      return { message: 'Intern credentials updated successfully.', intern: internPayload(intern) };
     },
 
-    // Requirement: Add new requirement
+    // --------------------------------------------------------- Requirements
     addRequirement: async (internId, reqData) => {
+      await ensureDb();
+      const intern = findIntern(internId);
+      if (!intern) return { error: 'Intern not found' };
+
+      const type = (db.requirement_types || []).find(
+        (item) => String(item.id) === String(reqData && reqData.requirement_type_id)
+      );
+      if (!type) return { error: 'Please choose one of the prescribed requirement types.' };
+
+      const duplicate = (intern.requirements || []).some(
+        (req) => requirementName(req).toLowerCase() === type.name.toLowerCase()
+      );
+      if (duplicate) return { error: 'That requirement is already on this trainee checklist.' };
+
+      const requirement = {
+        id: uuid(),
+        requirement_type_id: type.id,
+        name: type.name,
+        status: reqData.status || 'lacking',
+        remarks: clean(reqData.remarks) || type.default_remarks || '',
+        document_url: reqData.document_url || null,
+        scanned_at: reqData.status === 'submitted' ? todayLabel() : null,
+      };
+
+      intern.requirements.push(requirement);
+      refreshIntern(intern);
+
       try {
-        const res = await fetchWithFallback('/requirements', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ intern_id: internId, ...reqData })
-        });
-        return await res.json();
+        persist();
       } catch (e) {
-        return { error: e.message };
+        return { error: `Could not save the requirement: ${e.message}` };
       }
+
+      return { message: 'Requirement added.', requirement: clone(requirement) };
     },
 
-    // Requirement: Update Status, Remarks, or Document URL
     updateRequirement: async (reqId, updates) => {
-      try {
-        const res = await fetchWithFallback(`/requirements/${reqId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(updates)
-        });
-        return await res.json();
-      } catch (e) {
-        return { error: e.message };
+      await ensureDb();
+      const found = findRequirement(reqId);
+      if (!found) return { error: 'Requirement not found.' };
+
+      const next = updates || {};
+      const requirement = found.requirement;
+
+      if (next.status !== undefined) {
+        requirement.status = next.status;
+        if (next.status === 'submitted' && !next.scanned_at && !requirement.scanned_at) {
+          requirement.scanned_at = todayLabel();
+        }
       }
+      if (next.remarks !== undefined) requirement.remarks = clean(next.remarks);
+      if (next.document_url !== undefined) requirement.document_url = next.document_url;
+      if (next.scanned_at !== undefined) requirement.scanned_at = next.scanned_at;
+
+      if (found.intern) refreshIntern(found.intern);
+
+      try {
+        persist();
+      } catch (e) {
+        return { error: `Could not save the requirement: ${e.message}` };
+      }
+
+      return { message: 'Requirement updated.', requirement: clone(requirement) };
     },
 
-    // Requirement: Delete requirement
     deleteRequirement: async (reqId) => {
+      await ensureDb();
+      const found = findRequirement(reqId);
+      if (!found) return { error: 'Requirement not found.' };
+
+      const owner = found.intern || found.trainer;
+      owner.requirements = owner.requirements.filter((req) => req.id !== reqId);
+      if (found.intern) refreshIntern(found.intern);
+
       try {
-        const res = await fetchWithFallback(`/requirements/${reqId}`, {
-          method: 'DELETE'
-        });
-        return await res.json();
+        persist();
       } catch (e) {
-        return { error: e.message };
+        return { error: `Could not delete the requirement: ${e.message}` };
+      }
+
+      return { message: 'Requirement deleted.' };
+    },
+
+    // ------------------------------------------------------------- Batches
+    getBatches: async () => {
+      await ensureDb();
+      return { batches: (db.batches || []).map(batchPayload) };
+    },
+
+    createBatch: async (batchData) => {
+      await ensureDb();
+      const payload = batchData || {};
+      const batchNumber = clean(payload.batch_number);
+      const department = clean(payload.department) || 'General TVET';
+
+      if (!batchNumber) return { error: 'Batch number is required.' };
+      if ((db.batches || []).some((batch) => batch.batch_number.toLowerCase() === batchNumber.toLowerCase())) {
+        return { error: 'That batch already exists. Pick a different batch number, or add people to the existing batch.' };
+      }
+
+      const students = Array.isArray(payload.students)
+        ? payload.students.filter((student) => clean(student.full_name))
+        : [];
+      const trainers = Array.isArray(payload.trainers)
+        ? payload.trainers.filter((trainer) => clean(trainer.full_name))
+        : [];
+      const batchType = payload.batch_type
+        || (students.length === 0 && trainers.length > 0 ? 'trainer' : 'student');
+      const schoolYear = clean(payload.school_year) || null;
+
+      const studentDefinitions = resolveDefinitions(
+        payload.requirements,
+        db.requirement_types || [],
+        'requirement_type_id',
+        []
+      );
+      const trainerDefinitions = resolveDefinitions(
+        payload.trainer_requirements,
+        db.trainer_requirement_types || [],
+        'trainer_requirement_type_id',
+        []
+      );
+
+      const batch = {
+        batch_number: batchNumber,
+        school_year: schoolYear,
+        batch_type: batchType,
+        batch_name: clean(payload.batch_name) || batchNumber,
+        department,
+        schedule_status: clean(payload.schedule_status) || null,
+        assigned_trainer: clean(payload.assigned_trainer) || null,
+        created_at: nowIso(),
+      };
+      db.batches.push(batch);
+
+      try {
+        if (students.length) storeBatchDefinitions(batchNumber, studentDefinitions, 'student');
+
+        students.forEach((student) => {
+          const intern = {
+            id: uuid(),
+            full_name: clean(student.full_name),
+            batch_number: batchNumber,
+            school_year: clean(student.school_year) || schoolYear,
+            student_id: clean(student.student_id) || null,
+            email: normaliseEmail(student.email) || null,
+            department: clean(student.department) || department,
+            overall_status: 'incomplete',
+            requirements: [],
+          };
+          db.interns.push(intern);
+          seedInternRequirements(intern, studentDefinitions);
+        });
+
+        if (trainers.length) storeBatchDefinitions(batchNumber, trainerDefinitions, 'trainer');
+
+        const createdAccounts = [];
+        trainers.forEach((trainer) => {
+          const result = attachTrainer(trainer, batchNumber, trainerDefinitions);
+          if (result.account) createdAccounts.push(result.account);
+        });
+
+        persist();
+        return {
+          message: 'Batch created and saved in this browser.',
+          batch: batchPayload(batch),
+          created_trainer_logins: createdAccounts,
+        };
+      } catch (e) {
+        // Roll the in-memory picture back to what is actually persisted.
+        db = readStored() || db;
+        return { error: `Could not save the batch: ${e.message}` };
       }
     },
 
-    // Upload a scanned document and return its stored relative path
+    // ------------------------------------------------------------ Trainers
+    assignTrainer: async (trainerData) => {
+      await ensureDb();
+      const input = trainerData || {};
+      const batchNumber = clean(input.batch_number);
+      const fullName = clean(input.full_name);
+      if (!batchNumber || !fullName) return { error: 'Batch number and trainer name are required.' };
+
+      const batch = (db.batches || []).find((item) => item.batch_number === batchNumber);
+      if (!batch) return { error: 'Batch not found.' };
+
+      const batchDefinitions = (db.trainer_batch_requirements || [])
+        .filter((req) => req.batch_number === batchNumber)
+        .map((req) => ({
+          trainer_requirement_type_id: req.trainer_requirement_type_id,
+          name: req.name,
+        }));
+
+      const definitions = Array.isArray(input.trainer_requirements)
+        ? resolveDefinitions(input.trainer_requirements, db.trainer_requirement_types || [], 'trainer_requirement_type_id', [])
+        : (batchDefinitions.length
+          ? batchDefinitions
+          : resolveDefinitions(null, db.trainer_requirement_types || [], 'trainer_requirement_type_id', []));
+
+      try {
+        storeBatchDefinitions(batchNumber, definitions, 'trainer');
+        const result = attachTrainer({ ...input, full_name: fullName }, batchNumber, definitions);
+        if (!batch.assigned_trainer) batch.assigned_trainer = fullName;
+        persist();
+
+        return {
+          message: 'Trainer assigned to the batch.',
+          trainer: { ...result.trainer, requirements: clone(result.trainer.requirements) },
+          created_trainer_login: result.account,
+        };
+      } catch (e) {
+        db = readStored() || db;
+        return { error: `Could not assign the trainer: ${e.message}` };
+      }
+    },
+
+    listTrainers: async () => {
+      await ensureDb();
+      return (db.trainers || []).map((trainer) => ({
+        id: trainer.id,
+        profile_id: trainer.profile_id,
+        full_name: trainer.full_name,
+        email: trainer.email,
+        specialization: trainer.specialization,
+        batch_number: trainer.batch_number,
+        requirements: clone(trainer.requirements || []),
+      }));
+    },
+
+    // ------------------------------------------------------------ Documents
     uploadDocument: async (file) => {
-      try {
-        const form = new FormData();
-        form.append('file', file);
-        const res = await fetchWithFallback('/uploads', { method: 'POST', body: form });
-        const data = await res.json();
-        if (!res.ok) return { error: errorMessage(data && (data.error || data.message), 'Upload failed') };
-        return data;
-      } catch (e) {
-        return { error: e.message };
+      if (!file) return { error: 'No file selected.' };
+      if (file.size > MAX_UPLOAD_BYTES) {
+        return { error: 'That file is larger than 25 MB. Please upload a smaller scan or photo.' };
       }
+
+      const id = `doc-${uuid()}`;
+      try {
+        await idbPut({
+          id,
+          name: file.name || id,
+          type: file.type || 'application/octet-stream',
+          size: file.size || 0,
+          blob: file,
+          created_at: nowIso(),
+        });
+      } catch (e) {
+        return { error: `Could not store the document in this browser: ${e.message}` };
+      }
+
+      cacheBlobUrl({ id, blob: file });
+
+      return {
+        message: 'Document stored in this browser.',
+        url: `idb://${id}`,
+        name: file.name || id,
+        size: file.size || 0,
+        type: file.type || '',
+      };
     },
 
-    // User / Admin Login
-    login: async (email, password) => {
-      try {
-        const res = await fetchWithFallback('/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          return { error: errorMessage(data && (data.error || data.message), 'Login failed') };
-        }
-        if (data.token) {
-          try {
-            localStorage.setItem('auth_token', data.token);
-          } catch (e) { }
-        }
-        return data;
-      } catch (e) {
-        return { error: 'Unable to connect to Laravel server. Check Laragon status.' };
+    // Legacy ojt_db rows point at local Laragon scans that are not part of the
+    // static build; uploaded files resolve to their IndexedDB blob URL.
+    resolveDocumentUrl: (value) => {
+      const raw = clean(value);
+      if (!raw) return raw;
+      if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
+
+      if (raw.startsWith('idb://')) {
+        return documentUrls.get(raw.slice('idb://'.length)) || PLACEHOLDER_SVG;
       }
+
+      if (/^(documents|scans|uploads)\//i.test(raw)) return PLACEHOLDER_SVG;
+
+      return raw;
     },
 
-    // User Registration / Sign Up
-    signup: async (userData) => {
+    // --------------------------------------------------------- Backup / restore
+    exportBackup: async () => {
+      await ensureDb();
+      let files = [];
       try {
-        const res = await fetchWithFallback('/auth/signup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(userData)
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          return { error: errorMessage(data && (data.error || data.message), 'Registration failed') };
-        }
-        return data;
+        const records = await idbAll();
+        files = await Promise.all(records.map(async (record) => ({
+          id: record.id,
+          name: record.name,
+          type: record.type,
+          size: record.size,
+          created_at: record.created_at,
+          data_url: record.blob ? await blobToDataUrl(record.blob) : null,
+        })));
       } catch (e) {
-        return { error: 'Unable to connect to Laravel server. Check Laragon status.' };
+        console.warn('[portal] Exporting without stored documents:', e);
       }
+
+      return JSON.stringify({
+        format: 'km100-portal-backup',
+        version: 1,
+        exported_at: nowIso(),
+        counts: computeCounts(db),
+        data: db,
+        documents: files,
+      }, null, 2);
     },
 
-    // Change Password
-    changePassword: async (userId, email, currentPassword, newPassword) => {
-      try {
-        const res = await fetchWithFallback('/auth/change-password', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_id: userId,
-            email: email,
-            current_password: currentPassword,
-            new_password: newPassword
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          return { error: errorMessage(data && (data.error || data.message), 'Failed to update password') };
+    importBackup: async (input) => {
+      await ensureDb();
+      let backup = input;
+      if (typeof input === 'string') {
+        try {
+          backup = JSON.parse(input);
+        } catch (e) {
+          return { error: 'That file is not valid JSON.' };
         }
-        return data;
-      } catch (e) {
-        return { error: e.message };
       }
+
+      const data = backup && (backup.data || backup);
+      if (!data || !Array.isArray(data.interns) || !Array.isArray(data.batches)) {
+        return { error: 'This backup file does not contain portal data (interns/batches).' };
+      }
+
+      const next = {
+        ...emptyDatabase(),
+        ...data,
+        meta: {
+          ...(data.meta || {}),
+          seed_version: (db.meta && db.meta.seed_version) || null,
+          imported_at: nowIso(),
+          source: data.meta && data.meta.source ? data.meta.source : 'imported backup',
+        },
+      };
+      next.requirement_types = Array.isArray(next.requirement_types) ? next.requirement_types : [];
+      next.trainer_requirement_types = Array.isArray(next.trainer_requirement_types) ? next.trainer_requirement_types : [];
+      next.profiles = Array.isArray(next.profiles) ? next.profiles : [];
+      next.trainers = Array.isArray(next.trainers) ? next.trainers : [];
+      next.trainer_requirements = Array.isArray(next.trainer_requirements) ? next.trainer_requirements : [];
+      next.batch_requirements = Array.isArray(next.batch_requirements) ? next.batch_requirements : [];
+      next.trainer_batch_requirements = Array.isArray(next.trainer_batch_requirements) ? next.trainer_batch_requirements : [];
+
+      (next.interns || []).forEach(refreshIntern);
+
+      try {
+        if (Array.isArray(backup.documents) && backup.documents.length) {
+          await idbClear();
+          for (const document of backup.documents) {
+            if (!document || !document.data_url) continue;
+            const blob = await dataUrlToBlob(document.data_url);
+            await idbPut({
+              id: document.id,
+              name: document.name || document.id,
+              type: document.type || blob.type,
+              size: document.size || blob.size,
+              blob,
+              created_at: document.created_at || nowIso(),
+            });
+          }
+          documentUrls.clear();
+          await hydrateDocuments();
+        }
+
+        db = next;
+        persist();
+      } catch (e) {
+        return { error: `Could not import the backup: ${e.message}` };
+      }
+
+      return {
+        message: 'Backup imported. Reloading the portal...',
+        counts: computeCounts(db),
+      };
     },
 
-    // Reset / Forgot Password
-    resetPassword: async (email, newPassword) => {
+    // Wipes this browser's edits and reloads the original ojt_db snapshot.
+    resetToSeed: async () => {
       try {
-        const res = await fetchWithFallback('/auth/reset-password', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: email,
-            new_password: newPassword
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          return { error: errorMessage(data && (data.error || data.message), 'Failed to reset password') };
-        }
-        return data;
-      } catch (e) {
-        return { error: e.message };
-      }
-    }
+        localStorage.removeItem(DB_KEY);
+      } catch (e) { }
+      db = null;
+      initPromise = null;
+      await ensureDb();
+      return { message: 'Portal data reset to the original ojt_db snapshot.' };
+    },
   };
 
   if (typeof window !== 'undefined') {
     window.api = api;
+    // Boot immediately so the first catalog load is instant.
+    api.ready().catch((error) => console.warn('[portal] Initialisation failed:', error));
   }
 
   return api;

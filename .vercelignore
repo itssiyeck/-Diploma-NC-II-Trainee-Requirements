@@ -1,0 +1,35 @@
+# Vercel uploads the repository root when the project's Root Directory is the
+# repo root. The portal is static and self-contained, so keep the deployment
+# small and never ship the archive backend or the 638 MB scan folder.
+#
+# Leading "/" anchors a pattern to the repository root: without it, a pattern
+# such as "vendor" would also exclude FRONTEND/vendor (React + Babel UMD).
+/BACKEND
+/public
+/artisan
+/app
+/bootstrap
+/config
+/database
+/resources
+/routes
+/storage
+/vendor
+/composer.json
+/composer.lock
+/NGROK_SETUP.md
+# Safety net: never let generic archive patterns hide the frontend's own UMD libs.
+!/FRONTEND/vendor
+!/FRONTEND/data
+
+# VCS / tooling
+/.git
+/.freebuff
+/.vercel
+
+# Local scans (the portal points at FRONTEND/data/portal_seed.json instead)
+/FRONTEND/documents
+
+# Local-only environment files
+/FRONTEND/.env
+/FRONTEND/.env.local

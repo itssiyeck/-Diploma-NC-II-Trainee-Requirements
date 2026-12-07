@@ -1,4 +1,6 @@
-# Scanned documents are ~630 MB and are served by the Laravel backend
-# (BACKEND/public/documents) through the ngrok tunnel instead of being
-# uploaded to Vercel on every deployment.
+# Only applies when the Vercel project's Root Directory is FRONTEND.
+# The scanned documents are ~638 MB and are NOT used by the standalone portal
+# (it reads FRONTEND/data/portal_seed.json and browser storage instead).
 documents/
+.env
+.env.local

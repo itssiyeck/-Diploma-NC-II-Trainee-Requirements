@@ -22,7 +22,7 @@
     };
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- KM100 OJT Laravel API Service (all student/requirement data comes from MySQL via /api) -->
+  <!-- KM100 OJT standalone data service (portal_seed.json + localStorage/IndexedDB) -->
   <script src="js/runtime-config.js"></script>
 <script src="js/api.js"></script>
   <!-- Production React & Babel Standalone (Local First with CDN Fallback) -->
@@ -221,12 +221,12 @@
       return ReactDOM.createPortal(children, document.body);
     }
 
-    // KM100 OJT Backend Configuration (Laragon / Laravel + MySQL ojt_db)
-    const BACKEND_TITLE = 'Laragon / Laravel Backend';
-    const BACKEND_DATABASE = 'MySQL (ojt_db)';
+    // KM100 OJT standalone data configuration (no server at runtime)
+    const BACKEND_TITLE = 'Standalone Portal Storage';
+    const BACKEND_DATABASE = 'portal_seed.json + browser storage';
 
     function App() {
-      // These come live from MySQL through /api/requirement-types and /api/batches.
+      // Hydrated from data/portal_seed.json by js/api.js (no network API).
       const [requirementTypes, setRequirementTypes] = useState([]);
       const [trainerRequirementTypes, setTrainerRequirementTypes] = useState([]);
       const [batchCatalog, setBatchCatalog] = useState([]);
@@ -380,34 +380,24 @@
         }
       });
 
-      // MySQL is the only source of truth; start empty and hydrate from /api.
+      // The browser store is the source of truth; start empty and hydrate it.
       const [internDatabase, setInternDatabase] = useState([]);
       // Main Portal State
       const [batchNumber, setBatchNumber] = useState('');
       const [trainerRoster, setTrainerRoster] = useState([]);
 
+      // Catalog reads are served by the standalone browser store in js/api.js
+      // (portal_seed.json -> localStorage). No /api/* request is ever made, so
+      // a static Vercel deployment can never answer with "page could not be
+      // found".
       const fetchApiJson = async (path) => {
-        const host = (window.location.hostname || '').toLowerCase();
-        const isLocal = window.location.protocol === 'file:' ||
-          host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
-        // Only probe localhost mirrors when the page itself is local; from a
-        // deployed site these would point at the visitor's own computer.
-        const bases = Array.from(new Set([
-          (window.api && window.api.baseUrl) ? window.api.baseUrl : '/api',
-          ...(isLocal ? ['http://127.0.0.1:8000/api', 'http://localhost/OJT/public/api'] : []),
-        ]));
-        const headers = {
-          Accept: 'application/json',
-          // Skip ngrok's free-tier browser warning page for API requests.
-          'ngrok-skip-browser-warning': 'true',
-        };
-        for (const base of bases) {
-          try {
-            const res = await fetch(base + path, { headers });
-            if (res.ok) return await res.json();
-          } catch (_) { }
+        if (!window.api || typeof window.api.fetchJson !== 'function') return null;
+        try {
+          return await window.api.fetchJson(path);
+        } catch (err) {
+          console.warn(`Local data lookup failed for ${path}:`, err);
+          return null;
         }
-        return null;
       };
 
       // Reads the batch registry, requirement types and trainer roster live from
@@ -699,11 +689,11 @@
       const [newReqStatus, setNewReqStatus] = useState('lacking');
       const [newReqRemarks, setNewReqRemarks] = useState('');
 
-      // Backend Status State (Laragon / Laravel + MySQL ojt_db)
+      // Data Store Status State (standalone browser storage)
       const [backendStatus, setBackendStatus] = useState({
         connected: true,
-        database: 'Connected to Laragon MySQL (ojt_db)',
-        backend: 'Laragon / Laravel'
+        database: 'portal_seed.json + localStorage',
+        backend: 'Standalone browser storage'
       });
       const [showBackendModal, setShowSbModal] = useState(false);
 
@@ -713,8 +703,8 @@
             if (res && res.status === 'ok') {
               setBackendStatus({
                 connected: true,
-                database: res.database || 'Connected to Laragon MySQL (ojt_db)',
-                backend: res.backend || 'Laragon / Laravel'
+                database: res.database || 'portal_seed.json + localStorage',
+                backend: res.backend || 'Standalone browser storage'
               });
             }
           }).catch(() => { });
@@ -766,8 +756,8 @@
                       <Icons.Shield className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">Laragon / Laravel Backend</h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">Direct MySQL &amp; Laravel REST API Connection</p>
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">Standalone Portal Storage</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Static build &bull; no PHP backend or MySQL required</p>
                     </div>
                   </div>
                   <button type="button" onClick={() => setShowBackendModal(false)} className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-400 text-base font-bold">✕</button>
@@ -776,14 +766,14 @@
                   <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-3">
                     <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
                     <div>
-                      <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">Backend Active &amp; Ready</div>
-                      <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">Status: Connected to Laragon MySQL (ojt_db)</div>
+                      <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">Standalone Mode Active</div>
+                      <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">{backendStatus.database}</div>
                     </div>
                   </div>
                   <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1">
-                    <p><span className="font-semibold text-slate-800 dark:text-slate-200">Framework:</span> Laravel 11 REST API</p>
-                    <p><span className="font-semibold text-slate-800 dark:text-slate-200">Database:</span> MySQL 8.x (ojt_db)</p>
-                    <p><span className="font-semibold text-slate-800 dark:text-slate-200">API Endpoint:</span> <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">{window.api ? window.api.baseUrl : '/api'}</code></p>
+                    <p><span className="font-semibold text-slate-800 dark:text-slate-200">Mode:</span> Client-side only (React 18 static build)</p>
+                    <p><span className="font-semibold text-slate-800 dark:text-slate-200">Database:</span> {BACKEND_DATABASE}</p>
+                    <p><span className="font-semibold text-slate-800 dark:text-slate-200">Data store:</span> <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">{window.api && window.api.storeName ? window.api.storeName() : 'localStorage'}</code></p>
                   </div>
                 </div>
                 <div className="flex gap-3 pt-2">
@@ -1029,22 +1019,8 @@
         setAuthSuccess('');
         const emailClean = authEmail.trim().toLowerCase();
 
-        // A static deployment cannot reach Laravel on its own origin; without a
-        // configured API_BASE_URL the login request would hit Vercel's 404 page.
-        const host = (window.location.hostname || '').toLowerCase();
-        const isLocalHost = window.location.protocol === 'file:' ||
-          host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
-        const configuredApiBase = window.__APP_CONFIG__ && window.__APP_CONFIG__.API_BASE_URL;
-        if (window.api && !isLocalHost && !configuredApiBase) {
-          setAuthError(
-            'This deployment has no backend URL configured. In Vercel -> Project Settings -> ' +
-            'Environment Variables, set API_BASE_URL to your ngrok HTTPS URL ending in /api, ' +
-            'then redeploy.'
-          );
-          return;
-        }
-
-        // 1. Authenticate via live Laravel Backend API from src/services/api.js
+        // 1. Authenticate against the standalone browser store (js/api.js),
+        //    which is seeded from data/portal_seed.json. Works offline.
         if (window.api) {
           setIsAuthenticating(true);
           try {
@@ -1255,6 +1231,54 @@
       const handleConfirmLogout = () => {
         setShowLogoutConfirm(false);
         handleLogout();
+      };
+
+      // SUPER ADMIN BACKUP: download every record currently held by the portal
+      // (students, requirements, accounts, batches + uploaded document previews).
+      const handleExportBackup = async () => {
+        if (!window.api || typeof window.api.exportBackup !== 'function') {
+          alert('Backup is unavailable because the local data store did not load.');
+          return;
+        }
+        try {
+          const json = await window.api.exportBackup();
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `km100-portal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        } catch (err) {
+          alert('Backup failed: ' + (err.message || err));
+        }
+      };
+
+      const handleImportBackup = async (event) => {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+
+        if (!window.confirm(`Import "${file.name}"? This replaces the portal data saved in this browser.`)) return;
+        if (!window.api || typeof window.api.importBackup !== 'function') {
+          alert('Import is unavailable because the local data store did not load.');
+          return;
+        }
+
+        try {
+          const res = await window.api.importBackup(await file.text());
+          if (res && res.error) {
+            alert(res.error);
+            return;
+          }
+          alert(res && res.message ? res.message : 'Backup imported.');
+          window.location.reload();
+        } catch (err) {
+          alert('Import failed: ' + (err.message || err));
+        }
       };
 
       // SEARCH FUNCTION
@@ -1955,7 +1979,7 @@
               </div>
 
               <p className="auth-footer-text text-[10px] text-slate-700 dark:text-slate-400 mt-1.5 text-center animate-subtitle font-medium">
-                Secured by Laravel Authentication &amp; Role-Based Access Control
+                Secured by Role-Based Access Control
               </p>
             </div>
           </div>
@@ -2230,7 +2254,7 @@
               </div>
 
               <p className="auth-footer-text text-[11px] text-slate-700 dark:text-slate-300 font-semibold mt-3 text-center animate-subtitle">
-                Secured by Laravel Authentication &amp; Role-Based Access Control
+                Secured by Role-Based Access Control
               </p>
             </div>
             {renderForgotPasswordModal()}
@@ -2364,14 +2388,44 @@
                   </div>
                   <div className="role-status-actions flex items-center">
                     {(currentUser?.is_super_admin || currentUser?.role === 'super_admin') && (
-                      <button
-                        type="button"
-                        onClick={openCreateBatchModal}
-                        className="btn-create-batch inline-flex items-center font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition active:scale-95"
-                      >
-                        <Icons.Plus className="w-3.5 h-3.5 flex-shrink-0" />
-                        <span>Create Batch</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleExportBackup}
+                          title="Download all portal data as a .json backup"
+                          className="btn-create-batch inline-flex items-center font-bold rounded-lg bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 shadow-sm transition active:scale-95"
+                        >
+                          <Icons.FileText className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span>Export Backup</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const input = document.getElementById('import-backup-input');
+                            if (input) input.click();
+                          }}
+                          title="Restore portal data from a .json backup"
+                          className="btn-create-batch inline-flex items-center font-bold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-sm transition active:scale-95"
+                        >
+                          <Icons.FileText className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span>Import Backup</span>
+                        </button>
+                        <input
+                          id="import-backup-input"
+                          type="file"
+                          accept=".json,application/json"
+                          className="hidden"
+                          onChange={handleImportBackup}
+                        />
+                        <button
+                          type="button"
+                          onClick={openCreateBatchModal}
+                          className="btn-create-batch inline-flex items-center font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition active:scale-95"
+                        >
+                          <Icons.Plus className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span>Create Batch</span>
+                        </button>
+                      </>
                     )}
                     <span className="role-status-pill inline-flex items-center font-bold rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">
                       Admin: Active
