@@ -93,8 +93,8 @@
   // -------------------------------------------------------------------------
   // Document server (Laravel backend that streams the stored scans)
   // -------------------------------------------------------------------------
-  // Precedence: ?backend=... (remembered) > saved setting > build-time
-  // API_BASE_URL > http://127.0.0.1:8000 when running locally off-port.
+  // Precedence: ?backend=... (remembered) > localhost (http://127.0.0.1:8000,
+  // or same origin on port 8000) > saved setting > build-time API_BASE_URL.
   const API_BASE_STORAGE_KEY = 'km100_api_base_url';
 
   const normaliseBase = (value) => {
@@ -116,6 +116,16 @@
       }
     } catch (e) { }
 
+    // Local development always talks to the local Laravel server. A tunnel URL
+    // saved earlier in localStorage (or a stale build-time value) must not win
+    // here, because it is usually slow or already offline.
+    try {
+      const { protocol, hostname, port } = window.location;
+      const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+      if (protocol === 'file:') return 'http://127.0.0.1:8000';
+      if (isLocalHost) return port === '8000' ? '' : 'http://127.0.0.1:8000';
+    } catch (e) { }
+
     try {
       const saved = normaliseBase(localStorage.getItem(API_BASE_STORAGE_KEY));
       if (saved) return saved;
@@ -124,14 +134,6 @@
     try {
       const configured = normaliseBase(window.__APP_CONFIG__ && window.__APP_CONFIG__.API_BASE_URL);
       if (configured) return configured;
-    } catch (e) { }
-
-    try {
-      const { protocol, hostname, port } = window.location;
-      const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
-      if (protocol === 'file:' || (isLocalHost && port !== '8000')) {
-        return 'http://127.0.0.1:8000';
-      }
     } catch (e) { }
 
     return '';
