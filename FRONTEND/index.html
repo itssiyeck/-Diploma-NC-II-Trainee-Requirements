@@ -223,12 +223,14 @@
 
     // DOCUMENT VIEWER BODY
     // Resolves the relative scan paths stored in ojt_db (documents/Batch-.../x.jpg)
-    // to the Laravel backend, renders images/PDFs directly (no blocking probe),
-    // and shows the exact attempted URL whenever a file cannot be loaded.
+    // to the copy deployed with the portal (/documents/...), falling back to the
+    // Laravel backend. PDFs and tunnel files are streamed as blobs with the
+    // ngrok bypass header, so the ngrok warning page never renders in the modal.
     function DocumentViewerBody({ raw }) {
       const [revision, setRevision] = useState(0);
       const [failed, setFailed] = useState({});
-      const [fallbacks, setFallbacks] = useState({});
+      const [blobUrls, setBlobUrls] = useState({});
+      const [pending, setPending] = useState({});
       const [loaded, setLoaded] = useState({});
       const [serverInput, setServerInput] = useState(() => (
         window.api && typeof window.api.getApiBaseUrl === 'function' ? window.api.getApiBaseUrl() : ''
@@ -253,53 +255,125 @@
           : value
       )), [sourceUrls, revision]);
 
-      // No HEAD/fetch pre-check runs before paint: the <img> requests the scan
-      // directly. This effect only clears stale errors and fallback blobs when
-      // the document (or the retry revision) changes.
-      useEffect(() => {
-        setFailed({});
-        setLoaded({});
-        setFallbacks((previous) => {
-          Object.values(previous).forEach((value) => {
-            if (typeof value === 'string' && value.startsWith('blob:')) URL.revokeObjectURL(value);
-          });
-          return {};
-        });
-      }, [resolvedUrls]);
+      // Every scan is tried on this host first (/documents/...) and then on the
+      // configured Laravel backend. Any tunnel request carries the ngrok bypass
+      // header and is rendered from a blob, so the "You are about to visit"
+      // warning page can never appear inside the modal.
+      const candidates = useMemo(() => sourceUrls.map((value, idx) => {
+        const primary = resolvedUrls[idx];
+        const list = primary ? [primary] : [];
+        const fallback = window.api && typeof window.api.resolveDocumentFallbackUrl === 'function'
+          ? window.api.resolveDocumentFallbackUrl(value)
+          : '';
+        if (fallback && !list.includes(fallback)) list.push(fallback);
+        return list;
+      }), [sourceUrls, resolvedUrls]);
 
-      // ngrok's free tier answers image requests with an HTML interstitial, so a
-      // scan can fail even though the backend has it. Only after a real load
-      // error do we retry the bytes with the bypass header and render the blob.
-      const recoverWithHeaderFetch = (url) => {
-        fetch(url, {
-          method: 'GET',
-          mode: 'cors',
-          headers: { 'ngrok-skip-browser-warning': 'true' },
-        })
-          .then(async (response) => {
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const blob = await response.blob();
-            const objectUrl = URL.createObjectURL(blob);
-            setFallbacks((prev) => {
-              if (prev[url]) URL.revokeObjectURL(objectUrl);
-              return { ...prev, [url]: objectUrl };
-            });
-          })
-          .catch((error) => {
-            setFailed((prev) => ({
-              ...prev,
-              [url]: error && error.message ? error.message : 'Network request failed.',
-            }));
-          });
+      const blobRef = useRef({});
+      const startedRef = useRef({});
+
+      const putBlob = (key, objectUrl) => {
+        if (blobRef.current[key]) URL.revokeObjectURL(blobRef.current[key]);
+        blobRef.current[key] = objectUrl;
+        setBlobUrls({ ...blobRef.current });
       };
 
-      const handleImageError = (url) => {
-        if (failed[url]) return;
-        if (fallbacks[url]) {
+      // Clear stale errors/blobs when the document (or the retry revision)
+      // changes, and release every blob URL when the viewer closes.
+      useEffect(() => {
+        startedRef.current = {};
+        setFailed({});
+        setLoaded({});
+        setPending({});
+        Object.values(blobRef.current).forEach((value) => URL.revokeObjectURL(value));
+        blobRef.current = {};
+        setBlobUrls({});
+      }, [resolvedUrls]);
+
+      useEffect(() => () => {
+        Object.values(blobRef.current).forEach((value) => URL.revokeObjectURL(value));
+        blobRef.current = {};
+      }, []);
+
+      const isPdfUrl = (url) => /\.pdf$/i.test(url.split('#')[0].split('?')[0]);
+      const isImageUrl = (url) => /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(url.split('#')[0].split('?')[0])
+        || /^(data:image\/|blob:)/i.test(url);
+      const isRemoteUrl = (url) => {
+        try {
+          return new URL(url, window.location.href).origin !== window.location.origin;
+        } catch (e) {
+          return false;
+        }
+      };
+
+      // ngrok's free tier answers plain requests with an HTML interstitial. The
+      // bypass header makes it return the file itself; an HTML body is rejected
+      // so the warning page is never rendered as the document.
+      const fetchBlob = (url) => fetch(url, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        headers: { 'ngrok-skip-browser-warning': 'true' },
+      }).then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const type = (response.headers.get('content-type') || '').toLowerCase();
+        if (type.includes('text/html')) throw new Error('The server returned an HTML page instead of the document.');
+        return response.blob();
+      });
+
+      const loadBlob = (key, list, attempt = 0) => {
+        const target = list[attempt];
+        if (!target) {
+          setFailed((prev) => ({
+            ...prev,
+            [key]: 'Not found on this site (/documents) or on the configured document server.',
+          }));
+          setPending((prev) => { const next = { ...prev }; delete next[key]; return next; });
+          return;
+        }
+        setPending((prev) => ({ ...prev, [key]: true }));
+        fetchBlob(target)
+          .then((blob) => {
+            putBlob(key, URL.createObjectURL(blob));
+            setLoaded((prev) => ({ ...prev, [key]: true }));
+            setPending((prev) => { const next = { ...prev }; delete next[key]; return next; });
+          })
+          .catch(() => loadBlob(key, list, attempt + 1));
+      };
+
+      // PDFs and any cross-origin (tunnel) file always stream through a blob:
+      // the ngrok interstitial is HTML, so it must never reach the iframe.
+      useEffect(() => {
+        resolvedUrls.forEach((url, idx) => {
+          if (!url || /^(blob:|data:)/i.test(url)) return;
+          if (!isPdfUrl(url) && !isImageUrl(url)) return;
+          if (isImageUrl(url) && !isRemoteUrl(url)) return;
+          if (startedRef.current[url]) return;
+          startedRef.current[url] = true;
+          loadBlob(url, candidates[idx] || [url]);
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [resolvedUrls, candidates]);
+
+      const handleImageError = (url, idx) => {
+        if (failed[url] || startedRef.current[`img:${url}`]) return;
+        if (blobRef.current[url]) {
+          startedRef.current[`img:${url}`] = true;
           setFailed((prev) => ({ ...prev, [url]: 'The image data could not be decoded.' }));
           return;
         }
-        recoverWithHeaderFetch(url);
+        startedRef.current[`img:${url}`] = true;
+        // The direct file failed on this host; retry the bytes from the document
+        // server with the bypass header before reporting a problem.
+        const list = (candidates[idx] || []).slice(1);
+        if (!list.length) {
+          setFailed((prev) => ({
+            ...prev,
+            [url]: 'Not found on this site (/documents), and no document server is configured.',
+          }));
+          return;
+        }
+        loadBlob(url, list);
       };
 
       const saveServer = (event) => {
@@ -327,7 +401,7 @@
         <div className="w-full rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2.5 text-[11px] space-y-1.5">
           <p className="font-semibold text-slate-700 dark:text-slate-200">Document server</p>
           <p className="break-all text-slate-500 dark:text-slate-400">
-            {apiBase || 'Not configured — scans are requested from this site, which does not host them.'}
+            {apiBase || 'Not configured — scans load from /documents/ on this site.'}
           </p>
           <form onSubmit={saveServer} className="flex flex-wrap items-center gap-1.5">
             <input
@@ -362,12 +436,14 @@
             const isBroken = Boolean(url) && Boolean(failed[url]);
             const displayUrl = absoluteUrl(url);
             const cleanUrl = url.split('#')[0].split('?')[0];
-            const renderUrl = fallbacks[url] || url;
+            const blobUrl = blobUrls[url] || '';
             const pageMatch = url.match(/[#&]page=(\d+)/i);
-            const isPdf = /\.pdf$/i.test(cleanUrl);
-            const isImage = /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(cleanUrl)
-              || url.startsWith('data:image/')
-              || url.startsWith('blob:');
+            const isPdf = isPdfUrl(url);
+            const isImage = isImageUrl(url);
+            const needsBlob = Boolean(url) && !/^(blob:|data:)/i.test(url)
+              && (isPdf || (isImage && isRemoteUrl(url)));
+            const waiting = Boolean(url) && !blobUrl && !isBroken
+              && (needsBlob || Boolean(pending[url]));
             return (
               <div key={`${idx}-${url}`} className="w-full flex flex-col items-center justify-center mx-auto bg-white dark:bg-slate-900 rounded-lg p-2 border border-slate-200/70 dark:border-slate-800">
                 <div className="self-start flex items-center gap-2 mb-1.5">
@@ -403,10 +479,11 @@
                     ) : null}
                     {!apiBase && !/^https?:/i.test(sourceUrls[idx] || '') ? (
                       <p className="break-all">
-                        This portal does not host the scans. The file is stored at
-                        <code className="font-mono"> {sourceUrls[idx]}</code> on the Laravel backend.
-                        Set the <span className="font-semibold">Document server</span> URL below to that backend
-                        (e.g. <code className="font-mono">https://your-backend.ngrok-free.app</code>) and click Save.
+                        The scan <code className="font-mono">{sourceUrls[idx]}</code> was not found under
+                        <code className="font-mono">/documents/</code> on this site, and no
+                        <span className="font-semibold"> Document server</span> is configured.
+                        Set the backend URL below (e.g. <code className="font-mono">https://your-backend.ngrok-free.app</code>)
+                        and click Save to retry it there.
                       </p>
                     ) : /^https?:/i.test(sourceUrls[idx] || '') ? (
                       <p className="break-all">
@@ -429,19 +506,24 @@
                       </button>
                     </div>
                   </div>
+                ) : waiting ? (
+                  <div className="w-full h-72 sm:h-96 flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-orange-500 animate-spin" />
+                    <span>{isPdf ? 'Opening PDF…' : 'Opening scan…'}</span>
+                  </div>
                 ) : isPdf ? (
                   <iframe
-                    src={renderUrl.includes('#') ? `${renderUrl}&view=FitH` : `${renderUrl}#view=FitH`}
+                    src={`${blobUrl}${pageMatch ? `#page=${pageMatch[1]}&view=FitH` : '#view=FitH'}`}
                     title={`Scanned Document ${idx + 1}`}
                     className="w-full max-w-full h-72 sm:h-96 mx-auto block rounded-lg border-0 bg-white"
                   />
                 ) : isImage ? (
                   <img
-                    src={renderUrl}
+                    src={blobUrl || url}
                     alt={`Scanned Document ${idx + 1}`}
                     decoding="async"
                     onLoad={() => setLoaded((prev) => ({ ...prev, [url]: true }))}
-                    onError={() => handleImageError(url)}
+                    onError={() => handleImageError(url, idx)}
                     className="max-h-72 sm:max-h-96 max-w-full object-contain rounded"
                   />
                 ) : (

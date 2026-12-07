@@ -11,9 +11,10 @@
 //
 // Every public method keeps the exact shape the existing UI expects
 // (window.api.login, searchIntern, updateRequirement, ...), so no page logic
-// had to be rewritten. Data never leaves the browser, but the ~638 MB of
-// scans referenced by document_url cannot be deployed, so those files are
-// streamed from the Laravel backend through resolveDocumentUrl().
+// had to be rewritten. Data never leaves the browser. The scans referenced by
+// document_url ship with the portal under FRONTEND/documents and are read from
+// /documents/... by resolveDocumentUrl(); the Laravel backend copy is only a
+// fallback (resolveDocumentFallbackUrl).
 // ---------------------------------------------------------------------------
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {
@@ -152,6 +153,66 @@
       return encodeURIComponent(decoded);
     })
     .join('/');
+
+  // Splits a stored document reference ("documents/Batch-X/NAME/Image_1.pdf#page=2",
+  // a bare file name, a full http(s) URL, an idb:// upload) into the pieces the
+  // viewer needs to build a request.
+  const parseDocumentRef = (value) => {
+    const raw = clean(value);
+    if (!raw) return null;
+
+    // Direct http(s) URLs: re-encode every path segment so spaces, '&', unicode,
+    // etc. survive intact, while preserving the query string and fragment.
+    if (/^https?:/i.test(raw)) {
+      try {
+        const parsed = new URL(raw);
+        parsed.pathname = parsed.pathname
+          .split('/')
+          .map((segment) => {
+            let decoded = segment;
+            try { decoded = decodeURIComponent(segment); } catch (e) { }
+            return encodeURIComponent(decoded);
+          })
+          .join('/');
+        return { kind: 'http', url: parsed.toString() };
+      } catch (e) {
+        return { kind: 'http', url: raw };
+      }
+    }
+    if (/^(data:|blob:)/i.test(raw)) return { kind: 'inline', url: raw };
+    if (raw.startsWith('idb://')) return { kind: 'idb', id: raw.slice('idb://'.length) };
+
+    const hashIndex = raw.indexOf('#');
+    const fragment = hashIndex >= 0 ? raw.slice(hashIndex) : '';
+    const withoutHash = hashIndex >= 0 ? raw.slice(0, hashIndex) : raw;
+    const queryIndex = withoutHash.indexOf('?');
+    const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
+    let filePath = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+
+    filePath = filePath.replace(/^(\.\/|\/|\.\.\/)+/, '');
+
+    if (/^storage\//i.test(filePath)) {
+      return { kind: 'storage', relative: filePath.replace(/^storage\//i, ''), query, fragment };
+    }
+
+    // uploads/ lives under documents/uploads/ in the scan folders.
+    const relative = filePath
+      .replace(/^api\/documents\//i, '')
+      .replace(/^documents\//i, '')
+      .replace(/^scans\//i, '')
+      .replace(/^uploads\//i, 'uploads/');
+
+    if (!relative) return null;
+    return { kind: 'file', relative, query, fragment };
+  };
+
+  // Backend copy of a scan (<API_BASE>/api/documents/<path>). Empty when no
+  // backend is configured, so callers know there is nothing left to retry.
+  const backendDocumentUrl = (ref) => {
+    const base = readApiBase();
+    if (!base) return '';
+    return `${base}/api/documents/${encodeSegments(ref.relative)}${ref.query}${ref.fragment}`;
+  };
 
   // -------------------------------------------------------------------------
   // Persistence
@@ -1113,68 +1174,43 @@
       };
     },
 
-    // Builds the absolute URL the viewer should request. Legacy ojt_db rows use
-    // paths like "documents/Batch-X/NAME/Image_00001.jpg", which the backend
-    // serves at <API_BASE>/api/documents/Batch-X/NAME/Image_00001.jpg.
-    // Uploaded files resolve to their IndexedDB blob URL.
+    // The scans ship with the portal (FRONTEND/documents), so the viewer reads
+    // them from this host first at /documents/<path> — no tunnel, no ngrok
+    // warning interstitial, no extra latency. Files that are missing from the
+    // deployed copy can be retried on the Laravel backend through
+    // resolveDocumentFallbackUrl(). Uploaded files resolve to their IndexedDB
+    // blob URL.
     resolveDocumentUrl: (value) => {
-      const raw = clean(value);
-      if (!raw) return '';
-      // Direct http(s) URLs: re-encode every path segment so spaces, '&',
-      // unicode, etc. survive intact, while preserving the query string and
-      // fragment (and any already-percent-encoded escapes).
-      if (/^https?:/i.test(raw)) {
-        try {
-          const parsed = new URL(raw);
-          parsed.pathname = parsed.pathname
-            .split('/')
-            .map((segment) => {
-              let decoded = segment;
-              try { decoded = decodeURIComponent(segment); } catch (e) { }
-              return encodeURIComponent(decoded);
-            })
-            .join('/');
-          return parsed.toString();
-        } catch (e) {
-          return raw;
-        }
-      }
-      if (/^(data:|blob:)/i.test(raw)) return raw;
+      const ref = parseDocumentRef(value);
+      if (!ref) return '';
 
-      if (raw.startsWith('idb://')) {
-        return documentUrls.get(raw.slice('idb://'.length)) || '';
-      }
-
-      const hashIndex = raw.indexOf('#');
-      const fragment = hashIndex >= 0 ? raw.slice(hashIndex) : '';
-      const withoutHash = hashIndex >= 0 ? raw.slice(0, hashIndex) : raw;
-      const queryIndex = withoutHash.indexOf('?');
-      const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
-      let filePath = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
-
-      filePath = filePath.replace(/^(\.\/|\/|\.\.\/)+/, '');
+      if (ref.kind === 'http' || ref.kind === 'inline') return ref.url;
+      if (ref.kind === 'idb') return documentUrls.get(ref.id) || '';
 
       const base = readApiBase();
 
-      if (/^storage\//i.test(filePath)) {
-        return `${base}/storage/${encodeSegments(filePath.replace(/^storage\//i, ''))}${query}${fragment}`;
+      if (ref.kind === 'storage') {
+        return `${base}/storage/${encodeSegments(ref.relative)}${ref.query}${ref.fragment}`;
       }
 
-      if (/^(documents|scans|uploads)\//i.test(filePath)) {
-        // uploads/ lives under documents/uploads/ on the backend.
-        const relative = filePath
-          .replace(/^scans\//i, 'documents/')
-          .replace(/^uploads\//i, 'documents/uploads/')
-          .replace(/^documents\//i, '');
-        return `${base}/api/documents/${encodeSegments(relative)}${query}${fragment}`;
-      }
+      // Opened straight from disk there is no site to serve /documents, so use
+      // the configured backend in that one case.
+      try {
+        if (window.location.protocol === 'file:') {
+          const fallback = backendDocumentUrl(ref);
+          if (fallback) return fallback;
+        }
+      } catch (e) { }
 
-      // A bare file name (some legacy rows store only "Image_00001.jpg").
-      if (!filePath.includes('/')) {
-        return `${base}/api/documents/${encodeSegments(filePath)}${query}${fragment}`;
-      }
+      return `/documents/${encodeSegments(ref.relative)}${ref.query}${ref.fragment}`;
+    },
 
-      return raw;
+    // Backend copy of the same scan. Empty when no document server is set, i.e.
+    // when the site copy is the only source.
+    resolveDocumentFallbackUrl: (value) => {
+      const ref = parseDocumentRef(value);
+      if (!ref || ref.kind !== 'file') return '';
+      return backendDocumentUrl(ref);
     },
 
     getApiBaseUrl: () => readApiBase(),
