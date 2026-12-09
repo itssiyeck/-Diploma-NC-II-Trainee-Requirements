@@ -25,10 +25,10 @@
 # ---------------------------------------------------------------------------
 /BACKEND/public/documents/uploads/
 /FRONTEND/documents/uploads/
+# BACKEND/public/documents is a junction to FRONTEND/documents on Windows, so the
+# same scans appear under both paths. Only the FRONTEND copy is committed.
 /BACKEND/public/documents/Batch-RQM49-0213/
 /BACKEND/public/documents/Batch-Sir-Bonifacio-CSS-BOGO-SO/
-/FRONTEND/documents/Batch-RQM49-0213/
-/FRONTEND/documents/Batch-Sir-Bonifacio-CSS-BOGO-SO/
 
 # ---------------------------------------------------------------------------
 # Tooling / local artifacts

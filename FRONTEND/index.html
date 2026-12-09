@@ -230,8 +230,11 @@
       const [revision, setRevision] = useState(0);
       const [failed, setFailed] = useState({});
       const [blobUrls, setBlobUrls] = useState({});
+      const [blobTypes, setBlobTypes] = useState({});
       const [pending, setPending] = useState({});
       const [loaded, setLoaded] = useState({});
+      const [attempts, setAttempts] = useState({});
+      const [serverProbe, setServerProbe] = useState(null);
       const [serverInput, setServerInput] = useState(() => (
         window.api && typeof window.api.getApiBaseUrl === 'function' ? window.api.getApiBaseUrl() : ''
       ));
@@ -255,27 +258,35 @@
           : value
       )), [sourceUrls, revision]);
 
-      // Every scan is tried on this host first (/documents/...) and then on the
-      // configured Laravel backend. Any tunnel request carries the ngrok bypass
-      // header and is rendered from a blob, so the "You are about to visit"
-      // warning page can never appear inside the modal.
+      // The scanned folders were exported with different extensions for the same
+      // page (Batch-RQM49-0019 keeps Image_00001.jpg, Batch-RQM49-0021/CARABUENA
+      // ALMA keeps Image_00001.pdf), so a saved document_url can name an
+      // extension that the file on disk does not have. api.resolveDocumentCandidates()
+      // returns the stored path first, then the same stem with jpg/jpeg/png/webp/pdf
+      // on this host (/documents/...) and then on the configured Laravel backend.
+      // Everything is tried in order, so the picture that actually exists renders.
       const candidates = useMemo(() => sourceUrls.map((value, idx) => {
-        const primary = resolvedUrls[idx];
-        const list = primary ? [primary] : [];
-        const fallback = window.api && typeof window.api.resolveDocumentFallbackUrl === 'function'
-          ? window.api.resolveDocumentFallbackUrl(value)
-          : '';
-        if (fallback && !list.includes(fallback)) list.push(fallback);
+        const list = [];
+        const push = (url) => {
+          if (url && !list.includes(url)) list.push(url);
+        };
+        push(resolvedUrls[idx]);
+        if (window.api && typeof window.api.resolveDocumentCandidates === 'function') {
+          window.api.resolveDocumentCandidates(value).forEach(push);
+        } else if (window.api && typeof window.api.resolveDocumentFallbackUrl === 'function') {
+          push(window.api.resolveDocumentFallbackUrl(value));
+        }
         return list;
       }), [sourceUrls, resolvedUrls]);
 
       const blobRef = useRef({});
       const startedRef = useRef({});
 
-      const putBlob = (key, objectUrl) => {
+      const putBlob = (key, objectUrl, mime) => {
         if (blobRef.current[key]) URL.revokeObjectURL(blobRef.current[key]);
         blobRef.current[key] = objectUrl;
         setBlobUrls({ ...blobRef.current });
+        setBlobTypes((prev) => ({ ...prev, [key]: mime || '' }));
       };
 
       // Clear stale errors/blobs when the document (or the retry revision)
@@ -285,9 +296,12 @@
         setFailed({});
         setLoaded({});
         setPending({});
+        setAttempts({});
+        setServerProbe(null);
         Object.values(blobRef.current).forEach((value) => URL.revokeObjectURL(value));
         blobRef.current = {};
         setBlobUrls({});
+        setBlobTypes({});
       }, [resolvedUrls]);
 
       useEffect(() => () => {
@@ -321,6 +335,39 @@
         return response.blob();
       });
 
+      // Every failed request is remembered so the error panel can list exactly
+      // what was tried and why it failed, instead of one vague sentence. A
+      // cross-origin fetch that never answers throws a bare TypeError, which is
+      // what an offline tunnel, a CORS block and a DNS failure all look like.
+      const describeError = (error) => {
+        const message = error && error.message ? String(error.message) : String(error || '');
+        if (!message) return 'The request failed.';
+        if (/failed to fetch|networkerror|load failed/i.test(message)) {
+          return 'No response (the server is offline, the tunnel is down, or it blocks this site).';
+        }
+        return message;
+      };
+
+      const noteAttempt = (key, url, error) => {
+        const reason = describeError(error);
+        setAttempts((prev) => {
+          const list = prev[key] ? prev[key].slice() : [];
+          if (list.some((item) => item.url === url)) return prev;
+          list.push({ url, reason });
+          return { ...prev, [key]: list };
+        });
+      };
+
+      // Ask the document server itself whether it is alive. Only meaningful when
+      // a backend is configured; the result tells the error panel whether to
+      // blame a retired tunnel URL or a single missing scan.
+      const checkServer = () => {
+        if (!window.api || typeof window.api.probeDocumentServer !== 'function') return;
+        window.api.probeDocumentServer().then((result) => {
+          if (result && result.base) setServerProbe(result);
+        }).catch(() => { });
+      };
+
       const loadBlob = (key, list, attempt = 0) => {
         const target = list[attempt];
         if (!target) {
@@ -329,16 +376,20 @@
             [key]: 'Not found on this site (/documents) or on the configured document server.',
           }));
           setPending((prev) => { const next = { ...prev }; delete next[key]; return next; });
+          checkServer();
           return;
         }
         setPending((prev) => ({ ...prev, [key]: true }));
         fetchBlob(target)
           .then((blob) => {
-            putBlob(key, URL.createObjectURL(blob));
+            putBlob(key, URL.createObjectURL(blob), blob.type || '');
             setLoaded((prev) => ({ ...prev, [key]: true }));
             setPending((prev) => { const next = { ...prev }; delete next[key]; return next; });
           })
-          .catch(() => loadBlob(key, list, attempt + 1));
+          .catch((error) => {
+            noteAttempt(key, target, error);
+            loadBlob(key, list, attempt + 1);
+          });
       };
 
       // PDFs and any cross-origin (tunnel) file always stream through a blob:
@@ -365,12 +416,14 @@
         startedRef.current[`img:${url}`] = true;
         // The direct file failed on this host; retry the bytes from the document
         // server with the bypass header before reporting a problem.
+        noteAttempt(url, url, new Error('This site answered HTTP 404 (or something that is not an image).'));
         const list = (candidates[idx] || []).slice(1);
         if (!list.length) {
           setFailed((prev) => ({
             ...prev,
             [url]: 'Not found on this site (/documents), and no document server is configured.',
           }));
+          checkServer();
           return;
         }
         loadBlob(url, list);
@@ -403,6 +456,11 @@
           <p className="break-all text-slate-500 dark:text-slate-400">
             {apiBase || 'Not configured — scans load from /documents/ on this site.'}
           </p>
+          {serverProbe && !serverProbe.ok ? (
+            <p className="break-all text-red-700 dark:text-red-300">
+              Offline: {serverProbe.detail}
+            </p>
+          ) : null}
           <form onSubmit={saveServer} className="flex flex-wrap items-center gap-1.5">
             <input
               value={serverInput}
@@ -440,6 +498,14 @@
             const pageMatch = url.match(/[#&]page=(\d+)/i);
             const isPdf = isPdfUrl(url);
             const isImage = isImageUrl(url);
+            // The bytes that finally loaded decide how to render: an extension
+            // fallback can return a PDF for a .jpg reference (or the reverse),
+            // so the real MIME type wins over the name.
+            const blobMime = String(blobTypes[url] || '').toLowerCase();
+            const blobIsPdf = blobMime.includes('pdf');
+            const blobIsImage = /^image\//.test(blobMime);
+            const renderPdf = blobIsPdf || (isPdf && !blobIsImage);
+            const renderImage = !renderPdf && (blobIsImage || isImage);
             const needsBlob = Boolean(url) && !/^(blob:|data:)/i.test(url)
               && (isPdf || (isImage && isRemoteUrl(url)));
             const waiting = Boolean(url) && !blobUrl && !isBroken
@@ -468,7 +534,13 @@
                   <div className="w-full text-xs text-red-800 dark:text-red-300 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-lg p-2.5 space-y-1.5">
                     <p className="font-semibold flex items-center gap-1.5">
                       <Icons.AlertCircle className="w-4 h-4" />
-                      <span>This document could not be loaded.</span>
+                      <span>
+                        {serverProbe && !serverProbe.ok
+                          ? (serverProbe.tunnel
+                            ? 'This document\'s tunnel is offline.'
+                            : 'The document server is not responding.')
+                          : 'This document could not be loaded.'}
+                      </span>
                     </p>
                     <p className="break-all">
                       <span className="font-semibold">Attempted URL:</span>{' '}
@@ -497,6 +569,37 @@
                         at that relative path, then retry.
                       </p>
                     )}
+                    {serverProbe && !serverProbe.ok ? (
+                      <div className="rounded border border-red-300/60 dark:border-red-500/30 bg-white/70 dark:bg-slate-900/70 p-2 space-y-1">
+                        <p className="break-all">
+                          <span className="font-semibold">Document server:</span>{' '}
+                          <code className="font-mono">{serverProbe.base}</code>
+                        </p>
+                        <p className="break-all">{serverProbe.detail}</p>
+                        {serverProbe.tunnel ? (
+                          <p className="break-all">
+                            Free ngrok domains are retired as soon as the tunnel stops, so this address will not
+                            serve files again. Start <code className="font-mono">ngrok http 8000</code> again, paste the
+                            new URL in <span className="font-semibold">Document server</span> below, then click Save.
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {(attempts[url] || []).length ? (
+                      <details className="space-y-1">
+                        <summary className="cursor-pointer font-semibold">
+                          Tried {(attempts[url] || []).length} URL{(attempts[url] || []).length === 1 ? '' : 's'}
+                        </summary>
+                        <ul className="mt-1 space-y-1">
+                          {(attempts[url] || []).map((item, attemptIdx) => (
+                            <li key={`${attemptIdx}-${item.url}`} className="break-all">
+                              <code className="font-mono">{absoluteUrl(item.url)}</code>
+                              <span className="text-red-700/90 dark:text-red-300/80"> — {item.reason}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <a href={displayUrl} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded bg-red-700 hover:bg-red-600 text-white font-semibold transition">
                         Open in new tab
@@ -509,15 +612,15 @@
                 ) : waiting ? (
                   <div className="w-full h-72 sm:h-96 flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-xs text-slate-500 dark:text-slate-400">
                     <span className="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-orange-500 animate-spin" />
-                    <span>{isPdf ? 'Opening PDF…' : 'Opening scan…'}</span>
+                    <span>{renderPdf ? 'Opening PDF…' : 'Opening scan…'}</span>
                   </div>
-                ) : isPdf ? (
+                ) : renderPdf ? (
                   <iframe
                     src={`${blobUrl}${pageMatch ? `#page=${pageMatch[1]}&view=FitH` : '#view=FitH'}`}
                     title={`Scanned Document ${idx + 1}`}
                     className="w-full max-w-full h-72 sm:h-96 mx-auto block rounded-lg border-0 bg-white"
                   />
-                ) : isImage ? (
+                ) : renderImage ? (
                   <img
                     src={blobUrl || url}
                     alt={`Scanned Document ${idx + 1}`}

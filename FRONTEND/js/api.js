@@ -215,6 +215,177 @@
   };
 
   // -------------------------------------------------------------------------
+  // Document server liveness
+  // -------------------------------------------------------------------------
+  // A tunnel URL saved last month keeps answering, but with the provider's own
+  // error page: ngrok retires free tunnel domains once the agent stops, so the
+  // host still resolves while every scan returns its 404 page. That makes one
+  // missing picture look like a broken portal. Probing /api/health separates
+  // "the tunnel is offline" from "this file is missing", which is the only
+  // thing the viewer's error message really needs to say.
+  const TUNNEL_HOST_PATTERN = /(\.ngrok(-free)?\.(dev|app|io)|\.loca\.lt|\.trycloudflare\.com)$/i;
+  const PROBE_TTL_MS = 30 * 1000;
+  let lastProbe = { base: '', at: 0, result: null };
+
+  const hostOf = (value) => {
+    try {
+      return new URL(value).hostname.toLowerCase();
+    } catch (e) {
+      return '';
+    }
+  };
+
+  const isTunnelUrl = (value) => TUNNEL_HOST_PATTERN.test(hostOf(normaliseBase(value)));
+
+  const probeDocumentServer = async (override) => {
+    const base = normaliseBase(override || readApiBase());
+    if (!base) {
+      return { ok: false, base: '', status: 0, tunnel: false, detail: 'No document server is configured.' };
+    }
+
+    const now = Date.now();
+    if (lastProbe.base === base && lastProbe.result && now - lastProbe.at < PROBE_TTL_MS) {
+      return lastProbe.result;
+    }
+
+    const tunnel = isTunnelUrl(base);
+    let result;
+    try {
+      const response = await fetch(`${base}/api/health`, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        headers: { 'ngrok-skip-browser-warning': 'true' },
+      });
+      const type = (response.headers.get('content-type') || '').toLowerCase();
+
+      if (!response.ok) {
+        result = {
+          ok: false, base, status: response.status, tunnel,
+          detail: `The document server answered HTTP ${response.status}` +
+            (tunnel ? ' (ngrok has no tunnel on that domain any more).' : '.'),
+        };
+      } else if (!type.includes('json')) {
+        result = {
+          ok: false, base, status: response.status, tunnel,
+          detail: 'The document server answered with a web page, not the API ' +
+            '(the tunnel is showing an error or warning page).',
+        };
+      } else {
+        const payload = await response.json().catch(() => null);
+        const ok = Boolean(payload && (payload.status === 'ok' || payload.ok));
+        result = {
+          ok, base, status: response.status, tunnel,
+          detail: ok
+            ? (payload.database || 'The document server is reachable.')
+            : 'The document server answered but reported a problem.',
+        };
+      }
+    } catch (e) {
+      result = {
+        ok: false, base, status: 0, tunnel,
+        detail: tunnel
+          ? 'The tunnel did not respond: it is offline, and its old ngrok domain no longer points at the backend. Restart ngrok and save the new URL.'
+          : 'The document server did not respond (it is offline, or it blocks requests from this site).',
+      };
+    }
+
+    lastProbe = { base, at: now, result };
+    return result;
+  };
+
+  // The scanned folders were exported over time with different extensions for
+  // the same page number (Batch-RQM49-0019 keeps Image_00001.jpg, while
+  // Batch-RQM49-0021/CARABUENA ALMA keeps Image_00001.pdf). A document_url that
+  // was saved against one export can therefore point at an extension the file on
+  // disk no longer has. Expanding the stem across every extension the viewer can
+  // render lets the <img>/<iframe> fall back to the file that is actually there.
+  // The stored path is always tried first, so a correct reference costs nothing.
+  const DOCUMENT_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+
+  // The same page can also be saved with different casing than the file on
+  // disk ("HORTELANO CHINIE" vs "Hortelano Chinie"): names reach ojt_db from
+  // exports, manual uploads and OCR folders, none of which agree on casing.
+  // Windows and the Laravel realpath() lookup ignore case, a case-sensitive
+  // host does not, so the exact path is tried first (free when it matches) and
+  // then the whole path upper-cased and lower-cased. Only the stored path is
+  // re-cased, never every extension variant, so the list stays short.
+  const documentCaseVariants = (relative) => {
+    const variants = [relative];
+    [relative.toUpperCase(), relative.toLowerCase()].forEach((candidate) => {
+      if (candidate !== relative && !variants.includes(candidate)) variants.push(candidate);
+    });
+    return variants;
+  };
+
+  const documentPathVariants = (relative) => {
+    const variants = [relative];
+    const match = /^(.*)\.([a-z0-9]+)$/i.exec(relative);
+    const stem = match ? match[1] : relative;
+    const current = match ? match[2].toLowerCase() : '';
+    DOCUMENT_EXTENSIONS.forEach((extension) => {
+      if (extension === current) return;
+      const candidate = `${stem}.${extension}`;
+      if (!variants.includes(candidate)) variants.push(candidate);
+    });
+    documentCaseVariants(relative).slice(1).forEach((candidate) => {
+      if (!variants.includes(candidate)) variants.push(candidate);
+    });
+    return variants;
+  };
+
+  // Every URL worth trying for one stored reference, in order: this site's copy
+  // of each extension variant (/documents/...), then the same list on the
+  // configured Laravel document server. Uploaded (idb) and direct URLs have a
+  // single known location and are returned as-is.
+  const documentCandidateUrls = (ref) => {
+    if (ref.kind === 'http' || ref.kind === 'inline') return [ref.url];
+    if (ref.kind === 'idb') {
+      const url = documentUrls.get(ref.id);
+      return url ? [url] : [];
+    }
+
+    const urls = [];
+    const push = (url) => {
+      if (url && !urls.includes(url)) urls.push(url);
+    };
+
+    const variants = documentPathVariants(ref.relative);
+    const base = readApiBase();
+
+    if (ref.kind === 'storage') {
+      variants.forEach((relative) => {
+        push(`${base}/storage/${encodeSegments(relative)}${ref.query}${ref.fragment}`);
+      });
+      return urls;
+    }
+
+    let openedFromDisk = false;
+    try {
+      openedFromDisk = window.location.protocol === 'file:';
+    } catch (e) { }
+
+    // Opened straight from disk there is no /documents on this origin, so the
+    // document server (if any) is the only source.
+    if (openedFromDisk) {
+      variants.forEach((relative) => {
+        push(backendDocumentUrl({ ...ref, relative }));
+      });
+      return urls;
+    }
+
+    variants.forEach((relative) => {
+      push(`/documents/${encodeSegments(relative)}${ref.query}${ref.fragment}`);
+    });
+    variants.forEach((relative) => {
+      push(backendDocumentUrl({ ...ref, relative }));
+    });
+
+    return urls;
+  };
+
+  // -------------------------------------------------------------------------
   // Persistence
   // -------------------------------------------------------------------------
   const readStored = () => {
@@ -1205,6 +1376,16 @@
       return `/documents/${encodeSegments(ref.relative)}${ref.query}${ref.fragment}`;
     },
 
+    // Ordered list of URLs the viewer can try for one stored reference: the
+    // path as saved, then the same file with every renderable extension, on this
+    // site and then on the document server. Used to fall back when the exported
+    // copy kept a different extension than the one saved in ojt_db.
+    resolveDocumentCandidates: (value) => {
+      const ref = parseDocumentRef(value);
+      if (!ref) return [];
+      return documentCandidateUrls(ref);
+    },
+
     // Backend copy of the same scan. Empty when no document server is set, i.e.
     // when the site copy is the only source.
     resolveDocumentFallbackUrl: (value) => {
@@ -1214,6 +1395,14 @@
     },
 
     getApiBaseUrl: () => readApiBase(),
+
+    // Whether the configured document server is actually alive. Used by the
+    // viewer to tell "the tunnel is offline" apart from "this one scan is
+    // missing", and to avoid blaming the portal for a retired tunnel URL.
+    probeDocumentServer: (base) => probeDocumentServer(base),
+
+    // True for hosts whose free URLs are recycled (ngrok, localtunnel, cloudflare).
+    isTunnelUrl: (value) => isTunnelUrl(value),
 
     setApiBaseUrl: (value) => {
       const base = normaliseBase(value);

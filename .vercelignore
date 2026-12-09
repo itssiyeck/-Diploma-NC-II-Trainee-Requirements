@@ -1,6 +1,6 @@
 # Vercel uploads the repository root when the project's Root Directory is the
-# repo root. The portal is static and self-contained, so keep the deployment
-# small and never ship the archive backend or the 638 MB scan folder.
+# repo root. The portal is static and self-contained, so never ship the archive
+# backend. The scan folder under FRONTEND/documents IS shipped (see below).
 #
 # Leading "/" anchors a pattern to the repository root: without it, a pattern
 # such as "vendor" would also exclude FRONTEND/vendor (React + Babel UMD).
@@ -27,8 +27,9 @@
 /.freebuff
 /.vercel
 
-# Local scans (the portal points at FRONTEND/data/portal_seed.json instead)
-/FRONTEND/documents
+# Scans ARE deployed: the portal resolves /documents/... on its own origin first,
+# so the deployed copies are what students see. Do not exclude /FRONTEND/documents
+# here, or every document request 404s on Vercel.
 
 # Local-only environment files
 /FRONTEND/.env
