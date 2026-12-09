@@ -162,11 +162,14 @@
     if (!raw) return null;
 
     // Direct http(s) URLs: re-encode every path segment so spaces, '&', unicode,
-    // etc. survive intact, while preserving the query string and fragment.
+    // etc. survive intact, while preserving the query string and fragment. The
+    // document part of the path is kept as well: a saved tunnel URL
+    // (https://xxxx.ngrok-free.dev/api/documents/Batch-.../Image_1.jpg) usually
+    // outlives its tunnel, while the same scan ships with the portal.
     if (/^https?:/i.test(raw)) {
       try {
         const parsed = new URL(raw);
-        parsed.pathname = parsed.pathname
+        const pathname = parsed.pathname
           .split('/')
           .map((segment) => {
             let decoded = segment;
@@ -174,9 +177,23 @@
             return encodeURIComponent(decoded);
           })
           .join('/');
-        return { kind: 'http', url: parsed.toString() };
+        const documentMatch = /\/(?:api\/documents|documents)\/(.+)$/i.exec(parsed.pathname);
+        let relative = '';
+        if (documentMatch) {
+          try {
+            relative = decodeURIComponent(documentMatch[1]);
+          } catch (e) {
+            relative = documentMatch[1];
+          }
+        }
+        return {
+          kind: 'http',
+          url: `${parsed.protocol}//${parsed.host}${pathname}${parsed.search}${parsed.hash}`,
+          relative,
+          fragment: parsed.hash,
+        };
       } catch (e) {
-        return { kind: 'http', url: raw };
+        return { kind: 'http', url: raw, relative: '', fragment: '' };
       }
     }
     if (/^(data:|blob:)/i.test(raw)) return { kind: 'inline', url: raw };
@@ -335,12 +352,88 @@
     return variants;
   };
 
+  // One document_url holds either a single reference or a JSON array of them
+  // ("[\"documents/.../Image_00001.pdf\",\"documents/.../Image_00006.pdf\"]").
+  const documentValueList = (value) => {
+    if (Array.isArray(value)) return value.map((item) => clean(item)).filter(Boolean);
+    const raw = clean(value);
+    if (!raw) return [];
+    if (raw.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.map((item) => clean(item)).filter(Boolean);
+      } catch (e) { }
+    }
+    return [raw];
+  };
+
+  // Folder that holds one candidate's scans, taken from any path that already
+  // points inside it:
+  //   "documents/Batch-RQM49-0021/CARABUENA ALMA/Image_00001.pdf"
+  //     -> "Batch-RQM49-0021/CARABUENA ALMA"
+  // uploads/<date>/ keeps camera uploads by UUID, not by student, so it is not
+  // treated as a student folder.
+  const documentFolderOf = (value) => {
+    const values = documentValueList(value);
+    for (let i = 0; i < values.length; i += 1) {
+      const ref = parseDocumentRef(values[i]);
+      if (!ref || ref.kind !== 'file') continue;
+      const segments = String(ref.relative).split('/').filter(Boolean);
+      if (segments.length < 2) continue;
+      const folder = segments.slice(0, -1).join('/');
+      if (/^uploads(\/|$)/i.test(folder)) continue;
+      // ojt_db stores URL-encoded names; show and re-encode them decoded so the
+      // folder reads "Batch-RQM49-0021/CARABUENA ALMA" in messages.
+      try {
+        return decodeURIComponent(folder);
+      } catch (e) {
+        return folder;
+      }
+    }
+    return '';
+  };
+
+  // Remarks name the pages that were scanned ("OCR-verified ... (Image_00006.pdf)").
+  // When document_url points at a deleted upload or a retired tunnel, those names
+  // are the only remaining hint to the scan that is actually on disk.
+  const DOCUMENT_FILE_TOKEN = /[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:jpe?g|png|webp|gif|bmp|tiff?|pdf)\b/gi;
+
+  const documentFileNamesIn = (text) => {
+    const raw = clean(text);
+    if (!raw) return [];
+    const names = [];
+    (raw.match(DOCUMENT_FILE_TOKEN) || []).forEach((token) => {
+      const name = token.replace(/^[.-]+/, '');
+      if (name && !names.includes(name)) names.push(name);
+    });
+    return names;
+  };
+
+  // Every /documents/... URL named by a requirement's Remarks, inside the
+  // student's own folder. Returns [] when the remarks mention no file name.
+  const remarksDocumentUrls = (remarks, folder) => {
+    const names = documentFileNamesIn(remarks);
+    if (!names.length) return [];
+    const base = clean(folder).replace(/^documents\//i, '').replace(/^\/+|\/+$/g, '');
+    const urls = [];
+    const push = (url) => {
+      if (url && !urls.includes(url)) urls.push(url);
+    };
+    names.forEach((name) => {
+      const relative = base ? `${base}/${name}` : name;
+      documentPathVariants(relative).forEach((variant) => {
+        push(`/documents/${encodeSegments(variant)}`);
+      });
+    });
+    return urls;
+  };
+
   // Every URL worth trying for one stored reference, in order: this site's copy
   // of each extension variant (/documents/...), then the same list on the
   // configured Laravel document server. Uploaded (idb) and direct URLs have a
   // single known location and are returned as-is.
   const documentCandidateUrls = (ref) => {
-    if (ref.kind === 'http' || ref.kind === 'inline') return [ref.url];
+    if (ref.kind === 'inline') return [ref.url];
     if (ref.kind === 'idb') {
       const url = documentUrls.get(ref.id);
       return url ? [url] : [];
@@ -350,6 +443,19 @@
     const push = (url) => {
       if (url && !urls.includes(url)) urls.push(url);
     };
+
+    // A saved http(s) link (usually a retired ngrok tunnel) is the last resort:
+    // when its path names a document, this site's own copy is tried first, so an
+    // offline tunnel no longer hides a scan that ships with the portal.
+    if (ref.kind === 'http') {
+      if (ref.relative) {
+        documentPathVariants(ref.relative).forEach((relative) => {
+          push(`/documents/${encodeSegments(relative)}${ref.fragment || ''}`);
+        });
+      }
+      push(ref.url);
+      return urls;
+    }
 
     const variants = documentPathVariants(ref.relative);
     const base = readApiBase();
@@ -1355,7 +1461,20 @@
       const ref = parseDocumentRef(value);
       if (!ref) return '';
 
-      if (ref.kind === 'http' || ref.kind === 'inline') return ref.url;
+      if (ref.kind === 'inline') return ref.url;
+      if (ref.kind === 'http') {
+        // A live backend link still works, but these scans ship with the portal,
+        // so the copy on this host wins — a dead ngrok-free.dev URL then never
+        // shows up as "the tunnel is offline" while /documents/ has the file.
+        let openedFromDisk = false;
+        try {
+          openedFromDisk = window.location.protocol === 'file:';
+        } catch (e) { }
+        if (ref.relative && !openedFromDisk) {
+          return `/documents/${encodeSegments(ref.relative)}${ref.fragment || ''}`;
+        }
+        return ref.url;
+      }
       if (ref.kind === 'idb') return documentUrls.get(ref.id) || '';
 
       const base = readApiBase();
@@ -1385,6 +1504,16 @@
       if (!ref) return [];
       return documentCandidateUrls(ref);
     },
+
+    // Folder that already holds this candidate's scans, e.g.
+    // "Batch-RQM49-0021/CARABUENA ALMA". Empty when the reference is not a
+    // student scan path (camera uploads, direct links).
+    resolveDocumentFolder: (value) => documentFolderOf(value),
+
+    // URLs for the page names a requirement's Remarks mention
+    // ("... (Image_00006.pdf)"), resolved inside the student's folder so the
+    // fallback works in every batch and when document_url is stale or 404.
+    resolveRemarksCandidates: (remarks, folder) => remarksDocumentUrls(remarks, folder),
 
     // Backend copy of the same scan. Empty when no document server is set, i.e.
     // when the site copy is the only source.

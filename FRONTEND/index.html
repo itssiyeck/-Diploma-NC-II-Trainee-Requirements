@@ -226,7 +226,7 @@
     // to the copy deployed with the portal (/documents/...), falling back to the
     // Laravel backend. PDFs and tunnel files are streamed as blobs with the
     // ngrok bypass header, so the ngrok warning page never renders in the modal.
-    function DocumentViewerBody({ raw }) {
+    function DocumentViewerBody({ raw, remarks, folder }) {
       const [revision, setRevision] = useState(0);
       const [failed, setFailed] = useState({});
       const [blobUrls, setBlobUrls] = useState({});
@@ -278,6 +278,29 @@
         }
         return list;
       }), [sourceUrls, resolvedUrls]);
+
+      // Last resort for every batch and student: the page names in Remarks
+      // ("... (Image_00006.pdf)"), looked up in this candidate's own scan folder.
+      // This is what finds the document when document_url is a camera upload
+      // that was never deployed, or a link to a retired tunnel.
+      const remarksUrls = useMemo(() => {
+        if (!window.api || typeof window.api.resolveRemarksCandidates !== 'function') return [];
+        try {
+          return window.api.resolveRemarksCandidates(remarks, folder);
+        } catch (e) {
+          return [];
+        }
+      }, [remarks, folder]);
+
+      // Everything worth trying for one rendered document, in order: the stored
+      // reference and its extension/backend variants, then the names in Remarks.
+      const candidateList = (idx) => {
+        const list = (candidates[idx] || []).slice();
+        remarksUrls.forEach((url) => {
+          if (url && !list.includes(url)) list.push(url);
+        });
+        return list;
+      };
 
       const blobRef = useRef({});
       const startedRef = useRef({});
@@ -401,10 +424,10 @@
           if (isImageUrl(url) && !isRemoteUrl(url)) return;
           if (startedRef.current[url]) return;
           startedRef.current[url] = true;
-          loadBlob(url, candidates[idx] || [url]);
+          loadBlob(url, candidateList(idx));
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, [resolvedUrls, candidates]);
+      }, [resolvedUrls, candidates, remarksUrls]);
 
       const handleImageError = (url, idx) => {
         if (failed[url] || startedRef.current[`img:${url}`]) return;
@@ -417,7 +440,7 @@
         // The direct file failed on this host; retry the bytes from the document
         // server with the bypass header before reporting a problem.
         noteAttempt(url, url, new Error('This site answered HTTP 404 (or something that is not an image).'));
-        const list = (candidates[idx] || []).slice(1);
+        const list = candidateList(idx).slice(1);
         if (!list.length) {
           setFailed((prev) => ({
             ...prev,
@@ -584,6 +607,13 @@
                           </p>
                         ) : null}
                       </div>
+                    ) : null}
+                    {remarksUrls.length ? (
+                      <p className="break-all">
+                        <span className="font-semibold">Remarks fallback:</span> the pages named in the remarks
+                        ({remarks || 'none'}) were also looked up in{' '}
+                        <code className="font-mono">{folder || 'the scan folders'}</code>; none of them matched.
+                      </p>
                     ) : null}
                     {(attempts[url] || []).length ? (
                       <details className="space-y-1">
@@ -2011,6 +2041,22 @@
         return r.status === activeFilter;
       }) || [];
 
+      // Folder that holds this candidate's scans, taken from any requirement
+      // that already points inside it ("Batch-RQM49-0021/CARABUENA ALMA").
+      // Camera uploads live under uploads/<date>/ by UUID, so they are skipped.
+      // Used by the viewer as the place to look for pages named in Remarks.
+      const scanFolderFor = (requirements) => {
+        const list = Array.isArray(requirements) ? requirements : [];
+        if (!window.api || typeof window.api.resolveDocumentFolder !== 'function') return '';
+        for (let i = 0; i < list.length; i += 1) {
+          const req = list[i];
+          if (!req || !req.document_url) continue;
+          const folder = window.api.resolveDocumentFolder(req.document_url);
+          if (folder) return folder;
+        }
+        return '';
+      };
+
       // =====================================================================
       // 1. DEDICATED REDIRECTION PAGE (BEFORE REDIRECTING TO MAIN PORTAL)
       // =====================================================================
@@ -3285,7 +3331,10 @@
                                 {req.document_url ? (
                                   <button
                                     type="button"
-                                    onClick={() => setSelectedDocument(req)}
+                                    onClick={() => setSelectedDocument({
+                                      ...req,
+                                      folder: scanFolderFor(searchResult && searchResult.requirements),
+                                    })}
                                     className="py-1.5 px-3 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 active:scale-95"
                                   >
                                     <Icons.FileText className="w-3.5 h-3.5" />
@@ -3949,7 +3998,11 @@
                     </div>
 
                     <div className="max-h-[55vh] overflow-y-auto overflow-x-hidden rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 space-y-3 flex flex-col items-center">
-                      <DocumentViewerBody raw={selectedDocument.document_url} />
+                      <DocumentViewerBody
+                        raw={selectedDocument.document_url}
+                        remarks={selectedDocument.remarks}
+                        folder={selectedDocument.folder || ''}
+                      />
                     </div>
 
                     <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs space-y-1">

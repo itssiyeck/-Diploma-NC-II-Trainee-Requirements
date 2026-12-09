@@ -23,8 +23,10 @@
 # ---------------------------------------------------------------------------
 # Generated document uploads / newly OCR-generated batch scans
 # ---------------------------------------------------------------------------
+# Camera uploads (documents/uploads/<date>/<uuid>.pdf) are real student scans
+# referenced by ojt_db, so the FRONTEND copy must ship with the portal or every
+# upload 404s on Vercel. Only the BACKEND junction copy stays ignored.
 /BACKEND/public/documents/uploads/
-/FRONTEND/documents/uploads/
 # BACKEND/public/documents is a junction to FRONTEND/documents on Windows, so the
 # same scans appear under both paths. Only the FRONTEND copy is committed.
 /BACKEND/public/documents/Batch-RQM49-0213/
