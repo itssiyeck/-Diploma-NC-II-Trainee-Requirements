@@ -1,6 +1,6 @@
 # Only applies when the Vercel project's Root Directory is FRONTEND.
-# The scanned documents are ~638 MB and are NOT used by the standalone portal
-# (it reads FRONTEND/data/portal_seed.json and browser storage instead).
-documents/
+# The scanned documents ARE deployed: the portal resolves /documents/... on its
+# own origin first, so the deployed copies are what students see. Excluding
+# documents/ here makes every document request 404 on Vercel.
 .env
 .env.local
