@@ -817,6 +817,7 @@
     // on the seven 3-year diploma tracks and their department grouping.
     const PROGRAM_CATALOG = (window.api && window.api.programs) || {
       nciiDepartment: 'Technical Vocational / TVET',
+      nciiTrainerCategories: [],
       diplomaDepartments: [],
       diplomaTracks: [],
       diplomaYearLevels: ['1st Year', '2nd Year', '3rd Year'],
@@ -1216,6 +1217,9 @@
       const diplomaTracks = PROGRAM_CATALOG.diplomaTracks || [];
       const diplomaDepartments = PROGRAM_CATALOG.diplomaDepartments || [];
       const diplomaYearLevels = PROGRAM_CATALOG.diplomaYearLevels || [];
+      // Trainer rosters are NC II only and pick one of these four TWSP
+      // categories; diploma student batches never appear in this list.
+      const trainerBatchCategories = PROGRAM_CATALOG.nciiTrainerCategories || [];
       const selectedDiplomaTrack = diplomaTracks.find(
         track => track.code === newBatchTrackCode
       ) || null;
@@ -4732,7 +4736,20 @@
                       </button>
                       <button
                         type="button"
-                        onClick={() => { setNewBatchKind('trainer'); setCreateBatchError(''); }}
+                        onClick={() => {
+                          setNewBatchKind('trainer');
+                          setNewBatchProgramType('ncii');
+                          applyProgramRequirementTemplate('ncii');
+                          // Trainer rosters are NC II only: snap the qualification
+                          // to one of the four TWSP categories so a diploma track
+                          // can never be sent into a trainer batch.
+                          if (!trainerBatchCategories.some(
+                            name => name.toLowerCase() === newBatchDept.trim().toLowerCase()
+                          )) {
+                            setNewBatchDept(trainerBatchCategories[0] || '');
+                          }
+                          setCreateBatchError('');
+                        }}
                         className={`py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${newBatchKind === 'trainer' ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
                       >
                         <Icons.Shield className="w-3.5 h-3.5" />
@@ -4749,19 +4766,25 @@
                         // Program guard rails: a diploma batch needs one of the
                         // seven tracks plus a year level, an NC II batch keeps
                         // its free-text qualification.
-                        const diplomaTrack = newBatchProgramType === 'diploma'
+                        const diplomaTrack = newBatchKind === 'student' && newBatchProgramType === 'diploma'
                           ? (diplomaTracks.find(track => track.code === newBatchTrackCode) || null)
                           : null;
-                        if (newBatchProgramType === 'diploma' && !diplomaTrack) {
+                        if (newBatchKind === 'student' && newBatchProgramType === 'diploma' && !diplomaTrack) {
                           setCreateBatchError('Select the diploma track for this batch.');
                           return;
                         }
-                        if (newBatchProgramType === 'diploma' && !newBatchYearLevel) {
+                        if (newBatchKind === 'student' && newBatchProgramType === 'diploma' && !newBatchYearLevel) {
                           setCreateBatchError('Select the year level (1st, 2nd or 3rd Year).');
                           return;
                         }
                         if (newBatchKind === 'student' && newBatchProgramType !== 'diploma' && !newBatchDept.trim()) {
                           setCreateBatchError('Enter the NC II / short-course qualification for this batch.');
+                          return;
+                        }
+                        if (newBatchKind === 'trainer' && !trainerBatchCategories.some(
+                          name => name.toLowerCase() === newBatchDept.trim().toLowerCase()
+                        )) {
+                          setCreateBatchError('Choose one of the four NC II trainer batch categories (BPP, Driving, SMAW or CSS NC II).');
                           return;
                         }
 
@@ -4811,7 +4834,7 @@
                           school_year: newBatchSchoolYear.trim() || undefined,
                           batch_name: newBatchName.trim() || undefined,
                           department: resolvedProgram,
-                          program_type: newBatchProgramType,
+                          program_type: newBatchKind === 'trainer' ? 'ncii' : newBatchProgramType,
                           program_code: diplomaTrack ? diplomaTrack.code : undefined,
                           program_name: diplomaTrack ? diplomaTrack.name : (newBatchDept.trim() || undefined),
                           program_department: diplomaTrack
@@ -4900,27 +4923,35 @@
                             className="w-full border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500 shadow-sm"
                           />
                         </div>
-                        <div className="sm:col-span-2">
-                          <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Program Category</span>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/60">
-                            <button
-                              type="button"
-                              onClick={() => { setNewBatchProgramType('ncii'); setCreateBatchError(''); applyProgramRequirementTemplate('ncii'); }}
-                              className={`py-2 px-3 rounded-lg text-xs font-bold transition ${newBatchProgramType !== 'diploma' ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
-                            >
-                              NC II / Short Course (TVET)
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => { setNewBatchProgramType('diploma'); setCreateBatchError(''); applyProgramRequirementTemplate('diploma'); }}
-                              className={`py-2 px-3 rounded-lg text-xs font-bold transition ${newBatchProgramType === 'diploma' ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
-                            >
-                              3-Year Diploma Program
-                            </button>
+                        {newBatchKind === 'trainer' ? (
+                          <div className="sm:col-span-2 flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-[11px] text-emerald-900 dark:text-emerald-300">
+                            <span className="font-bold">NC II Trainer Batch</span>
+                            <span>•</span>
+                            <span>Trainer rosters are NC II only. The 3-year diploma tracks are available for student batches.</span>
                           </div>
-                        </div>
+                        ) : (
+                          <div className="sm:col-span-2">
+                            <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Program Category</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/60">
+                              <button
+                                type="button"
+                                onClick={() => { setNewBatchProgramType('ncii'); setCreateBatchError(''); applyProgramRequirementTemplate('ncii'); }}
+                                className={`py-2 px-3 rounded-lg text-xs font-bold transition ${newBatchProgramType !== 'diploma' ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+                              >
+                                NC II / Short Course (TVET)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => { setNewBatchProgramType('diploma'); setCreateBatchError(''); applyProgramRequirementTemplate('diploma'); }}
+                                className={`py-2 px-3 rounded-lg text-xs font-bold transition ${newBatchProgramType === 'diploma' ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+                              >
+                                3-Year Diploma Program
+                              </button>
+                            </div>
+                          </div>
+                        )}
 
-                        {newBatchProgramType === 'diploma' ? (
+                        {newBatchKind === 'student' && newBatchProgramType === 'diploma' ? (
                           <React.Fragment>
                             <div>
                               <label htmlFor="new-batch-program-group" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Department</label>
@@ -4981,6 +5012,24 @@
                               <span>{newBatchYearLevel}</span>
                             </div>
                           </React.Fragment>
+                        ) : newBatchKind === 'trainer' ? (
+                          <div className="sm:col-span-2">
+                            <label htmlFor="new-batch-trainer-category" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">NC II Trainer Batch Category</label>
+                            <select
+                              id="new-batch-trainer-category"
+                              required
+                              value={newBatchDept}
+                              onChange={(e) => setNewBatchDept(e.target.value)}
+                              className="w-full border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500 shadow-sm"
+                            >
+                              {trainerBatchCategories.map(name => (
+                                <option key={name} value={name}>{name}</option>
+                              ))}
+                            </select>
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+                              Trainer batches offer only the four TWSP NC II categories: BPP, Driving, SMAW and CSS.
+                            </p>
+                          </div>
                         ) : (
                           <div className="sm:col-span-2">
                             <label htmlFor="new-batch-dept" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Qualification / Program (NC II / Short Course)</label>
@@ -4995,12 +5044,14 @@
                               className="w-full border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500 shadow-sm"
                             />
                             <datalist id="ncii-program-options">
-                              {existingNciiPrograms.map(name => (
+                              {trainerBatchCategories.concat(existingNciiPrograms).filter((name, index, all) => (
+                                all.findIndex(other => other.toLowerCase() === name.toLowerCase()) === index
+                              )).map(name => (
                                 <option key={name} value={name} />
                               ))}
                             </datalist>
                             <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                              NC II / short-course batches stay separate from the 3-year diploma tracks.
+                              NC II / short-course student batches stay separate from the 3-year diploma tracks.
                             </p>
                           </div>
                         )}

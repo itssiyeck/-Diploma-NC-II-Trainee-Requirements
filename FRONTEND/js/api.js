@@ -93,6 +93,22 @@
   const DIPLOMA_DEPARTMENTS = ['Hospitality, Culinary & Tourism', 'Engineering Technology'];
   const DIPLOMA_YEAR_LEVELS = ['1st Year', '2nd Year', '3rd Year'];
 
+  // NC II trainer batches are limited to the four TWSP qualifications the
+  // centre actually runs, so a trainer roster can never be filed under a
+  // diploma track or an off-catalog programme. Student NC II batches keep the
+  // free-text qualification, these four are only the trainer-batch catalog.
+  const NCII_TRAINER_CATEGORIES = [
+    'TSWP - BPP NC II',
+    'TSWP - Driving NC II',
+    'TSWP - SMAW NC II',
+    'TSWP - CSS NC II',
+  ];
+
+  const nciiTrainerCategoryOf = (value) => {
+    const wanted = clean(value).toLowerCase();
+    return NCII_TRAINER_CATEGORIES.find((category) => category.toLowerCase() === wanted) || null;
+  };
+
   // Requirement checklists per program type, referenced by the catalog slug so
   // a renamed requirement in ojt_db still resolves. Diploma students take the
   // institutional core documents only: the TESDA MIS 03-01 learners profile and
@@ -1201,6 +1217,7 @@
     // department grouping and the 1st–3rd Year levels.
     programs: {
       nciiDepartment: NCII_PROGRAM_DEPARTMENT,
+      nciiTrainerCategories: NCII_TRAINER_CATEGORIES.slice(),
       diplomaDepartments: DIPLOMA_DEPARTMENTS.slice(),
       diplomaTracks: clone(DIPLOMA_TRACKS),
       diplomaYearLevels: DIPLOMA_YEAR_LEVELS.slice(),
@@ -1832,11 +1849,21 @@
 
       // Program resolution. A diploma batch must name one of the seven
       // institutional tracks plus its 1st–3rd Year level, so it can never be
-      // saved as a nameless/NC II programme. NC II batches keep the existing
-      // free-text qualification untouched.
-      const programType = isDiplomaProgram(payload.program_type)
+      // saved as a nameless/NC II programme. Trainer batches are always NC II
+      // rosters and must use one of the four TWSP categories; student NC II
+      // batches keep the existing free-text qualification untouched.
+      const isTrainerRoster = batchType === 'trainer';
+      const programType = !isTrainerRoster && isDiplomaProgram(payload.program_type)
         ? PROGRAM_TYPE_DIPLOMA
         : PROGRAM_TYPE_NCII;
+      const trainerCategory = isTrainerRoster ? nciiTrainerCategoryOf(requestedDepartment) : null;
+
+      if (isTrainerRoster && !trainerCategory) {
+        return {
+          error: `Choose one of the four NC II trainer batch categories: ${NCII_TRAINER_CATEGORIES.join(', ')}.`,
+        };
+      }
+
       const track = programType === PROGRAM_TYPE_DIPLOMA ? diplomaTrackOf(payload.program_code) : null;
       const yearLevel = programType === PROGRAM_TYPE_DIPLOMA ? clean(payload.year_level) : null;
 
@@ -1847,7 +1874,9 @@
         }
       }
 
-      const department = track ? diplomaProgramLabel(track) : (requestedDepartment || 'General TVET');
+      const department = track
+        ? diplomaProgramLabel(track)
+        : (trainerCategory || requestedDepartment || 'General TVET');
       const programCode = track ? track.code : (clean(payload.program_code) || null);
       const programName = track ? track.name : (clean(payload.program_name) || department);
       const programDepartment = track
