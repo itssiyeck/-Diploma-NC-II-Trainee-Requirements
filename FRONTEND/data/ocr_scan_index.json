@@ -1,0 +1,396 @@
+{
+  "meta": {
+    "generated_at": "2026-12-10T02:48:33.824Z",
+    "source": "BACKEND/storage/app/ocr/canonical.json",
+    "scope": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+    "count": 43
+  },
+  "scans": [
+    {
+      "student_id": "2025-RQM49-0024-016",
+      "full_name": "Carlosa Pagatpat",
+      "batch_number": "Batch-RQM49-0024",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0024/Pagatpat%20Carlosa/Image_00002.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00002.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0024-008",
+      "full_name": "Joselyn O Capangpangan",
+      "batch_number": "Batch-RQM49-0024",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0024/Capangpangan%20Joselyn%20O/Image_00003.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00003.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0024-011",
+      "full_name": "Nenita B Illut",
+      "batch_number": "Batch-RQM49-0024",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0024/Illut%20Nenita%20B/Image_00005.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00005.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0025-024",
+      "full_name": "Baby Jade Sipalay",
+      "batch_number": "Batch-RQM49-0025",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "[\"documents/Batch-RQM49-0025/SIPALAY%20BABY%20JADE/Image_00005.jpg\",\"documents/Batch-RQM49-0025/SIPALAY%20BABY%20JADE/Image_00007.jpg\"]",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00005.jpg, Image_00007.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0025-002",
+      "full_name": "Maretchel Alarde",
+      "batch_number": "Batch-RQM49-0025",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0025/ALARDE%20MARETCHEL/Image_00004.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-020",
+      "full_name": "Aileen Monares",
+      "batch_number": "Batch-RQM49-0027",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0027/MONARES%20AILEEN/Image_00002.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00002.jpg).",
+      "scanned_at": "Nov 24, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-001",
+      "full_name": "Jell Marie Alcotibo",
+      "batch_number": "Batch-RQM49-0027",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0027/ALCOTIBO%20JELL%20MARIE/Image_00004.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.jpg).",
+      "scanned_at": "Nov 24, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-047",
+      "full_name": "Jonalyn Tulod",
+      "batch_number": "Batch-RQM49-0141",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0141/TULOD%20JONALYN/Image_00006.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00006.jpg).",
+      "scanned_at": "Nov 24, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-046",
+      "full_name": "Jovie Sison",
+      "batch_number": "Batch-RQM49-0141",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0141/SISON%20JOVIE/Image_00003.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00003.jpg).",
+      "scanned_at": "Nov 24, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-027",
+      "full_name": "Shane Lee Becari",
+      "batch_number": "Batch-RQM49-0141",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0141/BECARI%20SHANE%20LEE/Image_00005.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00005.jpg).",
+      "scanned_at": "Nov 24, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-038",
+      "full_name": "Teresita Gallosa",
+      "batch_number": "Batch-RQM49-0141",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0141/GALLOSA%20TERESITA/Image_00002.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00002.jpg).",
+      "scanned_at": "Nov 24, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-045",
+      "full_name": "Vicenta Sinangote",
+      "batch_number": "Batch-RQM49-0141",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0141/SINANGOTE%20VICENTA/Image_00004.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.jpg).",
+      "scanned_at": "Nov 24, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-061",
+      "full_name": "Leon V. Gilbuena",
+      "batch_number": "Batch-RQM49-0140",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0140/GILBUENA%20LEON%20V/Image_00002.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00002.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-057",
+      "full_name": "Randy E. Dadula",
+      "batch_number": "Batch-RQM49-0140",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0140/DADULA%20RANDY%20E/Image_00002.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00002.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-087",
+      "full_name": "Harold Ortizano",
+      "batch_number": "Batch-RQM49-0142",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0142/ORTIZANO%20HAROLD/Image_00005.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00005.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-092",
+      "full_name": "Leoniter Pugio",
+      "batch_number": "Batch-RQM49-0142",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0142/PUGIO%20LEONITER/Image_00003.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00003.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-113",
+      "full_name": "AJ Lequigan",
+      "batch_number": "Batch-RQM49-0212",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0212/LEQUIGAN%20AJ/Image_00006.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00006.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-109",
+      "full_name": "Arvin Juzzell Diamos",
+      "batch_number": "Batch-RQM49-0212",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0212/DIAMOS%20ARVIN%20JUZZELL/Image_00003.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00003.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-121",
+      "full_name": "Gerome Povadora",
+      "batch_number": "Batch-RQM49-0212",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0212/POVADORA%20GEROME/Image_00002.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00002.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-118",
+      "full_name": "Henryl Montolo",
+      "batch_number": "Batch-RQM49-0212",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0212/MONTOLO%20HENRYL/Image_00009.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00009.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-112",
+      "full_name": "John Mirwen Jarapan",
+      "batch_number": "Batch-RQM49-0212",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0212/JARAPAN%20JOHN%20MIRWEN/Image_00002.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00002.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-122",
+      "full_name": "Niecol Sabio",
+      "batch_number": "Batch-RQM49-0212",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0212/SABIO%20NIECOL/Image_00007.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00007.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-119",
+      "full_name": "Renjay Nogas",
+      "batch_number": "Batch-RQM49-0212",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0212/NOGAS%20RENJAY/Image_00004.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-128",
+      "full_name": "Cyril Baydal",
+      "batch_number": "Batch-RQM49-0213",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0213/BAYDAL%20CYRIL/Image_00004.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-134",
+      "full_name": "Nataniel Compaña",
+      "batch_number": "Batch-RQM49-0213",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0213/COMPA%C3%91A%20NATANIEL/Image_00003.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00003.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-142",
+      "full_name": "Oliver Molejon",
+      "batch_number": "Batch-RQM49-0213",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0213/MOLEJON%20OLIVER/Image_00005.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00005.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-147",
+      "full_name": "Roger Ramirez",
+      "batch_number": "Batch-RQM49-0213",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0213/RAMIREZ%20ROGER/Image_00002.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00002.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-146",
+      "full_name": "Rolan Quindao",
+      "batch_number": "Batch-RQM49-0213",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0213/QUINDAO%20ROLAN/Image_00004.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0030-013",
+      "full_name": "Analiza Inhog",
+      "batch_number": "Batch-RQM49-0030",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0030/Inhog%20Analiza/Image_00005.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00005.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0030-004",
+      "full_name": "Kristine Mae Andales",
+      "batch_number": "Batch-RQM49-0030",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0030/Andales%20Kristine%20Mae/Image_00006.jpg",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00006.jpg).",
+      "scanned_at": "Nov 25, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0139-004",
+      "full_name": "Allyza Boctoc",
+      "batch_number": "Batch-RQM49-0139",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0139/BOCTOC%20ALLYZA/Image_00005.pdf",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00005.pdf).",
+      "scanned_at": "Nov 26, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0139-011",
+      "full_name": "Angel Jorillo",
+      "batch_number": "Batch-RQM49-0139",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0139/JORILLO%20ANGEL/Image_00004.pdf",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.pdf).",
+      "scanned_at": "Nov 26, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0139-007",
+      "full_name": "Arvie Donato",
+      "batch_number": "Batch-RQM49-0139",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0139/DONATO%20ARVIE/Image_00004.pdf",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.pdf).",
+      "scanned_at": "Nov 26, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0139-019",
+      "full_name": "Jay Pahid",
+      "batch_number": "Batch-RQM49-0139",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0139/PAHID%20JAY/Image_00005.pdf",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00005.pdf).",
+      "scanned_at": "Nov 26, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0139-022",
+      "full_name": "Jessica Taguiam",
+      "batch_number": "Batch-RQM49-0139",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0139/TAGUIAM%20JESSICA/Image_00004.pdf",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.pdf).",
+      "scanned_at": "Nov 26, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0139-009",
+      "full_name": "Roberto Halipot",
+      "batch_number": "Batch-RQM49-0139",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0139/HALIPOT%20ROBERTO/Image_00010.pdf",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00010.pdf).",
+      "scanned_at": "Nov 26, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0139-003",
+      "full_name": "Rosalin Basanta",
+      "batch_number": "Batch-RQM49-0139",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0139/BASANTA%20ROSALIN/Image_00002.pdf",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00002.pdf).",
+      "scanned_at": "Nov 26, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0026-003",
+      "full_name": "Dymphna Arnejo",
+      "batch_number": "Batch-RQM49-0026",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0026/ARNEJO%20DYMPHNA/Image_00003.pdf",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00003.pdf).",
+      "scanned_at": "Nov 26, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0028-024",
+      "full_name": "Krisha Holy Samson",
+      "batch_number": "Batch-RQM49-0028",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-RQM49-0028/SAMSON%20KRISHA%20HOLY/Image_00004.pdf",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00004.pdf).",
+      "scanned_at": "Nov 26, 2026"
+    },
+    {
+      "student_id": "2025-CSS-BOGO-014",
+      "full_name": "EscuñA Salo Rosemarie",
+      "batch_number": "Batch-Sir Bonifacio CSS BOGO SO",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-Sir-Bonifacio-CSS-BOGO-SO/ROSEMARIE%20ESCU%C3%91A%20SALO/Image_00001.pdf#page=5",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00001.pdf).",
+      "scanned_at": "Nov 27, 2026"
+    },
+    {
+      "student_id": "2025-CSS-BOGO-007",
+      "full_name": "Rafael Lapa Mansueto John",
+      "batch_number": "Batch-Sir Bonifacio CSS BOGO SO",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-Sir-Bonifacio-CSS-BOGO-SO/JOHN%20RAFAEL%20LAPA%20MANSUETO/Image_00001.pdf#page=4",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00001.pdf).",
+      "scanned_at": "Nov 27, 2026"
+    },
+    {
+      "student_id": "2025-CSS-BOGO-001",
+      "full_name": "Toring Ortega Aike",
+      "batch_number": "Batch-Sir Bonifacio CSS BOGO SO",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula",
+      "document_url": "documents/Batch-Sir-Bonifacio-CSS-BOGO-SO/AIKE%20TORING%20ORTEGA/Image_00001.pdf#page=3",
+      "remarks": "OCR-verified Valid ID / Barangay Clearance / Cedula (Image_00001.pdf).",
+      "scanned_at": "Nov 27, 2026"
+    },
+    {
+      "student_id": "2025-RQM49-0021-006",
+      "full_name": "Alma Carabuena",
+      "batch_number": "Batch-RQM49-0021",
+      "document_url": "documents/Batch-RQM49-0021/CARABUENA%20ALMA/Image_00003.pdf",
+      "remarks": "Valid ID scan verified (PhilSys National ID / Driver's License) (Image_00003.pdf).",
+      "requirement_name": "Valid ID (Government Issued) / Barangay Clearance / Cedula"
+    }
+  ]
+}

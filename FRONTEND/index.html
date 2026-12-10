@@ -223,7 +223,8 @@
 
     // DOCUMENT VIEWER BODY
     // Resolves the relative scan paths stored in ojt_db (documents/Batch-.../x.jpg)
-    // to the copy deployed with the portal (/documents/...), falling back to the
+    // to the copy deployed with the portal (documents/ next to index.html, so a
+    // portal served at /OJT/FRONTEND/ works), falling back to the
     // Laravel backend. PDFs and tunnel files are streamed as blobs with the
     // ngrok bypass header, so the ngrok warning page never renders in the modal.
     function DocumentViewerBody({ raw, remarks, folder }) {
@@ -239,6 +240,27 @@
         window.api && typeof window.api.getApiBaseUrl === 'function' ? window.api.getApiBaseUrl() : ''
       ));
       const [serverNotice, setServerNotice] = useState('');
+      // Uploaded scans (idb://<id>) are re-read from IndexedDB whenever the
+      // viewer opens. Keyed by the stored reference so a retry/revision can
+      // discard a dead blob: URL instead of reusing it.
+      const [storedDocs, setStoredDocs] = useState({});
+
+      // An upload saved in this browser, as opposed to a scan that ships under
+      // /documents or is streamed from the Laravel backend.
+      const isStoredRef = (value) => Boolean(
+        window.api && typeof window.api.isStoredDocumentRef === 'function'
+          && window.api.isStoredDocumentRef(value)
+      );
+      const isLocalSource = (value) => isStoredRef(value)
+        || /^(blob:|data:)/i.test(String(value || ''));
+      // One route for every batch: let api.js classify the reference so the
+      // viewer treats a bundled scan, a browser upload and a backend link the
+      // same way everywhere.
+      const sourceKindOf = (value) => (
+        window.api && typeof window.api.documentRefKind === 'function'
+          ? window.api.documentRefKind(value)
+          : ''
+      );
 
       const sourceUrls = useMemo(() => {
         let urls = [];
@@ -321,11 +343,62 @@
         setPending({});
         setAttempts({});
         setServerProbe(null);
+        setStoredDocs({});
         Object.values(blobRef.current).forEach((value) => URL.revokeObjectURL(value));
         blobRef.current = {};
         setBlobUrls({});
         setBlobTypes({});
-      }, [resolvedUrls]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [sourceUrls, revision]);
+
+      // Re-read every uploaded (idb://) file from IndexedDB for this open. A
+      // blob: URL minted in an earlier page session is already dead, and the
+      // cached one can be revoked, so the viewer must ask the browser for the
+      // bytes again instead of rendering a stale URL and blaming the tunnel.
+      useEffect(() => {
+        let cancelled = false;
+        sourceUrls.forEach((value) => {
+          if (!isStoredRef(value)) return;
+          setStoredDocs((prev) => (prev[value] && prev[value].loading
+            ? prev
+            : { ...prev, [value]: { loading: true } }));
+
+          const loader = window.api && typeof window.api.loadDocumentBlob === 'function'
+            ? window.api.loadDocumentBlob(value)
+            : Promise.resolve(null);
+
+          Promise.resolve(loader)
+            .then((record) => {
+              if (cancelled) return;
+              if (record && record.url) {
+                setStoredDocs((prev) => ({
+                  ...prev,
+                  [value]: { url: record.url, type: record.type || '', name: record.name || '' },
+                }));
+              } else {
+                setStoredDocs((prev) => ({
+                  ...prev,
+                  [value]: {
+                    error: 'This upload is no longer stored in this browser (its IndexedDB data was cleared, or the file was uploaded on another device). Upload the file again.',
+                  },
+                }));
+              }
+            })
+            .catch((error) => {
+              if (cancelled) return;
+              setStoredDocs((prev) => ({
+                ...prev,
+                [value]: {
+                  error: error && error.message
+                    ? String(error.message)
+                    : 'Could not read the stored upload from this browser.',
+                },
+              }));
+            });
+        });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [sourceUrls, revision]);
 
       useEffect(() => () => {
         Object.values(blobRef.current).forEach((value) => URL.revokeObjectURL(value));
@@ -396,7 +469,7 @@
         if (!target) {
           setFailed((prev) => ({
             ...prev,
-            [key]: 'Not found on this site (/documents) or on the configured document server.',
+            [key]: 'Not found in the portal\'s documents folder or on the configured document server.',
           }));
           setPending((prev) => { const next = { ...prev }; delete next[key]; return next; });
           checkServer();
@@ -437,6 +510,16 @@
           return;
         }
         startedRef.current[`img:${url}`] = true;
+        // A blob: URL belongs to this browser session only. Once revoked it can
+        // never be fetched again, so report that plainly instead of retrying a
+        // tunnel that has nothing to do with an uploaded file.
+        if (/^blob:/i.test(url)) {
+          setFailed((prev) => ({
+            ...prev,
+            [url]: 'This preview could not be decoded. Close and re-open the document; if it still fails, upload the file again.',
+          }));
+          return;
+        }
         // The direct file failed on this host; retry the bytes from the document
         // server with the bypass header before reporting a problem.
         noteAttempt(url, url, new Error('This site answered HTTP 404 (or something that is not an image).'));
@@ -444,7 +527,7 @@
         if (!list.length) {
           setFailed((prev) => ({
             ...prev,
-            [url]: 'Not found on this site (/documents), and no document server is configured.',
+            [url]: 'Not found in the portal\'s documents folder, and no document server is configured.',
           }));
           checkServer();
           return;
@@ -471,13 +554,31 @@
       };
 
       const apiBase = window.api && typeof window.api.getApiBaseUrl === 'function' ? window.api.getApiBaseUrl() : '';
-      const anyProblem = resolvedUrls.length === 0 || resolvedUrls.some((url) => !url || Boolean(failed[url]));
 
-      const renderServerSettings = anyProblem ? (
+      // Which sources actually have a problem, split by origin. An uploaded file
+      // that failed must not trigger the "tunnel is offline" advice: it never
+      // touched the ngrok backend in the first place.
+      const problemKinds = sourceUrls.map((value, idx) => {
+        if (isLocalSource(value)) {
+          const stored = isStoredRef(value) ? storedDocs[value] : null;
+          const broken = Boolean(stored && stored.error)
+            || (String(value).startsWith('blob:') && Boolean(failed[resolvedUrls[idx]]));
+          return broken ? 'local' : '';
+        }
+        const url = resolvedUrls[idx];
+        if (url && !failed[url]) return '';
+        const kind = sourceKindOf(value);
+        return (kind === 'http' || kind === 'storage') ? 'server' : 'bundled';
+      });
+      const anyProblem = resolvedUrls.length === 0 || problemKinds.some(Boolean);
+      // The backend URL form is only useful when a stored backend link failed.
+      // Bundled scans never depend on ngrok, so a truly missing scan must not
+      // suggest the tunnel is down.
+      const renderServerSettings = anyProblem && problemKinds.some((kind) => kind === 'server') ? (
         <div className="w-full rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2.5 text-[11px] space-y-1.5">
           <p className="font-semibold text-slate-700 dark:text-slate-200">Document server</p>
           <p className="break-all text-slate-500 dark:text-slate-400">
-            {apiBase || 'Not configured — scans load from /documents/ on this site.'}
+            {apiBase || 'Not configured — scans load from the portal\'s documents folder.'}
           </p>
           {serverProbe && !serverProbe.ok ? (
             <p className="break-all text-red-700 dark:text-red-300">
@@ -513,26 +614,43 @@
 
       return (
         <React.Fragment>
-          {resolvedUrls.map((url, idx) => {
-            const isBroken = Boolean(url) && Boolean(failed[url]);
-            const displayUrl = absoluteUrl(url);
-            const cleanUrl = url.split('#')[0].split('?')[0];
+          {resolvedUrls.map((resolvedUrl, idx) => {
+            const sourceValue = sourceUrls[idx];
+            const storedRef = isStoredRef(sourceValue);
+            const localSource = isLocalSource(sourceValue);
+            const sourceKind = sourceKindOf(sourceValue);
+            // A scan that ships with the portal, served from documents/.
+            const bundledSource = sourceKind === 'bundled'
+              || (!sourceKind && !localSource && !/^https?:/i.test(String(sourceValue || '').trim()));
+            const storedEntry = storedRef ? storedDocs[sourceValue] : null;
+            const storedError = storedEntry && storedEntry.error ? storedEntry.error : '';
+            // Uploaded files use the freshly minted IndexedDB blob URL; every
+            // other source keeps the /documents or backend URL resolved earlier.
+            const url = storedRef ? ((storedEntry && storedEntry.url) || '') : resolvedUrl;
+            const isBroken = storedRef ? Boolean(storedError) : Boolean(url) && Boolean(failed[url]);
+            const displayUrl = absoluteUrl(url || sourceValue);
+            const cleanUrl = String(url || '').split('#')[0].split('?')[0];
             const blobUrl = blobUrls[url] || '';
-            const pageMatch = url.match(/[#&]page=(\d+)/i);
-            const isPdf = isPdfUrl(url);
+            const pageMatch = String(url || '').match(/[#&]page=(\d+)/i);
+            const storedMime = storedEntry && storedEntry.type ? String(storedEntry.type).toLowerCase() : '';
+            const isPdf = isPdfUrl(url)
+              || isPdfUrl(storedEntry && storedEntry.name ? storedEntry.name : '');
             const isImage = isImageUrl(url);
             // The bytes that finally loaded decide how to render: an extension
             // fallback can return a PDF for a .jpg reference (or the reverse),
-            // so the real MIME type wins over the name.
-            const blobMime = String(blobTypes[url] || '').toLowerCase();
+            // so the real MIME type wins over the name. Uploaded files carry
+            // their MIME from IndexedDB, so a PDF with no extension still opens
+            // in the PDF viewer rather than failing as an <img>.
+            const blobMime = storedMime || String(blobTypes[url] || '').toLowerCase();
             const blobIsPdf = blobMime.includes('pdf');
             const blobIsImage = /^image\//.test(blobMime);
             const renderPdf = blobIsPdf || (isPdf && !blobIsImage);
             const renderImage = !renderPdf && (blobIsImage || isImage);
+            const storedPending = storedRef && !url && !storedError;
             const needsBlob = Boolean(url) && !/^(blob:|data:)/i.test(url)
               && (isPdf || (isImage && isRemoteUrl(url)));
-            const waiting = Boolean(url) && !blobUrl && !isBroken
-              && (needsBlob || Boolean(pending[url]));
+            const waiting = storedPending || (Boolean(url) && !blobUrl && !isBroken
+              && (needsBlob || Boolean(pending[url])));
             return (
               <div key={`${idx}-${url}`} className="w-full flex flex-col items-center justify-center mx-auto bg-white dark:bg-slate-900 rounded-lg p-2 border border-slate-200/70 dark:border-slate-800">
                 <div className="self-start flex items-center gap-2 mb-1.5">
@@ -548,7 +666,7 @@
                   )}
                 </div>
 
-                {!url ? (
+                {!url && !isBroken && !waiting ? (
                   <div className="w-full text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-lg p-2.5 space-y-1">
                     <p className="font-semibold">This uploaded file is not stored in this browser.</p>
                     <p>Upload it again, or import a backup that contains the file.</p>
@@ -558,27 +676,36 @@
                     <p className="font-semibold flex items-center gap-1.5">
                       <Icons.AlertCircle className="w-4 h-4" />
                       <span>
-                        {serverProbe && !serverProbe.ok
-                          ? (serverProbe.tunnel
-                            ? 'This document\'s tunnel is offline.'
-                            : 'The document server is not responding.')
-                          : 'This document could not be loaded.'}
+                        {localSource
+                          ? 'This uploaded file could not be opened.'
+                          : bundledSource
+                            ? 'This scan is missing from the portal.'
+                            : 'This document could not be loaded.'}
                       </span>
                     </p>
                     <p className="break-all">
                       <span className="font-semibold">Attempted URL:</span>{' '}
                       <code className="font-mono">{displayUrl}</code>
                     </p>
-                    {failed[url] ? (
-                      <p className="break-all"><span className="font-semibold">Browser error:</span> {failed[url]}</p>
-                    ) : null}
-                    {!apiBase && !/^https?:/i.test(sourceUrls[idx] || '') ? (
+                    {(storedError || failed[url]) ? (
                       <p className="break-all">
-                        The scan <code className="font-mono">{sourceUrls[idx]}</code> was not found under
-                        <code className="font-mono">/documents/</code> on this site, and no
-                        <span className="font-semibold"> Document server</span> is configured.
-                        Set the backend URL below (e.g. <code className="font-mono">https://your-backend.ngrok-free.app</code>)
-                        and click Save to retry it there.
+                        <span className="font-semibold">Browser error:</span> {storedError || failed[url]}
+                      </p>
+                    ) : null}
+                    {localSource ? (
+                      <p className="break-all">
+                        This scan was uploaded from the portal and is kept in this browser's IndexedDB,
+                        not on the document server. Re-open the requirement to reload it, or upload the
+                        file again if it was removed with the browser's site data.
+                      </p>
+                    ) : bundledSource ? (
+                      <p className="break-all">
+                        The portal looked for <code className="font-mono">{sourceValue}</code> in the portal's
+                        <code className="font-mono">documents/</code> folder and for the page names in the remarks
+                        (<code className="font-mono">{folder || 'the scan folders'}</code>), but no matching
+                        file was found. Check the spelling, spacing and extension in
+                        <code className="font-mono">FRONTEND/documents</code>. Bundled scans never depend on
+                        the ngrok document server.
                       </p>
                     ) : /^https?:/i.test(sourceUrls[idx] || '') ? (
                       <p className="break-all">
@@ -592,7 +719,7 @@
                         at that relative path, then retry.
                       </p>
                     )}
-                    {serverProbe && !serverProbe.ok ? (
+                    {serverProbe && !serverProbe.ok && !localSource && !bundledSource ? (
                       <div className="rounded border border-red-300/60 dark:border-red-500/30 bg-white/70 dark:bg-slate-900/70 p-2 space-y-1">
                         <p className="break-all">
                           <span className="font-semibold">Document server:</span>{' '}
@@ -631,9 +758,11 @@
                       </details>
                     ) : null}
                     <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <a href={displayUrl} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded bg-red-700 hover:bg-red-600 text-white font-semibold transition">
-                        Open in new tab
-                      </a>
+                      {!localSource ? (
+                        <a href={displayUrl} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded bg-red-700 hover:bg-red-600 text-white font-semibold transition">
+                          Open in new tab
+                        </a>
+                      ) : null}
                       <button type="button" onClick={() => setRevision((value) => value + 1)} className="px-2.5 py-1.5 rounded bg-white dark:bg-slate-800 border border-red-200 dark:border-red-500/30 text-red-800 dark:text-red-300 font-semibold transition">
                         Retry
                       </button>
@@ -646,7 +775,7 @@
                   </div>
                 ) : renderPdf ? (
                   <iframe
-                    src={`${blobUrl}${pageMatch ? `#page=${pageMatch[1]}&view=FitH` : '#view=FitH'}`}
+                    src={`${blobUrl || url}${pageMatch ? `#page=${pageMatch[1]}&view=FitH` : '#view=FitH'}`}
                     title={`Scanned Document ${idx + 1}`}
                     className="w-full max-w-full h-72 sm:h-96 mx-auto block rounded-lg border-0 bg-white"
                   />
@@ -1123,6 +1252,11 @@
             list = [value];
           }
           list.forEach((item) => {
+            // Uploaded files are re-read from IndexedDB when the viewer opens;
+            // preloading a cached blob: URL here only warms a link that may be
+            // revoked by then.
+            if (window.api && typeof window.api.isStoredDocumentRef === 'function'
+              && window.api.isStoredDocumentRef(item)) return;
             const resolved = window.api.resolveDocumentUrl(item);
             if (!resolved) return;
             const image = new Image();

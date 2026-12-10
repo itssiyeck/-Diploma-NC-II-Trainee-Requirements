@@ -105,11 +105,21 @@ const RULES = [
 
   // 5 — Valid ID / Barangay clearance / Cedula
   // Only a formal Barangay Clearance, cedula or government ID belongs here.
+  // Scans of Philippine IDs are frequently low-resolution photos of a card, so
+  // Windows OCR drops or corrupts letters ("PAMBANSANG PAGKAKAKH.ANLAN",
+  // "Olippine Card", "PHILIPPINE IDENTIFKATIM CARD"). These patterns match the
+  // surviving fragments instead of requiring an exact title.
   { cat: 5, weight: 12, patterns: [
       /barangay clearance/, /cedula/, /community tax certificate/,
-      /philsys/, /philid/, /philippine identification card/,
-      /pambansang pagkakakilanlan/, /driver s? license/, /drivers license/,
-      /driver license/, /umid/, /unified multi purpose/,
+      /philsys/, /phil\s*sys/, /philid/, /phil\s*id/,
+      /philippine (identification|identif\w*) card/,
+      /(philippine|phil\w*) (national )?id/,
+      /philippine card/, /national id/,
+      /pambansang\s+pagka\w*/, /pambansang\s+pagka\w*\s+\w+/,
+      /pagkakakilanlan/, /pagkakak\w*lan/, /pagkakak\w*an/,
+      /driver\s*s?\s*license/, /drivers\s*license/, /driver license/,
+      /drivers?\s+licen\w*/, /non\s*professional\s+driver/, /professional\s+driver/,
+      /umid/, /unified multi purpose/,
   ] },
   { cat: 5, weight: 8, patterns: [
       /identification card/, /land transportation office/,
@@ -157,7 +167,11 @@ const UNSUPPORTED_HARD = /(pre trip check|curriculum vitae|resume|job order)/;
 const LITERACY_NUMERACY_TITLE = /(literacy and numeracy|literacy numeracy|literacy test|numeracy test|test answer sheet|answer sheet)/;
 const LITERACY_NUMERACY_MARKERS = /(\btnt\b|\btlt\b|\bolt\b)/;
 const LITERACY_NUMERACY_CONTEXT = /(km ?100|km100|skills and training center|skills training center|technical education and skills development|\btesda\b|literacy and numeracy)/;
-const VALID_ID_TITLE = /(barangay clearance|cedula|community tax certificate|philsys|philid|philippine identification card|pambansang pagkakakilanlan|driver s? license|drivers license|driver license|umid|unified multi purpose|voter|precinct|sss id|gsis|social security system|philhealth|postal id|national id|government issued|identification card|pasaporte|passport|prc id|professional regulation commission)/;
+// Documents that are legitimately the Valid ID row. Matching is deliberately
+// tolerant of the OCR damage common on photographed cards: "PAMBANSANG
+// PAGKAKAKH.ANLAN", "Olippine Card", "PHILIPPINE IDENTIFKATIM CARD",
+// "DRIVER S LICENSE" and "Drivers License" all count.
+const VALID_ID_TITLE = /(barangay clearance|cedula|community tax certificate|philsys|phil\s*sys|philid|phil\s*id|philippine (identification|identif\w*) card|philippine (national )?id|philippine card|national id|pambansang\s+pagka\w*|pagkakakilanlan|pagkakak\w*lan|pagkakak\w*an|driver\s*s?\s*license|drivers\s*license|driver license|drivers?\s+licen\w*|non\s*professional\s+driver|professional\s+driver|umid|unified multi purpose|voter|precinct|sss id|gsis|social security system|philhealth|postal id|government issued|identification card|pasaporte|passport|prc id|professional regulation commission)/;
 const UNSUPPORTED_SOFT = /(application for employment|application for employment purposes)/;
 const BARANGAY = /(barangay certification|barangay certificate|punong barangay|barangay captain|office of the barangay|barangay hall|barangay clearance|barangay)/;
 // A page carrying one of these titles is a single barangay document, even when
@@ -280,6 +294,40 @@ function classify(text) {
     for (const k of [2, 3, 4, 5, 6, 7]) scores[k] = 0;
   }
 
+  // Unmistakable Philippine ID signatures. OCR mangles card titles, so a
+  // surviving "pambansang pagka…", "philippine … id/card" or driver's-license
+  // phrase is positive proof of the Valid ID row even when the page also shows
+  // a date of birth (which would otherwise score for a birth certificate).
+  // Medical certificates issued by the LTO are NOT driver's licenses, so the
+  // driver signature is ignored when a medical title is present.
+  const NATIONAL_ID_TITLE = /(philsys|phil\s*sys|pambansang\s+pagka\w*|philippine\s+(national\s+)?id|philippine\s+(identification|identif\w*)\s*card|philippine card|national id)/;
+  const DRIVER_LICENSE_TITLE = /(driver\s*s?\s*license|drivers\s*license|driver license|drivers?\s+licen\w*|non\s*professional\s+driver|professional\s+driver)/;
+  const MEDICAL_TITLE = /(medical certificate|medical certification|health clearance|medical examination|medical exam)/;
+  // Titles that identify a different prescribed document. An affidavit's
+  // notary jurat often quotes the affiants' PhilSys numbers, and a birth
+  // certificate or TOR can print an ID number in a data field; neither is a
+  // Valid ID submission.
+  const NON_ID_DOCUMENT_TITLE = /(affidavit|joint affidavit|subscribed and sworn|notary public|certificate of live birth|certificate of marriage|marriage certificate|civil registrar|transcript of records|official transcript|\bdiplomas?\b|form 13[78]|medical certificate|medical certification|health clearance|medical examination|medical exam|barangay (certification|certificate)|certificate of (indigency|residency)|certification of residency)/;
+  // Card titles sit at the top of an ID scan. Compare the position of the ID
+  // title with any competing document title so a PhilSys number in a notarial
+  // footer cannot turn an affidavit into a Valid ID, while a rotated/low-quality
+  // card scan whose title is still near the top is caught.
+  const nationalMatch = NATIONAL_ID_TITLE.exec(t);
+  const driverMatch = MEDICAL_TITLE.test(t) ? null : DRIVER_LICENSE_TITLE.exec(t);
+  let idTitleIndex = -1;
+  for (const m of [nationalMatch, driverMatch]) {
+    if (m && (idTitleIndex < 0 || m.index < idTitleIndex)) idTitleIndex = m.index;
+  }
+  const otherMatch = NON_ID_DOCUMENT_TITLE.exec(t);
+  const otherTitleIndex = otherMatch ? otherMatch.index : -1;
+  const idTitleFirst = idTitleIndex >= 0 && idTitleIndex < 160
+    && (otherTitleIndex < 0 || idTitleIndex < otherTitleIndex);
+  if (idTitleFirst) {
+    scores[5] = Math.max(scores[5], 20);
+    for (const k of [1, 2, 3, 4, 6, 7]) scores[k] = Math.min(scores[k], 4);
+  }
+  if (otherTitleIndex >= 0 && !idTitleFirst) scores[5] = 0;
+
   // Strict Valid ID row: positive evidence of an actual government ID,
   // Barangay Clearance, or Cedula is required. Any other document type is
   // removed from this row instead of being force-filed by a weak word match.
@@ -315,7 +363,7 @@ function classify(text) {
     2: /(certificate of live birth|certificate of marriage|marriage certificate|civil registrar)/.test(t),
     3: /(transcript of records|official transcript|\bdiplomas?\b|form 13[78]|katibayan|katunayan)/.test(t),
     4: /(passport size|passport picture)/.test(t),
-    5: /(barangay clearance|philid|philippine identification card|driver s? license|umid|cedula)/.test(t),
+    5: /(barangay clearance|philid|phil\s*id|philippine (identification|identif\w*) card|philippine (national )?id|pambansang\s+pagka\w*|driver\s*s?\s*license|drivers\s*license|drivers?\s+licen\w*|non\s*professional\s+driver|umid|cedula|national id)/.test(t),
     6: /(certificate of residency|certification of residency|indigency)/.test(t),
     7: /(medical certificate|health clearance)/.test(t),
   };

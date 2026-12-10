@@ -31,6 +31,10 @@
   const IDB_NAME = 'km100_portal_files';
   const IDB_STORE = 'files';
   const SEED_URL = 'data/portal_seed.json';
+  // Read-only overlay built from the OCR classifications. It lets a scan that
+  // the OCR pipeline already proved is a Valid ID fill a "lacking" row without
+  // changing ojt_db or the exported seed.
+  const SCAN_INDEX_URL = 'data/ocr_scan_index.json';
   const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
   const TRAINER_PASSWORD = 'trainer123';
 
@@ -232,6 +236,59 @@
   };
 
   // -------------------------------------------------------------------------
+  // Where the portal's own scans live
+  // -------------------------------------------------------------------------
+  // The scans ship in FRONTEND/documents, which is served next to index.html.
+  // A portal opened at http://localhost/OJT/FRONTEND/ must therefore request
+  // http://localhost/OJT/FRONTEND/documents/... . The old hard-coded root
+  // /documents/... resolves to http://localhost/documents/... and 404s even
+  // though the exact file exists. Build the base from the current page so the
+  // same code works at the site root, under /OJT/FRONTEND/, or on Vercel.
+  const documentsBaseUrl = () => {
+    try {
+      if (window.location.protocol === 'file:') return '';
+      const { origin, pathname } = window.location;
+      // `/OJT/FRONTEND` (no trailing slash, no file extension) is a directory
+      // route; without this the URL below would resolve to `/OJT/documents`.
+      const last = String(pathname || '/').split('/').pop();
+      const dir = (!pathname || pathname.endsWith('/') || last.includes('.'))
+        ? pathname
+        : `${pathname}/`;
+      const url = new URL('documents/', `${origin}${dir || '/'}`);
+      url.search = '';
+      url.hash = '';
+      return url.href.replace(/\/+$/, '');
+    } catch (e) {
+      return '';
+    }
+  };
+
+  // Server-root copy, kept as a fallback for Laravel's static host where
+  // BACKEND/public/documents is exposed at /documents.
+  const serverRootDocumentsUrl = () => {
+    try {
+      if (window.location.protocol === 'file:') return '';
+      return `${window.location.origin}/documents`;
+    } catch (e) {
+      return '';
+    }
+  };
+
+  // Every place this site may serve one relative scan path, in order: the
+  // documents folder next to index.html first, then the server root. When both
+  // bases are the same (e.g. https://host/documents) the URL is deduplicated.
+  const siteDocumentUrls = (relative, suffix = '') => {
+    const encoded = encodeSegments(relative);
+    const urls = [];
+    [documentsBaseUrl(), serverRootDocumentsUrl()].forEach((base) => {
+      if (!base) return;
+      const url = `${base}/${encoded}${suffix}`;
+      if (!urls.includes(url)) urls.push(url);
+    });
+    return urls;
+  };
+
+  // -------------------------------------------------------------------------
   // Document server liveness
   // -------------------------------------------------------------------------
   // A tunnel URL saved last month keeps answering, but with the provider's own
@@ -336,18 +393,40 @@
     return variants;
   };
 
+  // Exports also disagree on spacing ("CARABUENA  ALMA" vs "CARABUENA ALMA",
+  // or a trailing space on a folder name). Collapsing runs of spaces and
+  // trimming each segment is cheap and lets the same scan be found in every
+  // batch without changing the stored path or the file on disk.
+  const collapseSpaces = (relative) => String(relative)
+    .split('/')
+    .map((segment) => segment.replace(/\s+/g, ' ').trim())
+    .join('/');
+
   const documentPathVariants = (relative) => {
-    const variants = [relative];
-    const match = /^(.*)\.([a-z0-9]+)$/i.exec(relative);
-    const stem = match ? match[1] : relative;
-    const current = match ? match[2].toLowerCase() : '';
-    DOCUMENT_EXTENSIONS.forEach((extension) => {
-      if (extension === current) return;
-      const candidate = `${stem}.${extension}`;
-      if (!variants.includes(candidate)) variants.push(candidate);
+    const variants = [];
+    const push = (candidate) => {
+      if (candidate && !variants.includes(candidate)) variants.push(candidate);
+    };
+
+    // Try the exact path first, then the same path with spacing collapsed.
+    const bases = [relative];
+    const spaced = collapseSpaces(relative);
+    if (spaced !== relative) bases.push(spaced);
+
+    bases.forEach((base) => {
+      push(base);
+      const match = /^(.*)\.([a-z0-9]+)$/i.exec(base);
+      const stem = match ? match[1] : base;
+      const current = match ? match[2].toLowerCase() : '';
+      DOCUMENT_EXTENSIONS.forEach((extension) => {
+        if (extension !== current) push(`${stem}.${extension}`);
+      });
     });
-    documentCaseVariants(relative).slice(1).forEach((candidate) => {
-      if (!variants.includes(candidate)) variants.push(candidate);
+
+    // Casing can differ on any of the paths above (folder, page number or
+    // extension), so case variants are generated last for every candidate.
+    variants.slice().forEach((candidate) => {
+      documentCaseVariants(candidate).forEach(push);
     });
     return variants;
   };
@@ -422,7 +501,7 @@
     names.forEach((name) => {
       const relative = base ? `${base}/${name}` : name;
       documentPathVariants(relative).forEach((variant) => {
-        push(`/documents/${encodeSegments(variant)}`);
+        siteDocumentUrls(variant).forEach(push);
       });
     });
     return urls;
@@ -450,7 +529,7 @@
     if (ref.kind === 'http') {
       if (ref.relative) {
         documentPathVariants(ref.relative).forEach((relative) => {
-          push(`/documents/${encodeSegments(relative)}${ref.fragment || ''}`);
+          siteDocumentUrls(relative, ref.fragment || '').forEach(push);
         });
       }
       push(ref.url);
@@ -482,7 +561,7 @@
     }
 
     variants.forEach((relative) => {
-      push(`/documents/${encodeSegments(relative)}${ref.query}${ref.fragment}`);
+      siteDocumentUrls(relative, `${ref.query}${ref.fragment}`).forEach(push);
     });
     variants.forEach((relative) => {
       push(backendDocumentUrl({ ...ref, relative }));
@@ -542,6 +621,83 @@
     }
   };
 
+  // -------------------------------------------------------------------------
+  // OCR scan overlay
+  // -------------------------------------------------------------------------
+  // portal_seed.json is a snapshot of ojt_db. A scan can be sitting in the
+  // student's document folder (and be classified as a Valid ID by the OCR
+  // pipeline) while the exported row is still "lacking". The static portal
+  // cannot list folders, so export-ocr-scan-index.js publishes those findings
+  // as a small JSON file. Applying it is a read-only, in-browser fill: rows
+  // that already have a document or a status are never touched.
+  const REQUIREMENT_CATEGORY_RULES = [
+    [5, /(valid\s*id|barangay clearance|cedula)/i],
+    [1, /(tesda|learners?\s*profile|mis\s*03-01)/i],
+    [2, /(birth certificate|nso\s*\/?\s*psa|marriage certificate)/i],
+    [3, /(transcript of records|\btor\b)/i],
+    [4, /(passport size picture|passport picture|\b[24]\s*x\s*[24]\b)/i],
+    [6, /(barangay indigency|indigency)/i],
+    [7, /(medical certificate|medical certification)/i],
+  ];
+
+  const requirementCategory = (name) => {
+    const text = clean(name);
+    if (!text) return 0;
+    for (const [category, pattern] of REQUIREMENT_CATEGORY_RULES) {
+      if (pattern.test(text)) return category;
+    }
+    return 0;
+  };
+
+  const loadScanIndex = async () => {
+    try {
+      const response = await fetch(SCAN_INDEX_URL, { cache: 'no-cache' });
+      if (!response.ok) return [];
+      const payload = await response.json();
+      return payload && Array.isArray(payload.scans) ? payload.scans : [];
+    } catch (e) {
+      // Optional file: older deployments simply have no overlay.
+      return [];
+    }
+  };
+
+  const applyScanOverlay = (scans) => {
+    if (!db || !Array.isArray(scans) || scans.length === 0) return 0;
+    const byStudentId = new Map();
+    for (const intern of db.interns || []) {
+      const id = clean(intern && intern.student_id);
+      if (id) byStudentId.set(id, intern);
+    }
+
+    let filled = 0;
+    for (const scan of scans) {
+      const intern = byStudentId.get(clean(scan && scan.student_id));
+      if (!intern) continue;
+      const requirements = Array.isArray(intern.requirements) ? intern.requirements : [];
+      const wantedCategory = requirementCategory(scan.requirement_name);
+      let requirement = requirements.find(
+        (req) => clean(req.name) === clean(scan.requirement_name)
+      );
+      if (!requirement && wantedCategory) {
+        requirement = requirements.find(
+          (req) => requirementCategory(req.name) === wantedCategory
+        );
+      }
+      if (!requirement) continue;
+      // Never overwrite a real status or an uploaded document.
+      if (requirement.status !== 'lacking' || requirement.document_url) continue;
+
+      requirement.status = 'submitted';
+      requirement.document_url = scan.document_url;
+      requirement.remarks = scan.remarks
+        || "OCR-verified scan found in this student's document folder.";
+      if (scan.scanned_at) requirement.scanned_at = scan.scanned_at;
+      refreshIntern(intern);
+      filled += 1;
+    }
+    return filled;
+  };
+
   const ensureDb = () => {
     if (db) return Promise.resolve(db);
     if (initPromise) return initPromise;
@@ -568,6 +724,18 @@
         }
       } else {
         db = emptyDatabase();
+      }
+
+      // Fill "lacking" rows from OCR-classified scans that the exported seed
+      // predates. This runs on the in-memory copy only; MySQL is untouched.
+      const scans = await loadScanIndex();
+      const filled = applyScanOverlay(scans);
+      if (filled > 0) {
+        try {
+          persist();
+        } catch (e) {
+          console.warn('[portal] Could not cache OCR scan overlay:', e);
+        }
       }
 
       await hydrateDocuments();
@@ -739,6 +907,33 @@
     } catch (e) {
       console.warn('[portal] Could not hydrate stored documents:', e);
     }
+  };
+
+  // Read one uploaded file straight from IndexedDB and mint a brand-new blob:
+  // URL for it. Blob URLs only live as long as the page that created them, so
+  // the one cached at boot (or by an earlier viewer) can already be revoked by
+  // the time the modal reopens. Re-reading the bytes guarantees the viewer
+  // always gets a URL that belongs to the current document.
+  const loadDocumentRecord = async (id) => {
+    const record = await idbGet(id);
+    if (!record || !record.blob) return null;
+
+    const previous = documentUrls.get(id);
+    if (previous) {
+      try { URL.revokeObjectURL(previous); } catch (e) { }
+      documentUrls.delete(id);
+    }
+
+    const url = URL.createObjectURL(record.blob);
+    documentUrls.set(id, url);
+
+    return {
+      url,
+      id,
+      name: record.name || id,
+      type: record.type || record.blob.type || '',
+      size: record.size || record.blob.size || 0,
+    };
   };
 
   const blobToDataUrl = (blob) => new Promise((resolve, reject) => {
@@ -1241,7 +1436,17 @@
         }
       }
       if (next.remarks !== undefined) requirement.remarks = clean(next.remarks);
-      if (next.document_url !== undefined) requirement.document_url = next.document_url;
+      if (next.document_url !== undefined) {
+        requirement.document_url = next.document_url;
+        // Attaching a scan is proof of submission. Only auto-promote a still
+        // "lacking" row when the caller did not send an explicit status, so an
+        // admin can still attach a file while choosing another status.
+        const attached = documentValueList(next.document_url).length > 0;
+        if (attached && next.status === undefined && requirement.status === 'lacking') {
+          requirement.status = 'submitted';
+          if (!requirement.scanned_at) requirement.scanned_at = todayLabel();
+        }
+      }
       if (next.scanned_at !== undefined) requirement.scanned_at = next.scanned_at;
 
       if (found.intern) refreshIntern(found.intern);
@@ -1452,11 +1657,12 @@
     },
 
     // The scans ship with the portal (FRONTEND/documents), so the viewer reads
-    // them from this host first at /documents/<path> — no tunnel, no ngrok
-    // warning interstitial, no extra latency. Files that are missing from the
-    // deployed copy can be retried on the Laravel backend through
-    // resolveDocumentFallbackUrl(). Uploaded files resolve to their IndexedDB
-    // blob URL.
+    // them from the documents folder next to index.html first — under
+    // /OJT/FRONTEND/ that is /OJT/FRONTEND/documents/<path>, not the 404-ing
+    // root /documents/<path>. No tunnel, no ngrok warning interstitial, no
+    // extra latency. Files that are missing from the deployed copy can be
+    // retried on the Laravel backend through resolveDocumentFallbackUrl().
+    // Uploaded files resolve to their IndexedDB blob URL.
     resolveDocumentUrl: (value) => {
       const ref = parseDocumentRef(value);
       if (!ref) return '';
@@ -1465,13 +1671,14 @@
       if (ref.kind === 'http') {
         // A live backend link still works, but these scans ship with the portal,
         // so the copy on this host wins — a dead ngrok-free.dev URL then never
-        // shows up as "the tunnel is offline" while /documents/ has the file.
+        // shows up as "the tunnel is offline" while the copy has the file.
         let openedFromDisk = false;
         try {
           openedFromDisk = window.location.protocol === 'file:';
         } catch (e) { }
         if (ref.relative && !openedFromDisk) {
-          return `/documents/${encodeSegments(ref.relative)}${ref.fragment || ''}`;
+          const local = siteDocumentUrls(ref.relative, ref.fragment || '');
+          if (local.length) return local[0];
         }
         return ref.url;
       }
@@ -1483,16 +1690,53 @@
         return `${base}/storage/${encodeSegments(ref.relative)}${ref.query}${ref.fragment}`;
       }
 
-      // Opened straight from disk there is no site to serve /documents, so use
-      // the configured backend in that one case.
-      try {
-        if (window.location.protocol === 'file:') {
-          const fallback = backendDocumentUrl(ref);
-          if (fallback) return fallback;
-        }
-      } catch (e) { }
+      const local = siteDocumentUrls(ref.relative, `${ref.query}${ref.fragment}`);
+      if (local.length) return local[0];
 
-      return `/documents/${encodeSegments(ref.relative)}${ref.query}${ref.fragment}`;
+      // Opened straight from disk there is no site to serve the scans, so use
+      // the configured backend in that one case.
+      const fallback = backendDocumentUrl(ref);
+      return fallback || `/documents/${encodeSegments(ref.relative)}${ref.query}${ref.fragment}`;
+    },
+
+    // True when document_url is an uploaded file saved in this browser as
+    // idb://<id> rather than a scanned path that exists under /documents.
+    isStoredDocumentRef: (value) => {
+      const ref = parseDocumentRef(value);
+      return Boolean(ref && ref.kind === 'idb');
+    },
+
+    // One classification for every batch and student:
+    //   'idb'      - browser upload, re-read from IndexedDB
+    //   'inline'   - data:/blob: value stored in the record
+    //   'http'     - absolute link (e.g. a retired tunnel or an external host)
+    //   'storage'  - Laravel storage/ path
+    //   'bundled'  - path served from this site under /documents/...
+    // Returns '' for an empty value.
+    documentRefKind: (value) => {
+      const ref = parseDocumentRef(value);
+      if (!ref) return '';
+      if (ref.kind === 'idb') return 'idb';
+      if (ref.kind === 'inline') return 'inline';
+      if (ref.kind === 'http') return 'http';
+      if (ref.kind === 'storage') return 'storage';
+      return 'bundled';
+    },
+
+    // Re-read an uploaded file from IndexedDB and return a fresh blob: URL plus
+    // its real MIME type. Async on purpose: the viewer calls this every time it
+    // opens so it never reuses a blob: URL that the browser has already revoked,
+    // and so an uploaded PDF still renders as a PDF even when its stored name
+    // (or the original file name) has no extension.
+    loadDocumentBlob: async (value) => {
+      const ref = parseDocumentRef(value);
+      if (!ref || ref.kind !== 'idb') return null;
+      try {
+        const record = await loadDocumentRecord(ref.id);
+        return record || { error: 'missing' };
+      } catch (e) {
+        return { error: e && e.message ? e.message : 'IndexedDB is unavailable.' };
+      }
     },
 
     // Ordered list of URLs the viewer can try for one stored reference: the

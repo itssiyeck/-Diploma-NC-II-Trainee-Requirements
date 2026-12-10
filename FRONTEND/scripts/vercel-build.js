@@ -48,6 +48,26 @@ if (!Array.isArray(seed.profiles) || !seed.profiles.some((profile) => profile.ro
   fail('data/portal_seed.json has no super_admin account.');
 }
 
+// Optional OCR scan overlay: without it the portal falls back to the exported
+// seed rows only, so a stale "lacking" Valid ID would stay lacking. Warn rather
+// than fail because older deployments do not ship the overlay.
+const SCAN_INDEX = path.join(FRONTEND, 'data', 'ocr_scan_index.json');
+if (!fs.existsSync(SCAN_INDEX)) {
+  console.warn(
+    '[vercel-build] data/ocr_scan_index.json is missing: OCR-classified scans ' +
+    'will not fill stale requirements. Run `node FRONTEND/scripts/export-ocr-scan-index.js`.'
+  );
+} else {
+  try {
+    const overlay = JSON.parse(fs.readFileSync(SCAN_INDEX, 'utf8'));
+    if (!overlay || !Array.isArray(overlay.scans)) {
+      fail('data/ocr_scan_index.json is not in the expected format.');
+    }
+  } catch (error) {
+    fail(`data/ocr_scan_index.json is not valid JSON: ${error.message}`);
+  }
+}
+
 // Keep the committed runtime config in sync with the build. The portal data is
 // static, but scans are streamed by the Laravel backend, whose public URL comes
 // from the API_BASE_URL env var (Vercel → Project → Settings → Env).
