@@ -69,6 +69,54 @@
   const normaliseEmail = (value) => String(value || '').trim().toLowerCase();
   const clean = (value) => String(value === null || value === undefined ? '' : value).trim();
 
+  // -------------------------------------------------------------------------
+  // Institutional program catalog (frontend only)
+  // -------------------------------------------------------------------------
+  // The 3-year diploma tracks are grouped by department so diploma students,
+  // batches and trainers never mix with the NC II / short-course TVET ones.
+  // This is deliberately a client-side catalog: ojt_db keeps its existing
+  // `department` + `school_year` columns, and the extra program keys below are
+  // written only to the browser snapshot (portal_seed.json stays untouched).
+  const PROGRAM_TYPE_NCII = 'ncii';
+  const PROGRAM_TYPE_DIPLOMA = 'diploma';
+  const NCII_PROGRAM_DEPARTMENT = 'Technical Vocational / TVET';
+
+  const DIPLOMA_TRACKS = [
+    { code: 'DROT', name: 'Diploma in Restaurant Operations Technology', department: 'Hospitality, Culinary & Tourism' },
+    { code: 'DCAT', name: 'Diploma in Culinary Arts Technology', department: 'Hospitality, Culinary & Tourism' },
+    { code: 'DHT', name: 'Diploma in Hospitality Technology', department: 'Hospitality, Culinary & Tourism' },
+    { code: 'DTT', name: 'Diploma in Tourism Technology', department: 'Hospitality, Culinary & Tourism' },
+    { code: 'DEET', name: 'Diploma in Electrical Engineering Technology', department: 'Engineering Technology' },
+    { code: 'DECET', name: 'Diploma in Electronics Engineering Technology', department: 'Engineering Technology' },
+    { code: 'DCET', name: 'Diploma in Computer Engineering Technology', department: 'Engineering Technology' },
+  ];
+  const DIPLOMA_DEPARTMENTS = ['Hospitality, Culinary & Tourism', 'Engineering Technology'];
+  const DIPLOMA_YEAR_LEVELS = ['1st Year', '2nd Year', '3rd Year'];
+
+  // Requirement checklists per program type, referenced by the catalog slug so
+  // a renamed requirement in ojt_db still resolves. Diploma students take the
+  // institutional core documents only: the TESDA MIS 03-01 learners profile and
+  // the Barangay Indigency certificate are NC II / TWSP scholarship documents.
+  // These are only defaults for a new batch (the admin can still tick or add
+  // anything), and they are never written back to ojt_db.
+  const REQUIREMENT_TEMPLATE_SLUGS = {
+    [PROGRAM_TYPE_NCII]: ['tesda', 'birth', 'tor', 'picture', 'valid-id', 'indigency', 'medical'],
+    [PROGRAM_TYPE_DIPLOMA]: ['birth', 'tor', 'picture', 'valid-id', 'medical'],
+  };
+
+  const diplomaTrackOf = (code) => {
+    const wanted = clean(code).toUpperCase();
+    return DIPLOMA_TRACKS.find((track) => track.code === wanted) || null;
+  };
+
+  const isDiplomaYearLevel = (value) => DIPLOMA_YEAR_LEVELS.indexOf(clean(value)) !== -1;
+
+  const isDiplomaProgram = (value) => clean(value).toLowerCase() === PROGRAM_TYPE_DIPLOMA;
+
+  // Human-readable qualification saved in `department` (which ojt_db already
+  // has), e.g. "DROT - Diploma in Restaurant Operations Technology".
+  const diplomaProgramLabel = (track) => `${track.code} - ${track.name}`;
+
   const errorMessage = (value, fallback) => {
     if (value === null || value === undefined || value === '') return fallback;
     if (typeof value === 'string') return value;
@@ -825,6 +873,11 @@
       student_id: intern.student_id,
       email: intern.email,
       department: intern.department,
+      program_type: intern.program_type || null,
+      program_code: intern.program_code || null,
+      program_name: intern.program_name || null,
+      program_department: intern.program_department || null,
+      year_level: intern.year_level || null,
       overall_status: intern.overall_status,
       lacking_count: intern.lacking_count,
       pending_count: intern.pending_count,
@@ -839,6 +892,11 @@
     batch_type: batch.batch_type || 'student',
     batch_name: batch.batch_name || batch.batch_number,
     department: batch.department || null,
+    program_type: batch.program_type || null,
+    program_code: batch.program_code || null,
+    program_name: batch.program_name || null,
+    program_department: batch.program_department || null,
+    year_level: batch.year_level || null,
     schedule_status: batch.schedule_status || null,
     assigned_trainer: batch.assigned_trainer || null,
     total_students: (db.interns || []).filter((intern) => intern.batch_number === batch.batch_number).length,
@@ -981,9 +1039,25 @@
   // -------------------------------------------------------------------------
   // Requirement definitions used by batch creation
   // -------------------------------------------------------------------------
-  const resolveDefinitions = (items, catalog, idKey, defaults) => {
+  // The catalog slice one program type starts from, in template order. Falls
+  // back to the whole catalog if the slugs are missing (older seed export), so
+  // an older store still produces a usable checklist instead of an empty one.
+  const requirementTemplateTypes = (programType, catalog) => {
+    const types = catalog || [];
+    if (!types.length) return [];
+    const slugs = REQUIREMENT_TEMPLATE_SLUGS[
+      isDiplomaProgram(programType) ? PROGRAM_TYPE_DIPLOMA : PROGRAM_TYPE_NCII
+    ] || [];
+    const matched = slugs
+      .map((slug) => types.find((type) => String(type.slug || '').toLowerCase() === slug))
+      .filter(Boolean);
+    return matched.length ? matched : types.slice();
+  };
+
+  const resolveDefinitions = (items, catalog, idKey, defaultTypes) => {
     if (items === undefined || items === null) {
-      return catalog.map((type) => ({
+      const source = (defaultTypes && defaultTypes.length) ? defaultTypes : catalog;
+      return source.map((type) => ({
         [idKey]: type.id,
         name: type.name,
         is_custom: false,
@@ -1073,7 +1147,9 @@
     });
   };
 
-  const attachTrainer = (input, batchNumber, definitions) => {
+  // `batch` (when known) tags the trainer with the program/track they handle,
+  // so roster suggestions can keep diploma and NC II trainers separate.
+  const attachTrainer = (input, batchNumber, definitions, batch) => {
     const email = input.email ? normaliseEmail(input.email) : null;
     let profileId = null;
     let account = null;
@@ -1104,6 +1180,10 @@
       email,
       specialization: input.specialization || null,
       batch_number: batchNumber,
+      program_type: (batch && batch.program_type) || null,
+      program_code: (batch && batch.program_code) || null,
+      program_name: (batch && batch.program_name) || null,
+      program_department: (batch && batch.program_department) || null,
       requirements: [],
     };
     db.trainers.push(trainer);
@@ -1116,6 +1196,25 @@
   // Public API (same surface as the old Laravel client)
   // -------------------------------------------------------------------------
   const api = {
+    // Institutional program catalog shared with index.html, so the batch modal
+    // and this data layer always agree on the seven diploma tracks, their
+    // department grouping and the 1st–3rd Year levels.
+    programs: {
+      nciiDepartment: NCII_PROGRAM_DEPARTMENT,
+      diplomaDepartments: DIPLOMA_DEPARTMENTS.slice(),
+      diplomaTracks: clone(DIPLOMA_TRACKS),
+      diplomaYearLevels: DIPLOMA_YEAR_LEVELS.slice(),
+    },
+
+    // Requirement template slugs, so the batch modal can tick the right default
+    // checklist when the program category is switched.
+    requirements: {
+      templateSlugs: {
+        ncii: REQUIREMENT_TEMPLATE_SLUGS[PROGRAM_TYPE_NCII].slice(),
+        diploma: REQUIREMENT_TEMPLATE_SLUGS[PROGRAM_TYPE_DIPLOMA].slice(),
+      },
+    },
+
     // Kept for the (now informational) backend status panel.
     baseUrl: 'standalone',
     localBaseUrl: 'standalone',
@@ -1351,14 +1450,27 @@
         return { error: 'Full name and batch number are required.' };
       }
 
+      // The batch decides the program context when the caller does not send it
+      // (plain signup only knows the batch number), so a diploma enrollee is
+      // never filed under a generic NC II programme.
+      const batch = (db.batches || []).find((item) => item.batch_number === batchNumber) || null;
+      const batchProgramType = (batch && batch.program_type)
+        || clean(internData.program_type)
+        || PROGRAM_TYPE_NCII;
+
       const intern = {
         id: uuid(),
         full_name: fullName,
         batch_number: batchNumber,
-        school_year: clean(internData.school_year) || null,
+        school_year: clean(internData.school_year) || (batch && batch.school_year) || null,
         student_id: clean(internData.student_id) || null,
         email: normaliseEmail(internData.email) || null,
-        department: clean(internData.department) || null,
+        department: clean(internData.department) || (batch && batch.department) || null,
+        program_type: clean(internData.program_type) || (batch && batch.program_type) || null,
+        program_code: clean(internData.program_code) || (batch && batch.program_code) || null,
+        program_name: clean(internData.program_name) || (batch && batch.program_name) || null,
+        program_department: clean(internData.program_department) || (batch && batch.program_department) || null,
+        year_level: clean(internData.year_level) || (batch && batch.year_level) || null,
         overall_status: 'incomplete',
         requirements: [],
       };
@@ -1371,7 +1483,12 @@
           name: req.name,
           remarks: null,
         }))
-        : resolveDefinitions(null, catalog, 'requirement_type_id', []);
+        : resolveDefinitions(
+          null,
+          catalog,
+          'requirement_type_id',
+          requirementTemplateTypes(batchProgramType, catalog)
+        );
 
       db.interns.push(intern);
       seedInternRequirements(intern, resolved);
@@ -1396,6 +1513,11 @@
       if (next.school_year !== undefined) intern.school_year = clean(next.school_year) || null;
       if (next.student_id !== undefined) intern.student_id = clean(next.student_id) || null;
       if (next.department !== undefined) intern.department = clean(next.department) || null;
+      if (next.program_type !== undefined) intern.program_type = clean(next.program_type) || null;
+      if (next.program_code !== undefined) intern.program_code = clean(next.program_code) || null;
+      if (next.program_name !== undefined) intern.program_name = clean(next.program_name) || null;
+      if (next.program_department !== undefined) intern.program_department = clean(next.program_department) || null;
+      if (next.year_level !== undefined) intern.year_level = clean(next.year_level) || null;
       if (next.email !== undefined) intern.email = normaliseEmail(next.email) || null;
       if (next.overall_status !== undefined) intern.overall_status = next.overall_status;
 
@@ -1691,7 +1813,7 @@
       await ensureDb();
       const payload = batchData || {};
       const batchNumber = clean(payload.batch_number);
-      const department = clean(payload.department) || 'General TVET';
+      const requestedDepartment = clean(payload.department);
 
       if (!batchNumber) return { error: 'Batch number is required.' };
       if ((db.batches || []).some((batch) => batch.batch_number.toLowerCase() === batchNumber.toLowerCase())) {
@@ -1708,11 +1830,37 @@
         || (students.length === 0 && trainers.length > 0 ? 'trainer' : 'student');
       const schoolYear = clean(payload.school_year) || null;
 
+      // Program resolution. A diploma batch must name one of the seven
+      // institutional tracks plus its 1st–3rd Year level, so it can never be
+      // saved as a nameless/NC II programme. NC II batches keep the existing
+      // free-text qualification untouched.
+      const programType = isDiplomaProgram(payload.program_type)
+        ? PROGRAM_TYPE_DIPLOMA
+        : PROGRAM_TYPE_NCII;
+      const track = programType === PROGRAM_TYPE_DIPLOMA ? diplomaTrackOf(payload.program_code) : null;
+      const yearLevel = programType === PROGRAM_TYPE_DIPLOMA ? clean(payload.year_level) : null;
+
+      if (programType === PROGRAM_TYPE_DIPLOMA) {
+        if (!track) return { error: 'Choose one of the seven 3-year diploma tracks for this batch.' };
+        if (!isDiplomaYearLevel(yearLevel)) {
+          return { error: 'Choose the year level (1st, 2nd or 3rd Year) for this diploma batch.' };
+        }
+      }
+
+      const department = track ? diplomaProgramLabel(track) : (requestedDepartment || 'General TVET');
+      const programCode = track ? track.code : (clean(payload.program_code) || null);
+      const programName = track ? track.name : (clean(payload.program_name) || department);
+      const programDepartment = track
+        ? track.department
+        : (clean(payload.program_department) || NCII_PROGRAM_DEPARTMENT);
+
+      // A new batch starts from the checklist for its own program type, never
+      // from the whole catalog, so diploma and NC II requirements stay apart.
       const studentDefinitions = resolveDefinitions(
         payload.requirements,
         db.requirement_types || [],
         'requirement_type_id',
-        []
+        requirementTemplateTypes(programType, db.requirement_types || [])
       );
       const trainerDefinitions = resolveDefinitions(
         payload.trainer_requirements,
@@ -1727,6 +1875,11 @@
         batch_type: batchType,
         batch_name: clean(payload.batch_name) || batchNumber,
         department,
+        program_type: programType,
+        program_code: programCode,
+        program_name: programName,
+        program_department: programDepartment,
+        year_level: yearLevel,
         schedule_status: clean(payload.schedule_status) || null,
         assigned_trainer: clean(payload.assigned_trainer) || null,
         created_at: nowIso(),
@@ -1744,7 +1897,12 @@
             school_year: clean(student.school_year) || schoolYear,
             student_id: clean(student.student_id) || null,
             email: normaliseEmail(student.email) || null,
-            department: clean(student.department) || department,
+            department: track ? department : (clean(student.department) || department),
+            program_type: programType,
+            program_code: programCode,
+            program_name: programName,
+            program_department: programDepartment,
+            year_level: clean(student.year_level) || yearLevel,
             overall_status: 'incomplete',
             requirements: [],
           };
@@ -1756,7 +1914,7 @@
 
         const createdAccounts = [];
         trainers.forEach((trainer) => {
-          const result = attachTrainer(trainer, batchNumber, trainerDefinitions);
+          const result = attachTrainer(trainer, batchNumber, trainerDefinitions, batch);
           if (result.account) createdAccounts.push(result.account);
         });
 
@@ -1799,7 +1957,7 @@
 
       try {
         storeBatchDefinitions(batchNumber, definitions, 'trainer');
-        const result = attachTrainer({ ...input, full_name: fullName }, batchNumber, definitions);
+        const result = attachTrainer({ ...input, full_name: fullName }, batchNumber, definitions, batch);
         if (!batch.assigned_trainer) batch.assigned_trainer = fullName;
         persist();
 
@@ -1823,6 +1981,10 @@
         email: trainer.email,
         specialization: trainer.specialization,
         batch_number: trainer.batch_number,
+        program_type: trainer.program_type || null,
+        program_code: trainer.program_code || null,
+        program_name: trainer.program_name || null,
+        program_department: trainer.program_department || null,
         requirements: clone(trainer.requirements || []),
       }));
     },
