@@ -93,6 +93,7 @@
     trainer_requirements: [],
     batch_requirements: [],
     trainer_batch_requirements: [],
+    notifications: [],
   });
 
   // -------------------------------------------------------------------------
@@ -726,6 +727,9 @@
         db = emptyDatabase();
       }
 
+      // Older saved copies and the exported seed have no notifications bucket.
+      if (!Array.isArray(db.notifications)) db.notifications = [];
+
       // Fill "lacking" rows from OCR-classified scans that the exported seed
       // predates. This runs on the in-memory copy only; MySQL is untouched.
       const scans = await loadScanIndex();
@@ -775,6 +779,21 @@
       (item) => String(item.id) === String(requirement.requirement_type_id)
     );
     return (type && type.name) || requirement.requirement_name || 'Requirement';
+  };
+
+  // Admin/Super Admin inbox entry. Notifications live in the browser store
+  // (localStorage) beside the rest of the portal data, so ojt_db is never
+  // written to by this workflow.
+  const addNotificationEntry = (payload) => {
+    if (!db) return null;
+    if (!Array.isArray(db.notifications)) db.notifications = [];
+    const entry = { ...(payload || {}) };
+    entry.id = entry.id || uuid();
+    entry.type = entry.type || 'requirement_upload';
+    entry.read = false;
+    entry.created_at = entry.created_at || nowIso();
+    db.notifications.push(entry);
+    return entry;
   };
 
   const internPayload = (intern) => {
@@ -1431,7 +1450,8 @@
 
       if (next.status !== undefined) {
         requirement.status = next.status;
-        if (next.status === 'submitted' && !next.scanned_at && !requirement.scanned_at) {
+        if ((next.status === 'submitted' || next.status === 'pending')
+          && !next.scanned_at && !requirement.scanned_at) {
           requirement.scanned_at = todayLabel();
         }
       }
@@ -1449,6 +1469,33 @@
       }
       if (next.scanned_at !== undefined) requirement.scanned_at = next.scanned_at;
 
+      // A student upload passes a `notification` payload so the Admin / Super
+      // Admin inbox and the requirement update are saved in one persist().
+      if (next.notification && typeof next.notification === 'object') {
+        addNotificationEntry({
+          ...next.notification,
+          type: next.notification.type || 'requirement_upload',
+          requirement_id: requirement.id,
+          requirement_name: requirementName(requirement),
+          document_url: requirement.document_url || null,
+          requirement_status: requirement.status,
+        });
+      }
+
+      // A status change made through the generic admin editor (rather than the
+      // Approve / Return buttons) still closes the matching inbox entry.
+      if (requirement.status !== 'pending') {
+        const decided = requirement.status === 'submitted' ? 'approved' : 'returned';
+        (db.notifications || []).forEach((entry) => {
+          if (entry.requirement_id === requirement.id && entry.read !== true) {
+            entry.read = true;
+            entry.decision = decided;
+            entry.reviewed_at = nowIso();
+            entry.reviewed_by = 'Requirement update';
+          }
+        });
+      }
+
       if (found.intern) refreshIntern(found.intern);
 
       try {
@@ -1458,6 +1505,87 @@
       }
 
       return { message: 'Requirement updated.', requirement: clone(requirement) };
+    },
+
+    // ------------------------------------------------------- Admin inbox
+    listNotifications: async () => {
+      await ensureDb();
+      const notifications = Array.isArray(db.notifications) ? db.notifications : [];
+      return clone(
+        notifications
+          .slice()
+          .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
+      );
+    },
+
+    markNotificationRead: async (notificationId) => {
+      await ensureDb();
+      const entry = (db.notifications || []).find((item) => item.id === notificationId);
+      if (!entry) return { error: 'Notification not found.' };
+      entry.read = true;
+      try {
+        persist();
+      } catch (e) {
+        return { error: `Could not update the notification: ${e.message}` };
+      }
+      return { message: 'Notification marked as read.', notification: clone(entry) };
+    },
+
+    // Admin / Super Admin decision on a student upload.
+    //   decision: 'approve' -> SUBMITTED
+    //             'reject'  -> LACKING (returned with remarks)
+    reviewRequirement: async (reqId, decision, remarks, reviewer) => {
+      await ensureDb();
+      const found = findRequirement(reqId);
+      if (!found) return { error: 'Requirement not found.' };
+      const requirement = found.requirement;
+      if (requirement.status !== 'pending') {
+        return { error: 'Only requirements waiting for review can be approved or returned.' };
+      }
+
+      const verdict = clean(decision).toLowerCase();
+      const note = clean(remarks);
+      const by = reviewer && (reviewer.name || reviewer.email)
+        ? `${reviewer.name || reviewer.email}${reviewer.role ? ` (${reviewer.role})` : ''}`
+        : 'Administrator';
+
+      if (verdict === 'approve' || verdict === 'approved') {
+        requirement.status = 'submitted';
+        requirement.remarks = note || `Approved by ${by}. Uploaded scan verified.`;
+        if (!requirement.scanned_at) requirement.scanned_at = todayLabel();
+      } else if (verdict === 'reject' || verdict === 'return' || verdict === 'returned') {
+        requirement.status = 'lacking';
+        requirement.remarks = note || `Returned by ${by}. Please upload a clearer copy.`;
+      } else {
+        return { error: 'Decision must be approve or reject.' };
+      }
+
+      // Close the matching Admin / Super Admin notifications.
+      const reviewedAt = nowIso();
+      (db.notifications || []).forEach((entry) => {
+        if (entry.requirement_id === requirement.id && entry.read !== true) {
+          entry.read = true;
+          entry.decision = verdict === 'approve' || verdict === 'approved' ? 'approved' : 'returned';
+          entry.reviewed_at = reviewedAt;
+          entry.reviewed_by = by;
+        }
+      });
+
+      if (found.intern) refreshIntern(found.intern);
+
+      try {
+        persist();
+      } catch (e) {
+        return { error: `Could not save the review decision: ${e.message}` };
+      }
+
+      return {
+        message: requirement.status === 'submitted'
+          ? 'Upload approved and marked SUBMITTED.'
+          : 'Upload returned to the student as LACKING.',
+        requirement: clone(requirement),
+        intern: found.intern ? clone(found.intern) : null,
+      };
     },
 
     deleteRequirement: async (reqId) => {
