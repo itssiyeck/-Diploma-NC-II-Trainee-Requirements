@@ -1066,6 +1066,36 @@
         setInternDatabase((prev) => (prev || []).map(patchIntern));
       };
 
+      // A student can withdraw a mistaken upload until an Admin approves it.
+      const deletePendingUpload = async (req) => {
+        if (!req || !window.api) return;
+        const name = req.name || 'this requirement';
+        const confirmed = window.confirm(
+          `Delete your uploaded file for "${name}"?\n\n` +
+          'The requirement will return to LACKING and the Admin / Super Admin notification will be withdrawn. ' +
+          'You can then upload the correct file.'
+        );
+        if (!confirmed) return;
+        try {
+          const res = await window.api.deletePendingUpload(req.id, {
+            name: currentUser?.name || 'Student',
+            email: currentUser?.email,
+          });
+          if (res && res.error) {
+            alert(res.error);
+            return;
+          }
+          applyReviewedRequirement(res);
+          setSelectedDocument((current) => (
+            current && current.id === req.id ? null : current
+          ));
+          await refreshNotifications();
+          alert(res.message || 'Uploaded file deleted.');
+        } catch (err) {
+          alert('Could not delete the uploaded file: ' + (err.message || err));
+        }
+      };
+
       const reviewUpload = async (target, decision) => {
         if (!currentUser?.is_admin || !target || !window.api) return;
         const reqId = target.requirement_id || target.id;
@@ -3577,6 +3607,12 @@
                             : isPending
                               ? 'PENDING REVIEW'
                               : 'SUBMITTED';
+                          const isOwnRecord = Boolean(currentUser && searchResult && (
+                            (currentUser.email && searchResult.email
+                              && currentUser.email.toLowerCase() === searchResult.email.toLowerCase())
+                            || (currentUser.name && searchResult.full_name
+                              && currentUser.name.toLowerCase() === searchResult.full_name.toLowerCase())
+                          ));
                           const isPassportPhoto = req.name === '1pc. Passport Size Picture (White Background, with collar, no eyeglasses)';
 
                           return (
@@ -3871,6 +3907,18 @@
                                       <span>Return</span>
                                     </button>
                                   </>
+                                )}
+
+                                {!currentUser?.is_admin && isOwnRecord && isPending && (
+                                  <button
+                                    type="button"
+                                    onClick={() => deletePendingUpload(req)}
+                                    className="py-1.5 px-3 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/30 text-xs font-semibold transition flex items-center gap-1.5 active:scale-95"
+                                    title="Delete this uploaded file before it is approved"
+                                  >
+                                    <Icons.XCircle className="w-3.5 h-3.5" />
+                                    <span>Delete Upload</span>
+                                  </button>
                                 )}
 
                                 {currentUser?.is_admin && (

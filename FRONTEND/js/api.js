@@ -904,6 +904,7 @@
       request.onerror = () => reject(request.error);
     }).catch(reject);
   });
+  const idbDelete = (id) => withFiles('readwrite', (store) => store.delete(id));
   const idbClear = () => withFiles('readwrite', (store) => store.clear());
 
   const cacheBlobUrl = (record) => {
@@ -916,6 +917,16 @@
       return url;
     } catch (e) {
       return '';
+    }
+  };
+
+  // Drop the preview URL cached for a deleted upload so a stale blob: URL can
+  // never keep showing a file the student already removed.
+  const forgetCachedDocument = (id) => {
+    const url = documentUrls.get(id);
+    if (url) {
+      try { URL.revokeObjectURL(url); } catch (e) { }
+      documentUrls.delete(id);
     }
   };
 
@@ -1583,6 +1594,70 @@
         message: requirement.status === 'submitted'
           ? 'Upload approved and marked SUBMITTED.'
           : 'Upload returned to the student as LACKING.',
+        requirement: clone(requirement),
+        intern: found.intern ? clone(found.intern) : null,
+      };
+    },
+
+    // A student can withdraw a mistaken upload while it is still PENDING.
+    // Confirmed (SUBMITTED) scans are intentionally locked; an Admin must
+    // return them first. This only removes browser-side uploads (IndexedDB /
+    // data URLs) and never deletes files from FRONTEND/documents or ojt_db.
+    deletePendingUpload: async (reqId, actor) => {
+      await ensureDb();
+      const found = findRequirement(reqId);
+      if (!found) return { error: 'Requirement not found.' };
+      const requirement = found.requirement;
+      if (requirement.status !== 'pending') {
+        return { error: 'Only uploads still waiting for review can be deleted.' };
+      }
+
+      const refs = documentValueList(requirement.document_url)
+        .map((value) => parseDocumentRef(value))
+        .filter(Boolean);
+      const removable = refs.filter((ref) => ref.kind === 'idb' || ref.kind === 'inline');
+      if (removable.length === 0) {
+        return { error: 'This requirement has no student-uploaded file to delete.' };
+      }
+
+      // Remove the uploaded bytes from IndexedDB and revoke cached preview URLs.
+      for (const ref of removable) {
+        if (ref.kind !== 'idb' || !ref.id) continue;
+        try {
+          await idbDelete(ref.id);
+        } catch (e) {
+          // The record may already be gone; the requirement is still cleared.
+        }
+        forgetCachedDocument(ref.id);
+      }
+
+      requirement.status = 'lacking';
+      requirement.document_url = null;
+      requirement.scanned_at = null;
+      requirement.remarks = 'Uploaded file deleted by the student. Please upload the correct document.';
+
+      // Close the Admin / Super Admin inbox entry for this withdrawn upload.
+      const withdrawnAt = nowIso();
+      const by = actor && (actor.name || actor.email) ? (actor.name || actor.email) : 'Student';
+      (db.notifications || []).forEach((entry) => {
+        if (entry.requirement_id === requirement.id && entry.read !== true) {
+          entry.read = true;
+          entry.decision = 'withdrawn';
+          entry.reviewed_at = withdrawnAt;
+          entry.reviewed_by = by;
+        }
+      });
+
+      if (found.intern) refreshIntern(found.intern);
+
+      try {
+        persist();
+      } catch (e) {
+        return { error: `Could not delete the uploaded file: ${e.message}` };
+      }
+
+      return {
+        message: 'Uploaded file deleted. The requirement is LACKING again.',
         requirement: clone(requirement),
         intern: found.intern ? clone(found.intern) : null,
       };
