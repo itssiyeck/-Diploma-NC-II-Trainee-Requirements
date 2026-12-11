@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>KM100 Skills and Training Center, Inc.</title>
   <link rel="icon" type="image/jpeg" href="images/km100-logo.jpg">
   <!-- Resource Preconnects for Fast Asset Retrieval -->
@@ -43,6 +43,8 @@
   </script>
 
   <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="admin-dashboard.css">
+  <link rel="stylesheet" href="auth-theme.css">
 </head>
 
 <body
@@ -191,6 +193,49 @@
       Key: ({ className = "w-4 h-4" }) => (
         <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+        </svg>
+      ),
+      // Dashboard navigation icons: 1.5px outline, matching the KM100 design reference.
+      Grid: ({ className = "w-5 h-5" }) => (
+        <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="2" width="6" height="6" rx="1"></rect>
+          <rect x="12" y="2" width="6" height="6" rx="1"></rect>
+          <rect x="2" y="12" width="6" height="6" rx="1"></rect>
+          <rect x="12" y="12" width="6" height="6" rx="1"></rect>
+        </svg>
+      ),
+      ClipboardCheck: ({ className = "w-5 h-5" }) => (
+        <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 3h6a1 1 0 0 1 1 1v1H6V4a1 1 0 0 1 1-1z"></path>
+          <path d="M6 5H4.5A1.5 1.5 0 0 0 3 6.5v10A1.5 1.5 0 0 0 4.5 18h11a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 15.5 5H14"></path>
+          <path d="M7 11l2 2 4-4"></path>
+        </svg>
+      ),
+      GraduationCap: ({ className = "w-5 h-5" }) => (
+        <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 3L2 7l8 4 8-4-8-4z"></path>
+          <path d="M5 9.5V13c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V9.5"></path>
+          <path d="M18 7v5"></path>
+        </svg>
+      ),
+      Tool: ({ className = "w-5 h-5" }) => (
+        <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M13.5 3.5a3.5 3.5 0 0 0-3.1 5.1L3 16v1h1l7.4-7.4a3.5 3.5 0 0 0 5.1-3.1l-2 2-2-2 2-2z"></path>
+        </svg>
+      ),
+      Users: ({ className = "w-5 h-5" }) => (
+        <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="8" cy="7" r="3"></circle>
+          <path d="M2 18a6 6 0 0 1 12 0"></path>
+          <path d="M14 5.5a2.5 2.5 0 0 1 0 5"></path>
+          <path d="M15 12a5 5 0 0 1 3 4.5"></path>
+        </svg>
+      ),
+      Menu: ({ className = "w-5 h-5" }) => (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
         </svg>
       )
     };
@@ -1000,6 +1045,8 @@
       const [internDatabase, setInternDatabase] = useState([]);
       // Admin / Super Admin inbox for student uploads awaiting verification.
       const [adminNotifications, setAdminNotifications] = useState([]);
+      // Notifications for the logged-in student/trainee (approval notices).
+      const [userNotifications, setUserNotifications] = useState([]);
       // Main Portal State
       const [batchNumber, setBatchNumber] = useState('');
       const [trainerRoster, setTrainerRoster] = useState([]);
@@ -1058,7 +1105,9 @@
         if (!window.api || typeof window.api.listNotifications !== 'function') return;
         try {
           const list = await window.api.listNotifications();
-          setAdminNotifications(Array.isArray(list) ? list : []);
+          // 'requirement_approved' entries are addressed to the
+          // student/trainee, not the admin inbox.
+          setAdminNotifications(Array.isArray(list) ? list.filter((item) => item && item.type !== 'requirement_approved') : []);
         } catch (err) {
           console.warn('Could not load upload notifications:', err);
         }
@@ -1067,6 +1116,33 @@
       useEffect(() => {
         if (currentUser?.is_admin) refreshNotifications();
       }, [currentView, currentUser?.is_admin]);
+
+      // Load the logged-in student/trainee's own notifications (approval
+      // notices created when an Admin / Super Admin approves their PENDING
+      // upload). Admins keep using the shared admin inbox only.
+      const refreshUserNotifications = async () => {
+        if (!window.api || typeof window.api.listInternNotifications !== 'function') return;
+        if (currentUser?.is_admin) return;
+        try {
+          const list = await window.api.listInternNotifications(currentUser?.email || currentUser?.id);
+          setUserNotifications(Array.isArray(list) ? list : []);
+        } catch (err) {
+          console.warn('Could not load user notifications:', err);
+        }
+      };
+
+      useEffect(() => {
+        if (currentUser && !currentUser?.is_admin) refreshUserNotifications();
+      }, [currentView, currentUser]);
+
+      const userUnreadNotifications = (userNotifications || []).filter((item) => !item.read);
+
+      const dismissUserNotification = async (id) => {
+        setUserNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, read: true } : item)));
+        if (window.api && typeof window.api.markNotificationRead === 'function') {
+          try { await window.api.markNotificationRead(id); } catch (e) { }
+        }
+      };
 
       // Keep the searched student and the dashboard list in sync after a
       // reviewer approves or returns an upload.
@@ -1161,6 +1237,9 @@
       const [showBatchDropdown, setShowBatchDropdown] = useState(false);
       const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
       const [showCreateBatchModal, setShowCreateBatchModal] = useState(false);
+      // Super Admin / Admin dashboard shell: data-section switching + mobile drawer.
+      const [dashboardSection, setDashboardSection] = useState('overview');
+      const [isAdminSidebarOpen, setIsAdminSidebarOpen] = useState(false);
       const [newBatchNumber, setNewBatchNumber] = useState('');
       const [newBatchDept, setNewBatchDept] = useState('TWSP - Bread and Pastry Production NC II');
       const [newBatchName, setNewBatchName] = useState('');
@@ -2424,6 +2503,130 @@
         return r.status === activeFilter;
       }) || [];
 
+      // =====================================================================
+      // SUPER ADMIN / ADMIN DASHBOARD SHELL (design reference integration)
+      // ---------------------------------------------------------------------
+      // Everything below is derived from the live browser store only. ojt_db
+      // is never queried for writes and no record is changed by navigating.
+      // =====================================================================
+      const isAdminUser = Boolean(currentUser?.is_admin);
+      const isSuperAdmin = Boolean(currentUser?.is_super_admin || currentUser?.role === 'super_admin');
+
+      const openDashboardSection = (section) => {
+        setDashboardSection(section);
+        setIsAdminSidebarOpen(false);
+        // Section navigation leaves the candidate registry unless the user is
+        // explicitly going to Student Lookup.
+        if (section !== 'lookup') {
+          setSearchResult(null);
+          setHasSearched(false);
+        }
+        try {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (e) { }
+      };
+
+      const openStudentFromDashboard = (intern, req) => {
+        if (!intern) return;
+        setBatchNumber(intern.batch_number || '');
+        setFullName(intern.full_name || '');
+        setDashboardSection('lookup');
+        setIsAdminSidebarOpen(false);
+        performSearch(intern.batch_number || '', intern.full_name || '');
+      };
+
+      const isDiplomaRecord = (item) => Boolean(item) && (
+        item.program_type === 'diploma'
+        || Boolean(item.year_level)
+        || /^D[A-Z]{2,6}\b/.test(String(item.department || item.program_code || ''))
+      );
+
+      const matchesProgramTrack = (item, track) => {
+        if (!item || !track) return false;
+        const code = String(track.code || '').toUpperCase();
+        const name = String(track.name || '').toLowerCase();
+        const haystack = [
+          item.program_code,
+          item.program_name,
+          item.program_department,
+          item.department,
+          item.batch_name,
+        ].filter(Boolean).join(' ').toUpperCase();
+        return haystack.includes(code)
+          || haystack.toLowerCase().includes(name);
+      };
+
+      const diplomaDashboardGroups = (PROGRAM_CATALOG.diplomaDepartments || []).map((dept) => ({
+        dept,
+        tracks: (PROGRAM_CATALOG.diplomaTracks || [])
+          .filter((track) => track.department === dept)
+          .map((track) => ({
+            track,
+            students: internDatabase.filter((intern) => isDiplomaRecord(intern) && matchesProgramTrack(intern, track)),
+            batches: batchCatalog.filter((batch) => isDiplomaRecord(batch) && matchesProgramTrack(batch, track)),
+          })),
+      }));
+
+      const nciiCategoryDefs = [
+        { label: 'TSWP - BPP NC II', short: 'BPP NC II', match: /bpp|bread|pastry|baking/i },
+        { label: 'TSWP - Driving NC II', short: 'Driving NC II', match: /driving|driver/i },
+        { label: 'TSWP - SMAW NC II', short: 'SMAW NC II', match: /smaw|welding|shielded metal/i },
+        { label: 'TSWP - CSS NC II', short: 'CSS NC II', match: /css|computer systems servicing/i },
+      ];
+
+      const nciiDashboardGroups = nciiCategoryDefs.map((def) => {
+        const batches = batchCatalog.filter((batch) => def.match.test(`${batch.department || ''} ${batch.batch_name || ''}`));
+        const students = internDatabase.filter((intern) => def.match.test(`${intern.department || ''} ${intern.program_name || ''}`));
+        const trainers = (trainerRoster || []).filter((trainer) => def.match.test(
+          `${trainer.specialization || ''} ${trainer.department || ''} ${trainer.batch_number || ''}`
+        ));
+        return { ...def, batches, students, trainers };
+      });
+
+      const diplomaStudents = internDatabase.filter(isDiplomaRecord);
+      const nciiStudents = internDatabase.filter((intern) => !isDiplomaRecord(intern));
+
+      const pendingReviewRows = [];
+      internDatabase.forEach((intern) => {
+        (intern.requirements || []).forEach((req) => {
+          if (String(req.status || '').toLowerCase() === 'pending') {
+            pendingReviewRows.push({ intern, req });
+          }
+        });
+      });
+
+      const totalRequirementRows = internDatabase.reduce(
+        (sum, intern) => sum + ((intern.requirements || []).length), 0
+      );
+      const submittedRequirementRows = internDatabase.reduce(
+        (sum, intern) => sum + (intern.requirements || []).filter(
+          (req) => String(req.status || '').toLowerCase() === 'submitted'
+        ).length,
+        0
+      );
+      const clearanceRate = totalRequirementRows
+        ? Math.round((submittedRequirementRows / totalRequirementRows) * 100)
+        : 0;
+      const unreadApprovalCount = (adminNotifications || []).filter((item) => !item.read).length;
+      const pendingApprovalCount = Math.max(unreadApprovalCount, pendingReviewRows.length);
+
+      const dashboardNavSections = [
+        { id: 'overview', label: 'Overview', group: 'Main', icon: 'Grid' },
+        { id: 'approvals', label: 'Approvals Queue', group: 'Operations', icon: 'ClipboardCheck', badge: pendingApprovalCount },
+        { id: 'diploma-batches', label: '3-Year Diploma', group: 'Management', icon: 'GraduationCap' },
+        { id: 'nc2-batches', label: 'NC II & Trainers', group: 'Management', icon: 'Tool' },
+        { id: 'lookup', label: 'Student Lookup', group: 'Management', icon: 'Search' },
+        { id: 'accounts', label: 'Accounts & Controls', group: 'System', icon: 'Users' },
+      ];
+
+      const activeDashboardSection = dashboardNavSections.find((item) => item.id === dashboardSection)
+        || dashboardNavSections[0];
+
+      const DashboardNavIcon = ({ name, className = 'w-5 h-5' }) => {
+        const IconComponent = Icons[name] || Icons.Grid;
+        return <IconComponent className={className} />;
+      };
+
       // Folder that holds this candidate's scans, taken from any requirement
       // that already points inside it ("Batch-RQM49-0021/CARABUENA ALMA").
       // Camera uploads live under uploads/<date>/ by UUID, so they are skipped.
@@ -2519,13 +2722,13 @@
             <div className="absolute top-4 left-1/2 -translate-x-1/2 sm:top-5 z-30 flex items-center justify-center">
               <div
                 className="flex items-center justify-center gap-2 bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-sm"
-                style={{ width: 'fit-content', maxWidth: 'min(320px, 88vw)', padding: 'clamp(6px, 1.5vw, 10px) clamp(12px, 3vw, 20px)' }}
+                style={{ width: 'fit-content', maxWidth: 'min(280px, 88vw)', padding: 'clamp(4px, 1vw, 8px) clamp(8px, 2vw, 14px)' }}
               >
                 <img
                   src="images/km100-logo.jpg"
                   alt="KM100 Logo"
                   className="rounded-full border-2 border-orange-500 bg-white flex-shrink-0"
-                  style={{ width: 'clamp(32px, 6vw, 44px)', height: 'clamp(32px, 6vw, 44px)', objectFit: 'contain' }}
+                  style={{ width: 'clamp(26px, 5vw, 34px)', height: 'clamp(26px, 5vw, 34px)', objectFit: 'contain' }}
                   loading="eager"
                   decoding="async"
                 />
@@ -2570,7 +2773,7 @@
               </div>
 
               {/* SEPARATED PORTAL SELECTOR TABS */}
-              <div className="w-full max-w-lg mb-2.5 bg-slate-900/40 p-1 rounded-2xl backdrop-blur-md border border-white/20 shadow-lg flex gap-1.5">
+              <div className="auth-role-switcher w-full max-w-lg mb-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -2579,12 +2782,9 @@
                     setAuthError('');
                     setAuthSuccess('');
                   }}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 ${!isAdminSignup
-                    ? 'bg-orange-600 text-white shadow-md shadow-orange-600/30 ring-1 ring-orange-400'
-                    : 'text-slate-200 hover:text-white hover:bg-white/10'
-                    }`}
+                  className={`auth-role-tab flex-1 ${!isAdminSignup ? 'auth-role-tab-active auth-role-tab-active-user' : ''}`}
                 >
-                  <Icons.User className="w-3.5 h-3.5" />
+                  <Icons.User className="auth-role-tab-icon" />
                   <span>Student / Trainee Portal</span>
                 </button>
                 <button
@@ -2595,22 +2795,19 @@
                     setAuthError('');
                     setAuthSuccess('');
                   }}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 ${isAdminSignup
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 ring-1 ring-emerald-400'
-                    : 'text-slate-200 hover:text-white hover:bg-white/10'
-                    }`}
+                  className={`auth-role-tab flex-1 ${isAdminSignup ? 'auth-role-tab-active auth-role-tab-active-admin' : ''}`}
                 >
-                  <Icons.Shield className="w-3.5 h-3.5" />
+                  <Icons.Shield className="auth-role-tab-icon" />
                   <span>Administrator Portal</span>
                 </button>
               </div>
 
               {/* SIGN UP CARD */}
               <div
-                className={`bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl p-4 sm:p-5 w-full auth-card-glow space-y-3 transition-all duration-200 ${shakeError ? 'shake-error' : ''}`}
+                className={`auth-card bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl p-4 sm:p-5 w-full auth-card-glow transition-all duration-200 ${shakeError ? 'shake-error' : ''}`}
               >
                 {/* Header Switcher */}
-                <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                <div className="auth-card-head flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
                     <span className={`w-2 h-2 rounded-full ${isAdminSignup ? 'bg-emerald-500' : 'bg-orange-500'}`}></span>
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
@@ -2648,11 +2845,11 @@
                   </div>
                 )}
 
-                <form onSubmit={handleSignUp} className="space-y-2.5" key={isAdminSignup ? 'signup-admin-form' : 'signup-user-form'}>
+                <form onSubmit={handleSignUp} className={`auth-form ${isAdminSignup ? 'auth-role-admin' : 'auth-role-user'}`} key={isAdminSignup ? 'signup-admin-form' : 'signup-user-form'}>
                   {/* 2-Column Grid: Full Name & Email Address */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 stagger-1">
+                  <div className="auth-field-grid grid grid-cols-1 sm:grid-cols-2 stagger-1">
                     <div>
-                      <label htmlFor="signup-name" className="block text-[10px] font-semibold text-slate-600 dark:text-slate-300 mb-0.5">
+                      <label htmlFor="signup-name" className="auth-label">
                         {isAdminSignup ? 'Administrator / Staff Name' : 'Trainee Full Name'}
                       </label>
                       <input
@@ -2661,12 +2858,12 @@
                         placeholder={isAdminSignup ? 'e.g. Administrator' : 'e.g. Jell Marie Alcotibo'}
                         value={signupName}
                         onChange={(e) => setSignupName(e.target.value)}
-                        className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 bg-white dark:bg-transparent focus:outline-none shadow-sm transition-all"
+                        className="auth-input w-full"
                         required
                       />
                     </div>
                     <div>
-                      <label htmlFor="signup-email" className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-0.5">
+                      <label htmlFor="signup-email" className="auth-label">
                         {isAdminSignup ? 'Official Admin Email' : 'Student Email Address'}
                       </label>
                       <input
@@ -2675,7 +2872,7 @@
                         placeholder={isAdminSignup ? 'admin@system.local' : 'trainee@school.edu'}
                         value={authEmail}
                         onChange={(e) => setAuthEmail(e.target.value)}
-                        className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 bg-white dark:bg-transparent focus:outline-none shadow-sm transition-all"
+                        className="auth-input w-full"
                         required
                       />
                     </div>
@@ -2683,17 +2880,17 @@
 
                   {/* USER SPECIFIC FIELDS: BATCH & STUDENT ID */}
                   {!isAdminSignup ? (
-                    <div className="grid grid-cols-2 gap-2 stagger-2">
+                    <div className="auth-field-grid grid grid-cols-1 sm:grid-cols-2 stagger-2">
                       <div>
-                        <label htmlFor="signup-batch" className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-0.5 flex items-center gap-1">
-                          <Icons.FileText className="w-3 h-3 text-orange-400" />
+                        <label htmlFor="signup-batch" className="auth-label auth-label-inline">
+                          <Icons.FileText className="w-3.5 h-3.5 text-orange-500" />
                           <span>Batch Number</span>
                         </label>
                         <select
                           id="signup-batch"
                           value={signupBatch}
                           onChange={(e) => setSignupBatch(e.target.value)}
-                          className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none shadow-sm transition-all"
+                          className="auth-input auth-select w-full"
                           required
                         >
                           <option value="">Select Batch</option>
@@ -2705,11 +2902,11 @@
                             </option>
                           ))}
                         </select>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Loaded from the portal batch registry.</p>
+                        <p className="auth-hint">Loaded from the portal batch registry.</p>
                       </div>
                       <div>
-                        <label htmlFor="signup-id" className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-0.5 flex items-center gap-1">
-                          <Icons.User className="w-3 h-3 text-orange-400" />
+                        <label htmlFor="signup-id" className="auth-label auth-label-inline">
+                          <Icons.User className="w-3.5 h-3.5 text-orange-500" />
                           <span>Student ID</span>
                         </label>
                         <input
@@ -2718,15 +2915,15 @@
                           placeholder="e.g. 2026-B1-004"
                           value={signupStudentId}
                           onChange={(e) => setSignupStudentId(e.target.value)}
-                          className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 bg-white dark:bg-transparent focus:outline-none shadow-sm transition-all"
+                          className="auth-input w-full"
                         />
                       </div>
                     </div>
                   ) : (
                     /* ADMIN SPECIFIC FIELDS: PASSCODE VERIFICATION */
-                    <div className="stagger-2 bg-emerald-50/80 dark:bg-emerald-950/20 p-2.5 rounded-xl border border-emerald-300 dark:border-emerald-500/30">
-                      <label htmlFor="signup-admin-passcode" className="block text-[10px] font-bold text-emerald-800 dark:text-emerald-300 mb-0.5 flex items-center gap-1">
-                        <Icons.Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <div className="auth-passcode-box stagger-2">
+                      <label htmlFor="signup-admin-passcode" className="auth-label auth-label-admin auth-label-inline">
+                        <Icons.Shield className="w-3.5 h-3.5 text-emerald-600" />
                         <span>Administrator Authorization Passcode</span>
                       </label>
                       <input
@@ -2735,18 +2932,18 @@
                         placeholder="Enter master admin passcode (demo: admin123)"
                         value={adminPasscode}
                         onChange={(e) => setAdminPasscode(e.target.value)}
-                        className="w-full input-animated border border-emerald-400 dark:border-emerald-500/50 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 bg-white dark:bg-transparent focus:outline-none focus:border-emerald-600 shadow-sm transition-all"
+                        className="auth-input auth-input-passcode w-full"
                         required
                       />
-                      <p className="text-[10px] text-emerald-700 dark:text-emerald-400 mt-1">
+                      <p className="auth-hint auth-hint-admin">
                         Requires coordinator key to unlock administrative document verification permissions.
                       </p>
                     </div>
                   )}
 
                   {/* Password Field */}
-                  <div className="stagger-3">
-                    <label htmlFor="signup-password" className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-0.5">
+                  <div className="auth-field stagger-3">
+                    <label htmlFor="signup-password" className="auth-label">
                       Create Password
                     </label>
                     <div className="relative">
@@ -2756,14 +2953,14 @@
                         placeholder="Minimum 6 characters"
                         value={authPassword}
                         onChange={(e) => setAuthPassword(e.target.value)}
-                        className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-lg pl-2.5 pr-10 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 bg-white dark:bg-transparent focus:outline-none shadow-sm transition-all"
+                        className="auth-input auth-input-password w-full"
                         required
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-0.5 top-1/2 -translate-y-1/2 w-8 h-8 text-slate-400 dark:text-slate-500 hover:text-orange-500 dark:hover:text-orange-400 rounded-lg transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center"
+                        className="auth-password-toggle absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 text-slate-400 rounded-lg transition-colors duration-150 flex items-center justify-center"
                         title={showPassword ? "Hide password" : "Show password"}
                       >
                         <PasswordEyeIcon show={showPassword} className="w-3.5 h-3.5 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" />
@@ -2771,13 +2968,13 @@
                     </div>
                   </div>
 
-                  <div className="stagger-4 pt-1 space-y-1.5">
+                  <div className="auth-actions stagger-4">
                     <button
                       type="submit"
                       disabled={isAuthenticating}
-                      className={`w-full py-2.5 rounded-xl font-bold text-xs shadow-lg btn-shimmer flex items-center justify-center gap-2 disabled:opacity-75 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] ${isAdminSignup
-                        ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white shadow-emerald-600/30'
-                        : 'bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 text-white shadow-orange-600/30'
+                      className={`auth-submit w-full rounded-xl font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-75 ${isAdminSignup
+                        ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white'
+                        : 'bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 text-white'
                         }`}
                     >
                       {isAuthenticating ? (
@@ -2835,13 +3032,13 @@
             {/* Top-Left Logo + Company Name */}
             <div
               className="absolute top-4 left-1/2 -translate-x-1/2 sm:top-5 z-30 flex items-center justify-center gap-2 bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-sm"
-              style={{ width: 'fit-content', maxWidth: 'min(320px, 88vw)', padding: 'clamp(6px, 1.5vw, 10px) clamp(12px, 3vw, 20px)' }}
+              style={{ width: 'fit-content', maxWidth: 'min(280px, 88vw)', padding: 'clamp(4px, 1vw, 8px) clamp(8px, 2vw, 14px)' }}
             >
               <img
                 src="images/km100-logo.jpg"
                 alt="KM100 Logo"
                 className="rounded-full border-2 border-orange-500 bg-white flex-shrink-0"
-                style={{ width: 'clamp(32px, 6vw, 44px)', height: 'clamp(32px, 6vw, 44px)', objectFit: 'contain' }}
+                style={{ width: 'clamp(26px, 5vw, 34px)', height: 'clamp(26px, 5vw, 34px)', objectFit: 'contain' }}
                 loading="eager"
                 decoding="async"
               />
@@ -2873,7 +3070,7 @@
             >
               {/* Portal Branding */}
               <div className="text-center mb-3 w-full mt-20 sm:mt-16">
-                <div className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-stone-600 my-1">
+                <div className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-stone-600 mt-2 mb-2">
                   <span>Practical Skills</span>
                   <span className="w-1 h-1 rounded-full bg-orange-500"></span>
                   <span>Real Opportunities</span>
@@ -2893,7 +3090,7 @@
               </div>
 
               {/* SEPARATED PORTAL SELECTOR TABS */}
-              <div className="w-full mb-3 bg-slate-900/40 p-1 rounded-2xl backdrop-blur-md border border-white/20 shadow-lg flex gap-1.5">
+              <div className="auth-role-switcher w-full mb-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -2901,12 +3098,9 @@
                     setAuthError('');
                     setAuthSuccess('');
                   }}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 ${!isAdminLogin
-                    ? 'bg-orange-600 text-white shadow-md shadow-orange-600/30 ring-1 ring-orange-400'
-                    : 'text-slate-200 hover:text-white hover:bg-white/10'
-                    }`}
+                  className={`auth-role-tab flex-1 ${!isAdminLogin ? 'auth-role-tab-active auth-role-tab-active-user' : ''}`}
                 >
-                  <Icons.User className="w-3.5 h-3.5" />
+                  <Icons.User className="auth-role-tab-icon" />
                   <span>Student / Trainee Portal</span>
                 </button>
                 <button
@@ -2916,12 +3110,9 @@
                     setAuthError('');
                     setAuthSuccess('');
                   }}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 ${isAdminLogin
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 ring-1 ring-emerald-400'
-                    : 'text-slate-200 hover:text-white hover:bg-white/10'
-                    }`}
+                  className={`auth-role-tab flex-1 ${isAdminLogin ? 'auth-role-tab-active auth-role-tab-active-admin' : ''}`}
                 >
-                  <Icons.Shield className="w-3.5 h-3.5" />
+                  <Icons.Shield className="auth-role-tab-icon" />
                   <span>Administrator Portal</span>
                 </button>
               </div>
@@ -2929,10 +3120,10 @@
 
               {/* LOGIN CARD */}
               <div
-                className={`bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl p-4 sm:p-6 w-full auth-card-glow space-y-3 transition-all duration-200 ${shakeError ? 'shake-error' : ''}`}
+                className={`auth-card bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl p-4 sm:p-6 w-full auth-card-glow transition-all duration-200 ${shakeError ? 'shake-error' : ''}`}
               >
                 {/* Header Switcher */}
-                <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-slate-800">
+                <div className="auth-card-head flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
                     <span className={`w-2 h-2 rounded-full ${isAdminLogin ? 'bg-emerald-500' : 'bg-orange-500'}`}></span>
                     <div>
@@ -2962,9 +3153,9 @@
                   </div>
                 )}
 
-                <form onSubmit={handleLogin} className="space-y-3 animate-form-enter" key={isAdminLogin ? 'login-admin-form' : 'login-user-form'}>
-                  <div className="stagger-3">
-                    <label htmlFor="login-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <form onSubmit={handleLogin} className={`auth-form animate-form-enter ${isAdminLogin ? 'auth-role-admin' : 'auth-role-user'}`} key={isAdminLogin ? 'login-admin-form' : 'login-user-form'}>
+                  <div className="auth-field stagger-3">
+                    <label htmlFor="login-email" className="auth-label">
                       {isAdminLogin ? 'Admin Email Address' : 'Student Email Address'}
                     </label>
                     <input
@@ -2973,13 +3164,13 @@
                       value={authEmail}
                       onChange={(e) => setAuthEmail(e.target.value)}
                       placeholder={isAdminLogin ? 'admin@system.local' : 'e.g. juan.dela.cruz@school.edu'}
-                      className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 bg-white dark:bg-transparent focus:outline-none shadow-sm transition-all"
+                      className="auth-input w-full"
                       required
                     />
                   </div>
 
-                  <div className="stagger-4">
-                    <label htmlFor="login-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                  <div className="auth-field stagger-4">
+                    <label htmlFor="login-password" className="auth-label">Password</label>
                     <div className="relative">
                       <input
                         id="login-password"
@@ -2987,14 +3178,14 @@
                         value={authPassword}
                         onChange={(e) => setAuthPassword(e.target.value)}
                         placeholder="Enter your account password"
-                        className="w-full input-animated border border-slate-200 dark:border-slate-800 rounded-xl pl-3.5 pr-12 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 bg-white dark:bg-transparent focus:outline-none shadow-sm transition-all"
+                        className="auth-input auth-input-password w-full"
                         required
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 text-slate-400 dark:text-slate-500 hover:text-orange-500 dark:hover:text-orange-400 rounded-lg transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center"
+                        className="auth-password-toggle absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 text-slate-400 rounded-lg transition-colors duration-150 flex items-center justify-center"
                         title={showPassword ? "Hide password" : "Show password"}
                       >
                         <PasswordEyeIcon show={showPassword} className="w-4 h-4 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" />
@@ -3002,7 +3193,7 @@
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end -mt-1 mb-1">
+                  <div className="auth-forgot-row flex items-center justify-end">
                     <button
                       type="button"
                       onClick={() => {
@@ -3015,22 +3206,22 @@
                         setForgotPasswordSuccess('');
                         setShowForgotPasswordModal(true);
                       }}
-                      className={`text-[11px] font-semibold transition hover:underline ${isAdminLogin
-                        ? 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-600'
-                        : 'text-orange-600 dark:text-orange-400 hover:text-orange-500'
+                      className={`auth-link text-[11.5px] font-semibold ${isAdminLogin
+                        ? 'text-emerald-700 hover:text-emerald-800'
+                        : 'text-orange-600 hover:text-orange-700'
                         }`}
                     >
                       Forgot password?
                     </button>
                   </div>
 
-                  <div className="stagger-5 pt-1 space-y-2.5">
+                  <div className="auth-actions stagger-5">
                     <button
                       type="submit"
                       disabled={isAuthenticating}
-                      className={`w-full py-2.5 sm:py-3 rounded-xl font-bold text-xs shadow-xl btn-shimmer flex items-center justify-center gap-2 disabled:opacity-75 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] ${isAdminLogin
-                        ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white shadow-emerald-600/30'
-                        : 'bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 text-white shadow-orange-600/30'
+                      className={`auth-submit w-full rounded-xl font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-75 ${isAdminLogin
+                        ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white'
+                        : 'bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 text-white'
                         }`}
                     >
                       {isAuthenticating ? (
@@ -3061,6 +3252,21 @@
                             className="font-bold transition hover:underline text-orange-600 dark:text-orange-400 hover:text-orange-500"
                           >
                             Register Trainee Account
+                          </button>
+                        )}
+                        {isAdminLogin && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAuthError('');
+                              setAuthSuccess('');
+                              setAuthPortalTab('admin');
+                              setSignupRole('admin');
+                              navigateTo('signup');
+                            }}
+                            className="font-bold transition hover:underline text-emerald-700 dark:text-emerald-400 hover:text-emerald-600"
+                          >
+                            Register Admin Account
                           </button>
                         )}
                       </p>
@@ -3094,15 +3300,83 @@
             <div className="portal-bg-overlay"></div>
           </div>
 
-          <div className="relative z-10 flex-1 flex flex-col animate-dashboard-in">
+          {/* ============================================================
+              SUPER ADMIN / ADMIN SIDEBAR (data-section navigation)
+              ============================================================ */}
+          {isAdminUser && (
+            <>
+              <div
+                className={`km-sidebar-scrim ${isAdminSidebarOpen ? 'active' : ''}`}
+                onClick={() => setIsAdminSidebarOpen(false)}
+                aria-hidden="true"
+              ></div>
+              <aside
+                id="kmAdminSidebar"
+                className={`sidebar km-admin-sidebar ${isAdminSidebarOpen ? 'active' : ''}`}
+                aria-label="Administrator dashboard navigation"
+              >
+                <div className="sidebar-header">
+                  <div className="sidebar-header-logo">KM</div>
+                  <div className="sidebar-header-text">
+                    <h3>KM100 Portal</h3>
+                    <p>{isSuperAdmin ? 'Super Admin' : 'Administrator'}</p>
+                  </div>
+                </div>
+
+                <nav className="sidebar-nav">
+                  {['Main', 'Operations', 'Management', 'System'].map((group) => (
+                    <div className="nav-section" key={group}>
+                      <div className="nav-section-title">{group}</div>
+                      {dashboardNavSections.filter((item) => item.group === group).map((item) => (
+                        <button
+                          type="button"
+                          key={item.id}
+                          data-section={item.id}
+                          onClick={() => openDashboardSection(item.id)}
+                          className={`nav-item km-nav-item ${dashboardSection === item.id ? 'active' : ''}`}
+                          aria-current={dashboardSection === item.id ? 'page' : undefined}
+                        >
+                          <DashboardNavIcon name={item.icon} className="nav-item-icon" />
+                          <span className="nav-item-label">{item.label}</span>
+                          {item.badge ? (
+                            <span className="km-nav-badge">{item.badge > 99 ? '99+' : item.badge}</span>
+                          ) : null}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </nav>
+
+                <div className="km-sidebar-footer">
+                  <span className="km-sidebar-footer-dot"></span>
+                  <span>Live browser registry · ojt_db read-only</span>
+                </div>
+              </aside>
+            </>
+          )}
+
+          <div className={`relative z-10 flex-1 flex flex-col animate-dashboard-in ${isAdminUser ? 'km-admin-content' : ''}`}>
             {/* HEADER BAR */}
-            <header className="header-glass portal-top-header bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-40 transition-colors duration-200">
+            <header className="header-glass portal-top-header bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-3 sm:px-5 lg:px-7 py-2 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 transition-colors duration-150">
               <div className="flex items-center gap-3">
+                {isAdminUser && (
+                  <button
+                    type="button"
+                    id="kmMenuToggle"
+                    className="km-menu-toggle"
+                    aria-label="Toggle dashboard navigation"
+                    aria-controls="kmAdminSidebar"
+                    aria-expanded={isAdminSidebarOpen}
+                    onClick={() => setIsAdminSidebarOpen((open) => !open)}
+                  >
+                    <Icons.Menu className="w-5 h-5" />
+                  </button>
+                )}
                 <div className="flex items-center flex-shrink-0">
                   <img
                     src="images/km100-logo.jpg"
                     alt="KM100 Logo"
-                    className="w-11 h-11 rounded-full object-cover border-2 border-orange-500 shadow-sm bg-white flex-shrink-0 transition-transform duration-200 hover:scale-105"
+                    className="km-header-logo w-9 h-9 rounded-full object-cover border-2 border-orange-500 shadow-sm bg-white flex-shrink-0 transition-colors duration-150"
                     loading="eager"
                     decoding="async"
                   />
@@ -3110,10 +3384,10 @@
                 <div className="flex flex-col justify-center">
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className="flex items-baseline">
-                      <span className="text-xl sm:text-2xl font-black tracking-tight text-orange-600">KM</span>
-                      <span className="text-xl sm:text-2xl font-black tracking-tight text-stone-900">100</span>
+                      <span className="text-lg sm:text-xl font-black tracking-tight text-orange-600">KM</span>
+                      <span className="text-lg sm:text-xl font-black tracking-tight text-stone-900">100</span>
                     </div>
-                    <span className="text-xs sm:text-sm font-bold text-stone-800 hidden sm:inline">
+                    <span className="text-[11px] sm:text-xs font-bold text-stone-800 hidden sm:inline">
                       Skills and Training Center, Inc.
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-800 bg-orange-100 border border-orange-300 px-2.5 py-0.5 rounded-full shadow-sm transition-colors">
@@ -3121,7 +3395,7 @@
 
                     </span>
                   </div>
-                  <p className="text-[11px] text-stone-600 font-medium mt-0.5">
+                  <p className="text-[10px] text-stone-600 font-medium mt-0.5">
                     &amp; NC II Trainee Clearance Portal • Bogo City, Cebu
                   </p>
                 </div>
@@ -3154,22 +3428,8 @@
 
                   <div className="user-profile-divider h-6 w-px hidden sm:block"></div>
 
-                  {/* Actions: Reset Password & Log Out */}
+                  {/* Actions: Log Out */}
                   <div className="flex items-center gap-1.5 sm:gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMyNewPassword('');
-                        setMyConfirmPassword('');
-                        setSavePasswordStatus('');
-                        setShowChangePasswordModal(true);
-                      }}
-                      className="btn-profile-reset text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-all duration-150 flex items-center gap-1.5 shadow-sm active:scale-95"
-                      title="Reset Password"
-                    >
-                      <Icons.Key className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span className="hidden sm:inline">Reset Password</span>
-                    </button>
                     <button
                       type="button"
                       onClick={() => setShowLogoutConfirm(true)}
@@ -3184,46 +3444,436 @@
               </div>
             </header>
 
+            {!currentUser?.is_admin && userUnreadNotifications.length > 0 && (
+              <div
+                role="status"
+                className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"
+              >
+                <div className="km-user-notice flex items-start gap-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/80 dark:bg-emerald-500/5 px-3.5 py-3">
+                  <Icons.CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                      {userUnreadNotifications.length} approval notification{userUnreadNotifications.length > 1 ? 's' : ''}
+                    </p>
+                    <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5">
+                      {userUnreadNotifications[0].message || `${userUnreadNotifications[0].requirement_name || 'A requirement'} was approved.`}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => dismissUserNotification(userUnreadNotifications[0].id)}
+                    className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-white flex-shrink-0 transition-colors duration-150"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* MAIN DASHBOARD CONTAINER */}
-            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-6">
+            <main className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-5 space-y-4 ${isAdminUser && dashboardSection === 'lookup' && !searchResult ? 'km-lookup-main' : ''}`}>
               {/* ROLE STATUS BANNER (ADMIN ONLY) */}
               {currentUser?.is_admin ? (
-                <div className="role-status-banner bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 rounded-xl flex flex-wrap items-center justify-between shadow-sm">
-                  <div className="role-status-main flex items-center gap-2.5 min-w-0">
-                    <div className="role-status-icon bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 flex-shrink-0">
-                      <Icons.Shield className="w-4 h-4" />
+                <div className="role-status-banner km-status-bar rounded-lg flex flex-nowrap items-center justify-between gap-3 shadow-none">
+                  <div className="role-status-main flex items-center gap-2 min-w-0">
+                    <div className="role-status-icon km-status-icon flex items-center justify-center flex-shrink-0">
+                      <Icons.Shield className="w-3.5 h-3.5" />
                     </div>
-                    <div className="min-w-0">
-                      <h3 className="role-status-title text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider">
-                        {currentUser?.is_super_admin || currentUser?.role === 'super_admin' ? 'Super Admin Mode Active' : 'Administrator Mode Active'}
+                    <div className="min-w-0 flex items-baseline gap-2 flex-wrap">
+                      <h3 className="role-status-title km-status-title">
+                        {currentUser?.is_super_admin || currentUser?.role === 'super_admin' ? 'Super Admin Mode' : 'Administrator Mode'}
                       </h3>
-                      <p className="role-status-subtitle text-xs text-emerald-900/80 dark:text-slate-300">
-                        You have authorization to edit student credentials, verify requirements, and manage the clearance registry.
+                      <p className="role-status-subtitle km-status-subtitle">
+                        Registry edit &amp; verification access.
                       </p>
                     </div>
                   </div>
-                  <div className="role-status-actions flex items-center">
-                    {(currentUser?.is_super_admin || currentUser?.role === 'super_admin') && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={openCreateBatchModal}
-                          className="btn-create-batch inline-flex items-center font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition active:scale-95"
-                        >
-                          <Icons.Plus className="w-3.5 h-3.5 flex-shrink-0" />
-                          <span>Create Batch</span>
-                        </button>
-                      </>
-                    )}
-                    <span className="role-status-pill inline-flex items-center font-bold rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">
-                      Admin: Active
-                    </span>
-                  </div>
+                  <span className="role-status-pill km-status-pill">
+                    Admin: Active
+                  </span>
                 </div>
               ) : null}
 
+              {/* ============================================================
+                  DASHBOARD VIEWS (data-section: overview / approvals /
+                  diploma-batches / nc2-batches / lookup / accounts)
+                  ============================================================ */}
+              {isAdminUser && !searchResult && (
+                <div className="km-dashboard-view" data-dashboard-section={dashboardSection}>
+                  <div className="km-dashboard-heading">
+                    <div className="min-w-0">
+                      <p className="km-eyebrow">{isSuperAdmin ? 'Super Admin Workspace' : 'Administrator Workspace'}</p>
+                      <h1 className="km-dashboard-title">
+                        {dashboardSection === 'approvals' && 'Approvals Queue'}
+                        {dashboardSection === 'diploma-batches' && '3-Year Diploma Batches'}
+                        {dashboardSection === 'nc2-batches' && 'NC II Batches & Trainers'}
+                        {dashboardSection === 'lookup' && 'Student Lookup'}
+                        {dashboardSection === 'accounts' && 'Accounts & Controls'}
+                        {dashboardSection === 'overview' && 'Overview'}
+                      </h1>
+                      <p className="km-dashboard-subtitle">
+                        {dashboardSection === 'approvals' && 'Verify PENDING student uploads and return unclear scans with a remark.'}
+                        {dashboardSection === 'diploma-batches' && 'Seven diploma tracks grouped by department, with live 1st–3rd Year student counts.'}
+                        {dashboardSection === 'nc2-batches' && 'The four TWSP trainer qualifications plus live NC II trainee batches.'}
+                        {dashboardSection === 'lookup' && 'Search a Batch Number and Full Name to open the clearance registry.'}
+                        {dashboardSection === 'accounts' && 'Signed-in administrator, security actions, and local browser registry status.'}
+                        {dashboardSection === 'overview' && 'Live counts from the browser registry. No database record is modified here.'}
+                      </p>
+                    </div>
+                    <div className="km-dashboard-heading-actions">
+                      {dashboardSection === 'lookup' ? (
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDashboardSection('overview')}>
+                          Back to Overview
+                        </button>
+                      ) : (
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDashboardSection('lookup')}>
+                          <Icons.Search className="w-4 h-4" />
+                          <span>Student Lookup</span>
+                        </button>
+                      )}
+                      {isSuperAdmin && (
+                        <button type="button" className="btn btn-primary btn-sm" onClick={openCreateBatchModal}>
+                          <Icons.Plus className="w-4 h-4" />
+                          <span>Create Batch</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* ------------------------------- OVERVIEW ------------------------------- */}
+                  {dashboardSection === 'overview' && (
+                    <div className="space-y-4">
+                      <div className="kpi-grid">
+                        <div className="kpi-card">
+                          <div className="kpi-card-header">
+                            <span className="kpi-card-title">3-Year Diploma</span>
+                            <div className="kpi-card-icon">
+                              <Icons.GraduationCap className="w-4 h-4 text-orange-600" />
+                            </div>
+                          </div>
+                          <div className="kpi-card-value">{diplomaStudents.length}</div>
+                          <div className="kpi-card-meta">Active students across <span className="accent">7 tracks</span></div>
+                        </div>
+
+                        <div className="kpi-card">
+                          <div className="kpi-card-header">
+                            <span className="kpi-card-title">NC II Trainees</span>
+                            <div className="kpi-card-icon">
+                              <Icons.Tool className="w-4 h-4 text-orange-600" />
+                            </div>
+                          </div>
+                          <div className="kpi-card-value">{nciiStudents.length}</div>
+                          <div className="kpi-card-meta">Across <span className="accent">4 categories</span> + {(trainerRoster || []).length} trainers</div>
+                        </div>
+
+                        <div className="kpi-card">
+                          <div className="kpi-card-header">
+                            <span className="kpi-card-title">Pending Approvals</span>
+                            <div className="kpi-card-icon km-kpi-icon-warning">
+                              <Icons.Clock className="w-4 h-4 text-red-600" />
+                            </div>
+                          </div>
+                          <div className="kpi-card-value">{pendingApprovalCount}</div>
+                          <div className="kpi-card-meta">Submissions awaiting <span className="accent">verification</span></div>
+                        </div>
+
+                        <div className="kpi-card">
+                          <div className="kpi-card-header">
+                            <span className="kpi-card-title">Clearance Rate</span>
+                            <div className="kpi-card-icon km-kpi-icon-success">
+                              <Icons.CheckCircle className="w-4 h-4 text-emerald-600" />
+                            </div>
+                          </div>
+                          <div className="kpi-card-value">{clearanceRate}%</div>
+                          <div className="kpi-card-meta">Of <span className="accent">{submittedRequirementRows} submitted</span> documents verified</div>
+                        </div>
+                      </div>
+
+                      <div className="km-quick-grid">
+                        <button type="button" className="km-quick-card" onClick={() => openDashboardSection('approvals')}>
+                          <span className="km-quick-icon"><Icons.ClipboardCheck className="w-5 h-5" /></span>
+                          <span>
+                            <strong>Review uploads</strong>
+                            <small>{pendingApprovalCount} pending verification{pendingApprovalCount === 1 ? '' : 's'}</small>
+                          </span>
+                          <Icons.ArrowRight className="w-4 h-4 ml-auto text-slate-400" />
+                        </button>
+                        <button type="button" className="km-quick-card" onClick={() => openDashboardSection('lookup')}>
+                          <span className="km-quick-icon"><Icons.Search className="w-5 h-5" /></span>
+                          <span>
+                            <strong>Find a student</strong>
+                            <small>Open a clearance registry by batch and name</small>
+                          </span>
+                          <Icons.ArrowRight className="w-4 h-4 ml-auto text-slate-400" />
+                        </button>
+                        <button type="button" className="km-quick-card" onClick={() => openDashboardSection('diploma-batches')}>
+                          <span className="km-quick-icon"><Icons.GraduationCap className="w-5 h-5" /></span>
+                          <span>
+                            <strong>Diploma batches</strong>
+                            <small>7 tracks · 1st to 3rd Year</small>
+                          </span>
+                          <Icons.ArrowRight className="w-4 h-4 ml-auto text-slate-400" />
+                        </button>
+                      </div>
+
+                      <div className="km-panel">
+                        <div className="km-panel-header">
+                          <div>
+                            <h2>Latest submissions</h2>
+                            <p>Pending uploads from the live browser registry.</p>
+                          </div>
+                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDashboardSection('approvals')}>
+                            View all
+                          </button>
+                        </div>
+                        {pendingReviewRows.length ? (
+                          <div className="km-table">
+                            {pendingReviewRows.slice(0, 6).map(({ intern, req }) => (
+                              <div className="km-table-row" key={`${intern.id}-${req.id}`}>
+                                <div className="min-w-0">
+                                  <strong className="km-table-name">{intern.full_name}</strong>
+                                  <span className="km-table-meta">{intern.batch_number} · {req.name}</span>
+                                </div>
+                                <div className="km-table-actions">
+                                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => openStudentFromDashboard(intern, req)}>
+                                    Open
+                                  </button>
+                                  <button type="button" className="btn btn-primary btn-sm" onClick={() => reviewUpload({ ...req, requirement_id: req.id, requirement_name: req.name }, 'approve')}>
+                                    Approve
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="km-empty-state">
+                            <Icons.CheckCircle className="w-5 h-5 text-emerald-500" />
+                            <p>No PENDING uploads. Student submissions appear here instantly.</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ------------------------------- APPROVALS ------------------------------- */}
+                  {dashboardSection === 'approvals' && (
+                    <div className="km-panel">
+                      <div className="km-panel-header">
+                        <div>
+                          <h2>All pending requirement uploads</h2>
+                          <p>Approve to mark SUBMITTED, or return the scan to the student with a remark.</p>
+                        </div>
+                        <span className="km-pill">{pendingReviewRows.length} pending</span>
+                      </div>
+                      {pendingReviewRows.length ? (
+                        <div className="km-table">
+                          {pendingReviewRows.map(({ intern, req }) => (
+                            <div className="km-table-row" key={`${intern.id}-${req.id}`}>
+                              <div className="min-w-0">
+                                <strong className="km-table-name">{intern.full_name}</strong>
+                                <span className="km-table-meta">{intern.batch_number} · {req.name}</span>
+                                {req.remarks ? <span className="km-table-note">{req.remarks}</span> : null}
+                              </div>
+                              <div className="km-table-actions">
+                                <button type="button" className="btn btn-secondary btn-sm" onClick={() => openStudentFromDashboard(intern, req)}>
+                                  Open Student
+                                </button>
+                                <button type="button" className="btn btn-primary btn-sm" onClick={() => reviewUpload({ ...req, requirement_id: req.id, requirement_name: req.name }, 'approve')}>
+                                  <Icons.Check className="w-3.5 h-3.5" />
+                                  <span>Approve</span>
+                                </button>
+                                <button type="button" className="btn btn-secondary btn-sm km-btn-danger" onClick={() => reviewUpload({ ...req, requirement_id: req.id, requirement_name: req.name }, 'reject')}>
+                                  <Icons.XCircle className="w-3.5 h-3.5" />
+                                  <span>Return</span>
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="km-empty-state">
+                          <Icons.ClipboardCheck className="w-5 h-5 text-emerald-500" />
+                          <p>Approvals queue is clear. Nothing is waiting for verification.</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* --------------------------- 3-YEAR DIPLOMA --------------------------- */}
+                  {dashboardSection === 'diploma-batches' && (
+                    <div className="space-y-4">
+                      {diplomaDashboardGroups.map((group) => (
+                        <div className="km-panel" key={group.dept}>
+                          <div className="km-panel-header">
+                            <div>
+                              <h2>{group.dept}</h2>
+                              <p>Diploma tracks assigned to this department.</p>
+                            </div>
+                            <span className="km-pill">{group.tracks.length} tracks</span>
+                          </div>
+                          <div className="km-track-grid">
+                            {group.tracks.map(({ track, students, batches }) => (
+                              <div className="km-track-card" key={track.code}>
+                                <div className="km-track-top">
+                                  <span className="km-track-code">{track.code}</span>
+                                  <span className="km-track-years">1st–3rd Year</span>
+                                </div>
+                                <h3>{track.name}</h3>
+                                <div className="km-track-stats">
+                                  <span><strong>{students.length}</strong> students</span>
+                                  <span><strong>{batches.length}</strong> batches</span>
+                                </div>
+                                <div className="km-year-chips">
+                                  {(PROGRAM_CATALOG.diplomaYearLevels || []).map((year) => {
+                                    const count = students.filter((student) => String(student.year_level || '') === year).length;
+                                    return (
+                                      <span className="km-year-chip" key={year}>
+                                        {year} <strong>{count}</strong>
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* ----------------------------- NC II / TVET ----------------------------- */}
+                  {dashboardSection === 'nc2-batches' && (
+                    <div className="space-y-4">
+                      <div className="km-track-grid km-track-grid-4">
+                        {nciiDashboardGroups.map((group) => (
+                          <div className="km-track-card" key={group.label}>
+                            <div className="km-track-top">
+                              <span className="km-track-code km-track-code-tvet">NC II</span>
+                              <span className="km-track-years">{group.batches.length} batch{group.batches.length === 1 ? '' : 'es'}</span>
+                            </div>
+                            <h3>{group.label}</h3>
+                            <div className="km-track-stats">
+                              <span><strong>{group.students.length}</strong> trainees</span>
+                              <span><strong>{group.trainers.length}</strong> trainers</span>
+                            </div>
+                            <div className="km-year-chips">
+                              {group.batches.slice(0, 3).map((batch) => (
+                                <button
+                                  type="button"
+                                  className="km-year-chip km-year-chip-action"
+                                  key={batch.batch_number}
+                                  onClick={() => {
+                                    const firstStudent = internDatabase.find((intern) => intern.batch_number === batch.batch_number);
+                                    if (firstStudent) openStudentFromDashboard(firstStudent);
+                                    else openDashboardSection('lookup');
+                                  }}
+                                  title="Open a trainee from this batch"
+                                >
+                                  {batch.batch_number}
+                                </button>
+                              ))}
+                              {!group.batches.length && (
+                                <span className="km-year-chip km-year-chip-muted">No batch yet</span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="km-panel">
+                        <div className="km-panel-header">
+                          <div>
+                            <h2>Trainer roster</h2>
+                            <p>NC II trainer batches are grouped under the four TWSP qualifications.</p>
+                          </div>
+                          <span className="km-pill">{(trainerRoster || []).length} trainers</span>
+                        </div>
+                        {(trainerRoster || []).length ? (
+                          <div className="km-table">
+                            {trainerRoster.slice(0, 12).map((trainer) => (
+                              <div className="km-table-row" key={trainer.id || `${trainer.full_name}-${trainer.batch_number}`}>
+                                <div className="min-w-0">
+                                  <strong className="km-table-name">{trainer.full_name || 'Trainer'}</strong>
+                                  <span className="km-table-meta">{trainer.specialization || trainer.department || 'NC II Trainer'} · {trainer.batch_number || 'Unassigned'}</span>
+                                </div>
+                                <span className="km-pill">Trainer</span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="km-empty-state">
+                            <Icons.Users className="w-5 h-5 text-slate-400" />
+                            <p>No trainer records in this browser registry yet. The four trainer batch categories remain available in Create Batch.</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ------------------------------- ACCOUNTS ------------------------------- */}
+                  {dashboardSection === 'accounts' && (
+                    <div className="km-two-col">
+                      <div className="km-panel">
+                        <div className="km-panel-header">
+                          <div>
+                            <h2>Signed-in account</h2>
+                            <p>Role-based access is unchanged.</p>
+                          </div>
+                        </div>
+                        <div className="km-account-row">
+                          <span className="km-account-avatar"><Icons.Shield className="w-5 h-5" /></span>
+                          <div>
+                            <strong>{currentUser?.name || 'Administrator'}</strong>
+                            <span>{currentUser?.email || 'admin@system.local'}</span>
+                            <span className="km-account-role">{isSuperAdmin ? 'Super Admin' : 'Administrator'} · Full Access</span>
+                          </div>
+                        </div>
+                        <div className="km-action-row">
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => {
+                              setMyNewPassword('');
+                              setMyConfirmPassword('');
+                              setSavePasswordStatus('');
+                              setShowChangePasswordModal(true);
+                            }}
+                          >
+                            <Icons.Key className="w-4 h-4" />
+                            <span>Reset Password</span>
+                          </button>
+                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowLogoutConfirm(true)}>
+                            <Icons.LogOut className="w-4 h-4" />
+                            <span>Log Out</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="km-panel">
+                        <div className="km-panel-header">
+                          <div>
+                            <h2>Local registry status</h2>
+                            <p>Read-only view of what the browser store holds.</p>
+                          </div>
+                        </div>
+                        <div className="km-stat-list">
+                          <div><span>Students / trainees</span><strong>{internDatabase.length}</strong></div>
+                          <div><span>Batches</span><strong>{batchCatalog.length}</strong></div>
+                          <div><span>Requirement rows</span><strong>{totalRequirementRows}</strong></div>
+                          <div><span>Pending uploads</span><strong>{pendingReviewRows.length}</strong></div>
+                          <div><span>Unread notifications</span><strong>{unreadApprovalCount}</strong></div>
+                        </div>
+                        <p className="km-note">
+                          MySQL <code>ojt_db</code> is never written from this dashboard. Uploads, approvals, and deletions stay in the browser registry (localStorage + IndexedDB) and the portal <code>documents</code> folder.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* ADMIN / SUPER ADMIN UPLOAD NOTIFICATIONS */}
-              {currentUser?.is_admin && (() => {
+              {currentUser?.is_admin && dashboardSection === 'approvals' && (() => {
                 const unread = (adminNotifications || []).filter((item) => !item.read);
                 if (!unread.length) return null;
                 return (
@@ -3264,6 +3914,8 @@
                                 const n = item.student_name || '';
                                 setBatchNumber(b);
                                 setFullName(n);
+                                setDashboardSection('lookup');
+                                setIsAdminSidebarOpen(false);
                                 performSearch(b, n);
                               }}
                               className="py-1.5 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition active:scale-95"
@@ -3300,14 +3952,14 @@
               })()}
 
               {/* SEARCH BOX (DISPLAYED WHEN NOT VIEWING A CANDIDATE RESULT) */}
-              {!searchResult && (
-                <div className="main-portal-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl max-w-2xl w-full mx-auto space-y-6">
-                  <div className="text-center space-y-2">
-                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              {!searchResult && (!isAdminUser || dashboardSection === 'lookup') && (
+                <div className="main-portal-card km-lookup-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 shadow-sm max-w-2xl w-full mx-auto space-y-4">
+                  <div className="text-center space-y-1">
+                    <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                       Check your Diploma, NC II Trainee Requirements
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                      Enter your Batch Number and Full Name to check if you have any lacking or pending requirements for clearance.
+                    <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                      Enter your Batch Number and Full Name to check lacking or pending requirements.
                     </p>
                   </div>
 
@@ -3504,7 +4156,7 @@
               )}
 
               {/* RESULTS VIEW */}
-              {hasSearched && !isSearching && searchResult && (() => {
+              {hasSearched && !isSearching && searchResult && (!isAdminUser || dashboardSection === 'lookup') && (() => {
                 const totalReqs = searchResult.requirements ? searchResult.requirements.length : 0;
                 const percentComplete = totalReqs > 0 ? Math.round((submittedList.length / totalReqs) * 100) : 0;
                 const isCleared = totalReqs > 0 && lackingList.length === 0 && pendingList.length === 0;
@@ -4119,6 +4771,31 @@
                 </div>
               </div>
             </footer>
+          </div>
+
+          {/* ============================================================
+              MOBILE BOTTOM NAVIGATION (data-section switching)
+              ============================================================ */}
+          {isAdminUser && (
+            <nav className="bottom-nav km-bottom-nav" aria-label="Administrator mobile navigation">
+              {dashboardNavSections
+                .filter((item) => ['overview', 'approvals', 'diploma-batches', 'nc2-batches', 'accounts'].includes(item.id))
+                .map((item) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    data-section={item.id}
+                    className={`nav-item km-bottom-nav-item ${dashboardSection === item.id ? 'active' : ''}`}
+                    onClick={() => openDashboardSection(item.id)}
+                    aria-current={dashboardSection === item.id ? 'page' : undefined}
+                  >
+                    <DashboardNavIcon name={item.icon} className="w-5 h-5" />
+                    <span>{item.label === '3-Year Diploma' ? '3-Yr Diploma' : item.label === 'NC II & Trainers' ? 'NC II' : item.label === 'Approvals Queue' ? 'Approvals' : item.label === 'Accounts & Controls' ? 'Accounts' : item.label}</span>
+                    {item.badge ? <span className="km-bottom-nav-badge">{item.badge > 99 ? '99+' : item.badge}</span> : null}
+                  </button>
+                ))}
+            </nav>
+          )}
 
             {/* ============================================================== */}
             {/* MODALS (ADMIN EDIT, UPDATE REQ, ADD REQ, VIEW DOC)             */}
@@ -5514,7 +6191,6 @@
               </ModalPortal>
             )}
 
-          </div>
         </div>
       );
     }

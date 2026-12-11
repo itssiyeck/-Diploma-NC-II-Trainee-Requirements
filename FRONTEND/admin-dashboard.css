@@ -1,0 +1,1348 @@
+/* ========================================================================= */
+/* KM100 SUPER ADMIN DASHBOARD (design reference integration)                */
+/* 3-color system: white surfaces, slate ink, single orange accent.          */
+/* Scoped to .km-admin-content / .km-admin-sidebar so student views and all  */
+/* existing modals keep their current styling.                               */
+/* ========================================================================= */
+:root {
+  --color-bg-primary: #FFFFFF;
+  --color-bg-secondary: #F8FAFC;
+  --color-border: #E2E8F0;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-tertiary: #64748B;
+  --color-accent: #EA580C;
+  --color-accent-light: #FFF7ED;
+  --color-accent-hover: #D84315;
+  --color-pending: #EA580C;
+  --color-verified: #16A34A;
+  --color-warning: #CA8A04;
+  --sidebar-width: 240px;
+}
+
+.km-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+.km-menu-toggle:hover {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Sidebar (off-canvas by default; pinned on desktop) */
+.km-admin-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  max-width: 86vw;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--color-bg-primary);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+  z-index: 70;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 12px 0 32px rgba(15, 23, 42, 0.08);
+}
+
+.km-admin-sidebar.active {
+  transform: translateX(0);
+}
+
+.km-sidebar-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(15, 23, 42, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.km-sidebar-scrim.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.km-admin-sidebar .sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.km-admin-sidebar .sidebar-header-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.km-admin-sidebar .sidebar-header-text h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.km-admin-sidebar .sidebar-header-text p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+}
+
+.km-admin-sidebar .sidebar-nav {
+  list-style: none;
+  padding: 8px 0;
+  flex: 1;
+}
+
+.km-admin-sidebar .nav-section {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.km-admin-sidebar .nav-section:last-child {
+  border-bottom: none;
+}
+
+.km-admin-sidebar .nav-section-title {
+  padding: 0 16px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.km-admin-sidebar .km-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 16px;
+  border: none;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.km-admin-sidebar .km-nav-item:hover {
+  background: var(--color-bg-secondary);
+}
+
+.km-admin-sidebar .km-nav-item.active {
+  background: var(--color-accent-light);
+  border-left-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.km-admin-sidebar .km-nav-item .nav-item-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.km-nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.km-sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+}
+
+.km-sidebar-footer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-verified);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------------- */
+/* COMPACT TOP WORKSPACE HEADER (Admin + Student portal)                     */
+/* ------------------------------------------------------------------------- */
+.portal-top-header {
+  min-height: 54px;
+  padding: 7px 16px !important;
+  gap: 8px !important;
+}
+
+.portal-top-header > div:first-child {
+  gap: 8px !important;
+  min-width: 0;
+}
+
+.km-header-logo {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.portal-top-header .text-lg,
+.portal-top-header .sm\:text-xl {
+  line-height: 1.1 !important;
+}
+
+.portal-top-header .user-profile-capsule {
+  padding: 3px 7px !important;
+  gap: 8px !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+.portal-top-header .user-profile-capsule .w-7,
+.portal-top-header .user-profile-capsule .sm\:w-8,
+.portal-top-header .user-profile-capsule .h-7,
+.portal-top-header .user-profile-capsule .sm\:h-8 {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 6px !important;
+}
+
+.portal-top-header .user-profile-name {
+  font-size: 11.5px !important;
+  line-height: 1.15 !important;
+}
+
+.portal-top-header .user-profile-sub {
+  font-size: 8.5px !important;
+  letter-spacing: 0.06em !important;
+  margin-top: 1px !important;
+}
+
+.portal-top-header .btn-profile-reset,
+.portal-top-header .btn-profile-logout {
+  min-height: 26px !important;
+  padding: 4px 7px !important;
+  border-radius: 6px !important;
+  gap: 4px !important;
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease !important;
+}
+
+.portal-top-header .btn-profile-reset:hover,
+.portal-top-header .btn-profile-logout:hover {
+  transform: none !important;
+}
+
+.portal-top-header .user-profile-divider {
+  height: 18px !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* COMPACT SUPER ADMIN / ADMIN STATUS BAR (single-row, strict 3-color)       */
+/* ------------------------------------------------------------------------- */
+.km-status-bar {
+  padding: 8px 14px !important;
+  gap: 10px !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 8px !important;
+  background: var(--color-bg-primary) !important;
+  box-shadow: none !important;
+  flex-wrap: nowrap !important;
+}
+
+.km-status-icon {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 6px !important;
+  border: 1px solid #FED7AA !important;
+  background: var(--color-accent-light) !important;
+  color: var(--color-accent) !important;
+}
+
+.km-status-icon svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+.km-status-title {
+  margin: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  color: var(--color-text-primary) !important;
+  white-space: nowrap;
+}
+
+.km-status-subtitle {
+  margin: 0 !important;
+  max-width: none !important;
+  font-size: 10.5px !important;
+  line-height: 1.3 !important;
+  color: var(--color-text-tertiary) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block !important;
+}
+
+.km-status-pill {
+  padding: 2px 8px !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 9999px !important;
+  background: var(--color-bg-secondary) !important;
+  color: var(--color-text-secondary) !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  white-space: nowrap;
+}
+
+/* Dashboard headings and surfaces */
+.km-dashboard-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.km-dashboard-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.km-eyebrow {
+  margin: 0 0 2px;
+  font-size: 9.5px !important;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-accent) !important;
+}
+
+.km-dashboard-title {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.km-dashboard-subtitle {
+  margin: 4px 0 0;
+  max-width: 64ch;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.km-dashboard-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* KPI grid: 4 columns desktop, 2 tablet, 1 mobile */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.kpi-card:hover {
+  border-color: #FDBA74;
+  background: #FFFDFB;
+  box-shadow: none;
+  transform: none;
+}
+
+.kpi-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kpi-card-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.kpi-card-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-light);
+  flex-shrink: 0;
+}
+
+.km-kpi-icon-warning {
+  background: #FEE2E2;
+}
+
+.km-kpi-icon-success {
+  background: #DCFCE7;
+}
+
+.kpi-card-value {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+}
+
+.kpi-card-meta {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--color-text-tertiary);
+}
+
+.kpi-card-meta .accent {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* Buttons used by the dashboard views */
+.km-dashboard-view .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.km-dashboard-view .btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.km-dashboard-view .btn-primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.km-dashboard-view .btn-secondary {
+  background: var(--color-bg-primary);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.km-dashboard-view .btn-secondary:hover {
+  background: var(--color-bg-secondary);
+  border-color: #CBD5E1;
+}
+
+.km-dashboard-view .btn-sm {
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+}
+
+/* Quick actions */
+.km-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.km-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.km-quick-card:hover {
+  border-color: #FDBA74;
+  background: #FFFDFB;
+  box-shadow: none;
+}
+
+.km-quick-card strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.km-quick-card small {
+  display: block;
+  margin-top: 1px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+
+.km-quick-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+/* Panels, tables and empty states */
+.km-panel {
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.km-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.km-panel-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.km-panel-header p {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--color-text-tertiary);
+}
+
+.km-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.km-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.km-table-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.km-table-row:last-child {
+  border-bottom: none;
+}
+
+.km-table-row:hover {
+  background: var(--color-bg-secondary);
+}
+
+.km-table-name {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.km-table-meta,
+.km-table-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+.km-table-note {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.km-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.km-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 30px 16px;
+  text-align: center;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+.km-empty-state p {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--color-text-tertiary) !important;
+  font-size: 12px !important;
+}
+
+/* Diploma tracks / NC II categories */
+.km-track-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 16px 16px;
+}
+
+.km-track-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0;
+}
+
+.km-track-card {
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-primary);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.km-track-card:hover {
+  border-color: #FDBA74;
+  background: #FFFDFB;
+  box-shadow: none;
+}
+
+.km-track-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.km-track-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.km-track-code-tvet {
+  background: #EEF2FF;
+  color: #4338CA;
+}
+
+.km-track-years {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-text-tertiary);
+}
+
+.km-track-card h3 {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.km-track-stats {
+  display: flex;
+  gap: 14px;
+  padding-top: 9px;
+  border-top: 1px solid var(--color-border);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.km-track-stats strong {
+  color: var(--color-text-primary);
+  font-weight: 800;
+}
+
+.km-year-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.km-year-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-tertiary);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.km-year-chip strong {
+  color: var(--color-text-primary);
+}
+
+.km-year-chip-action {
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-accent);
+  border-color: rgba(234, 88, 12, 0.24);
+  background: var(--color-accent-light);
+}
+
+.km-year-chip-muted {
+  color: var(--color-text-tertiary);
+  font-style: italic;
+}
+
+/* Accounts */
+.km-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.km-account-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+}
+
+.km-account-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.km-account-row strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.km-account-row span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+.km-account-role {
+  color: var(--color-accent) !important;
+  font-weight: 700;
+}
+
+.km-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.km-stat-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.km-stat-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+.km-stat-list > div:last-child {
+  border-bottom: none;
+}
+
+.km-stat-list strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.km-note {
+  margin: 0 !important;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--color-border);
+  font-size: 10.5px !important;
+  line-height: 1.55;
+  color: var(--color-text-tertiary) !important;
+}
+
+.km-note code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+/* Slim inline helper strip above the lookup form */
+.km-helper-strip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-primary);
+}
+
+.km-helper-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.km-helper-strip p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--color-text-secondary) !important;
+}
+
+.km-helper-strip strong {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+/* Compact lookup form shell (existing card markup and IDs preserved) */
+.km-lookup-card {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease !important;
+}
+
+.km-lookup-card:hover {
+  border-color: #FDBA74 !important;
+  box-shadow: none !important;
+}
+
+.km-btn-danger {
+  color: #B91C1C !important;
+  border-color: #FECACA !important;
+  background: #FEF2F2 !important;
+}
+
+.km-btn-danger:hover {
+  background: #FEE2E2 !important;
+}
+
+/* Bottom nav (mobile only) */
+.km-bottom-nav {
+  display: none;
+}
+
+/* ========================================================================= */
+/* RESPONSIVE BREAKPOINTS: Desktop >= 1024 / Tablet 768-1023 / Mobile < 768  */
+/* ========================================================================= */
+@media (min-width: 1024px) {
+  .km-admin-content {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+  }
+
+  .km-admin-sidebar {
+    width: var(--sidebar-width);
+    max-width: var(--sidebar-width);
+    transform: none;
+    box-shadow: none;
+  }
+
+  .km-menu-toggle,
+  .km-bottom-nav,
+  .km-sidebar-scrim {
+    display: none !important;
+  }
+
+  .km-dashboard-title {
+    font-size: 22px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .km-menu-toggle {
+    display: inline-flex;
+  }
+
+  .km-bottom-nav {
+    display: none !important;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .km-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .km-track-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .km-admin-content {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .km-menu-toggle {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+  }
+
+  .portal-top-header {
+    padding: 6px 10px !important;
+    gap: 6px !important;
+    min-height: 52px;
+  }
+
+  .km-admin-content .portal-top-header {
+    padding-top: calc(6px + env(safe-area-inset-top)) !important;
+  }
+
+  .portal-top-header .user-profile-capsule {
+    padding: 2px 6px !important;
+  }
+
+  .portal-top-header .btn-profile-reset,
+  .portal-top-header .btn-profile-logout {
+    min-height: 28px !important;
+    padding: 4px 6px !important;
+  }
+
+  .km-status-bar {
+    padding: 7px 10px !important;
+  }
+
+  .km-status-subtitle {
+    display: none !important;
+  }
+
+  .km-status-pill {
+    font-size: 9px !important;
+    padding: 2px 6px !important;
+  }
+
+  .km-dashboard-view {
+    gap: 12px;
+  }
+
+  .km-helper-strip {
+    padding: 8px 10px;
+    align-items: flex-start;
+  }
+
+  .km-helper-strip p {
+    font-size: 11.5px;
+  }
+
+  .km-lookup-card {
+    padding: 14px !important;
+  }
+
+  .km-admin-sidebar {
+    width: 100%;
+    max-width: 100%;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .km-admin-content {
+    margin-left: 0;
+    width: 100%;
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  .km-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    height: 64px;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-bg-primary);
+    border-top: 1px solid var(--color-border);
+    z-index: 60;
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  .km-bottom-nav-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    flex: 1 1 0;
+    padding: 5px 2px;
+    border: none;
+    border-left: none;
+    background: transparent;
+    color: var(--color-text-tertiary);
+    font-family: inherit;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    min-width: 0;
+  }
+
+  .km-bottom-nav-item.active {
+    color: var(--color-accent);
+    background: var(--color-accent-light);
+    border-left-color: transparent;
+  }
+
+  .km-bottom-nav-item span:not(.km-bottom-nav-badge) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .km-bottom-nav-badge {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 22px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .kpi-grid,
+  .km-quick-grid,
+  .km-two-col,
+  .km-track-grid,
+  .km-track-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .km-dashboard-heading {
+    align-items: flex-start;
+  }
+
+  .km-dashboard-title {
+    font-size: 20px;
+  }
+
+  .km-dashboard-subtitle {
+    font-size: 11.5px;
+  }
+
+  .kpi-card-value {
+    font-size: 26px;
+  }
+
+  .km-table-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .km-table-actions {
+    width: 100%;
+  }
+
+  .km-table-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .km-panel-header,
+  .km-account-row {
+    padding: 12px;
+  }
+
+  .km-track-grid {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .km-bottom-nav-item {
+    font-size: 8.5px;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* COMPACT STUDENT LOOKUP WORKSPACE                                          */
+/* ------------------------------------------------------------------------- */
+.km-lookup-main {
+  padding-top: 10px !important;
+  padding-bottom: 12px !important;
+}
+
+.km-lookup-main > * + * {
+  margin-top: 12px !important;
+}
+
+.km-dashboard-view[data-dashboard-section="lookup"] {
+  gap: 8px;
+}
+
+.km-dashboard-view[data-dashboard-section="lookup"] .km-dashboard-heading {
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.km-dashboard-view[data-dashboard-section="lookup"] .km-eyebrow {
+  display: none;
+}
+
+.km-dashboard-view[data-dashboard-section="lookup"] .km-dashboard-title {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.km-dashboard-view[data-dashboard-section="lookup"] .km-dashboard-subtitle {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.km-dashboard-view[data-dashboard-section="lookup"] .km-dashboard-heading-actions .btn {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+/* Slimmer Super Admin / Admin mode bar */
+.km-status-bar {
+  padding: 6px 12px !important;
+}
+
+.km-status-icon {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+/* Lookup card and fields above the fold */
+.km-lookup-card {
+  padding: 14px !important;
+  border-radius: 10px !important;
+}
+
+.km-lookup-card > div:first-child {
+  margin-bottom: 2px;
+}
+
+.km-lookup-card > div:first-child h2 {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.km-lookup-card > div:first-child p {
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.km-lookup-card form {
+  gap: 12px !important;
+}
+
+.km-lookup-card form > div.grid {
+  gap: 12px !important;
+}
+
+.km-lookup-card label {
+  margin-bottom: 4px !important;
+}
+
+.km-lookup-card #search-batch,
+.km-lookup-card #search-fullname {
+  min-height: 42px;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  padding-left: 12px !important;
+  font-size: 12.5px !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+}
+
+.km-lookup-card button[type="submit"] {
+  min-height: 42px;
+  padding-top: 9px !important;
+  padding-bottom: 9px !important;
+  border-radius: 9px !important;
+  font-size: 12.5px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: filter 150ms ease, background-color 150ms ease !important;
+}
+
+.km-lookup-card button[type="submit"]:hover {
+  filter: brightness(0.96);
+  transform: none !important;
+}
+
+.km-lookup-card .pt-3 {
+  padding-top: 8px !important;
+}
+
+.km-lookup-card .flex.flex-wrap.gap-2 button {
+  transition: border-color 150ms ease, background-color 150ms ease,
+    color 150ms ease !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+@media (max-width: 767px) {
+  .km-lookup-main {
+    padding-top: 8px !important;
+  }
+
+  .km-dashboard-view[data-dashboard-section="lookup"] .km-dashboard-subtitle {
+    display: none;
+  }
+
+  .km-dashboard-view[data-dashboard-section="lookup"] .km-dashboard-title {
+    font-size: 17px;
+  }
+
+  .km-lookup-card {
+    padding: 12px !important;
+  }
+
+  .km-lookup-card > div:first-child h2 {
+    font-size: 16px;
+  }
+
+  .km-lookup-card button[type="submit"] {
+    min-height: 44px;
+    font-size: 13px !important;
+  }
+}

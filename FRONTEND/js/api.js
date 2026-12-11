@@ -860,6 +860,28 @@
     return entry;
   };
 
+  // Approval notification for the affected student/trainee. Admin inbox
+  // entries (type 'requirement_upload') are closed when reviewed; this
+  // separate entry tells the owner that their PENDING upload was approved
+  // and is now SUBMITTED.
+  const addOwnerApprovalNotification = (owner, requirement, by) => {
+    if (!db || !owner || !requirement) return null;
+    const ownerId = clean(owner.id) || clean(owner.email) || null;
+    const ownerName = clean(owner.full_name) || clean(owner.name) || 'Trainee';
+    const reqName = requirementName(requirement);
+    return addNotificationEntry({
+      type: 'requirement_approved',
+      student_id: ownerId,
+      student_name: ownerName,
+      batch_number: clean(owner.batch_number) || null,
+      requirement_id: requirement.id,
+      requirement_name: reqName,
+      message: `Requirement "${reqName}" was approved and is now SUBMITTED.`,
+      decision: 'approved',
+      reviewed_by: by || 'Administrator',
+    });
+  };
+
   const internPayload = (intern) => {
     refreshIntern(intern);
     const order = new Map(
@@ -1597,6 +1619,7 @@
 
       const next = updates || {};
       const requirement = found.requirement;
+      const prevStatus = requirement.status;
 
       if (next.status !== undefined) {
         requirement.status = next.status;
@@ -1637,7 +1660,7 @@
       if (requirement.status !== 'pending') {
         const decided = requirement.status === 'submitted' ? 'approved' : 'returned';
         (db.notifications || []).forEach((entry) => {
-          if (entry.requirement_id === requirement.id && entry.read !== true) {
+          if (entry.requirement_id === requirement.id && entry.read !== true && entry.type === 'requirement_upload') {
             entry.read = true;
             entry.decision = decided;
             entry.reviewed_at = nowIso();
@@ -1647,6 +1670,13 @@
       }
 
       if (found.intern) refreshIntern(found.intern);
+
+      // A pending upload approved through the generic editor notifies the
+      // affected student/trainee.
+      if (prevStatus === 'pending' && requirement.status === 'submitted') {
+        const owner = found.intern || found.trainer || null;
+        if (owner) addOwnerApprovalNotification(owner, requirement, 'Requirement update');
+      }
 
       try {
         persist();
@@ -1681,6 +1711,24 @@
       return { message: 'Notification marked as read.', notification: clone(entry) };
     },
 
+    // Notifications addressed to a specific student/trainee (approval
+    // notices created when an Admin / Super Admin approves their PENDING
+    // upload). The owner can be passed as the intern/trainer id or email.
+    listInternNotifications: async (owner) => {
+      await ensureDb();
+      const list = Array.isArray(db.notifications) ? db.notifications : [];
+      const ownerId = clean(owner);
+      let ownerMatch = null;
+      if (ownerId) {
+        ownerMatch = (db.interns || []).find((item) => clean(item.id) === clean(ownerId) || clean(item.email) === clean(ownerId))
+          || (db.trainers || []).find((item) => clean(item.id) === clean(ownerId) || clean(item.email) === clean(ownerId));
+      }
+      if (!ownerMatch) return [];
+      return clone(
+        list.filter((entry) => clean(entry.student_id) === clean(ownerMatch.id) || clean(entry.student_id) === clean(ownerMatch.email))
+      );
+    },
+
     // Admin / Super Admin decision on a student upload.
     //   decision: 'approve' -> SUBMITTED
     //             'reject'  -> LACKING (returned with remarks)
@@ -1713,13 +1761,19 @@
       // Close the matching Admin / Super Admin notifications.
       const reviewedAt = nowIso();
       (db.notifications || []).forEach((entry) => {
-        if (entry.requirement_id === requirement.id && entry.read !== true) {
+        if (entry.requirement_id === requirement.id && entry.read !== true && entry.type === 'requirement_upload') {
           entry.read = true;
           entry.decision = verdict === 'approve' || verdict === 'approved' ? 'approved' : 'returned';
           entry.reviewed_at = reviewedAt;
           entry.reviewed_by = by;
         }
       });
+
+      // The affected student/trainee also gets an approval notification.
+      if ((verdict === 'approve' || verdict === 'approved')) {
+        const owner = found.intern || found.trainer || null;
+        if (owner) addOwnerApprovalNotification(owner, requirement, by);
+      }
 
       if (found.intern) refreshIntern(found.intern);
 
@@ -1779,7 +1833,7 @@
       const withdrawnAt = nowIso();
       const by = actor && (actor.name || actor.email) ? (actor.name || actor.email) : 'Student';
       (db.notifications || []).forEach((entry) => {
-        if (entry.requirement_id === requirement.id && entry.read !== true) {
+        if (entry.requirement_id === requirement.id && entry.read !== true && entry.type === 'requirement_upload') {
           entry.read = true;
           entry.decision = 'withdrawn';
           entry.reviewed_at = withdrawnAt;
