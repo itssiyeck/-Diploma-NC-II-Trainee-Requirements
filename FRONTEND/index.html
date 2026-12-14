@@ -3668,6 +3668,7 @@
                   ============================================================ */}
               {isAdminUser && !searchResult && (
                 <div className="km-dashboard-view" data-dashboard-section={dashboardSection}>
+                  {dashboardSection !== 'diploma-course' && (
                   <div className="km-dashboard-heading">
                     <div className="min-w-0">
                       <p className="km-eyebrow">{isSuperAdmin ? 'Super Admin Workspace' : 'Administrator Workspace'}</p>
@@ -3702,7 +3703,7 @@
                               ? 'Clearance registry scoped to the four NC II qualifications and their trainees only.'
                               : 'Clearance registry for the selected trainee.'
                         )}
-                        {dashboardSection === 'accounts' && 'Signed-in administrator, security actions, and local browser registry status.'}
+                        {dashboardSection === 'accounts' && 'Signed-in administrator and local browser registry status.'}
                         {dashboardSection === 'overview' && 'Live counts from the browser registry. No database record is modified here.'}
                       </p>
                     </div>
@@ -3767,7 +3768,7 @@
                           <span>Search NC II</span>
                         </button>
                       )}
-                      {isSuperAdmin && (
+                      {isSuperAdmin && dashboardSection !== 'accounts' && (
                         <button type="button" className="btn btn-primary btn-sm" onClick={openCreateBatchModal}>
                           <Icons.Plus className="w-4 h-4" />
                           <span>Create Batch</span>
@@ -3775,6 +3776,7 @@
                       )}
                     </div>
                   </div>
+                  )}
 
                   {/* ------------------------------- OVERVIEW ------------------------------- */}
                   {dashboardSection === 'overview' && (
@@ -4312,25 +4314,6 @@
                             <span>{currentUser?.email || 'admin@system.local'}</span>
                             <span className="km-account-role">{isSuperAdmin ? 'Super Admin' : 'Administrator'} · Full Access</span>
                           </div>
-                        </div>
-                        <div className="km-action-row">
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => {
-                              setMyNewPassword('');
-                              setMyConfirmPassword('');
-                              setSavePasswordStatus('');
-                              setShowChangePasswordModal(true);
-                            }}
-                          >
-                            <Icons.Key className="w-4 h-4" />
-                            <span>Reset Password</span>
-                          </button>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowLogoutConfirm(true)}>
-                            <Icons.LogOut className="w-4 h-4" />
-                            <span>Log Out</span>
-                          </button>
                         </div>
                       </div>
 
