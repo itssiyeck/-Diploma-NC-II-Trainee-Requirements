@@ -1461,56 +1461,15 @@
 }
 
 /* Accounts */
-.km-two-col {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  align-items: stretch;
-}
-
-.km-two-col > .km-panel {
+.km-accounts-single {
   display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.km-account-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  padding: 18px 16px;
-}
-
-.km-account-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  background: var(--color-accent-light);
-  color: var(--color-accent);
-  flex-shrink: 0;
+  width: 100%;
 }
 
-.km-account-row strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--color-text-primary);
-}
-
-.km-account-row span {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-}
-
-.km-account-role {
-  color: var(--color-accent) !important;
-  font-weight: 700;
+.km-accounts-single > .km-panel {
+  width: 100%;
+  max-width: 640px;
 }
 
 .km-stat-list {
@@ -1904,7 +1863,6 @@
 
   .kpi-grid,
   .km-quick-grid,
-  .km-two-col,
   .km-track-grid,
   .km-track-grid-4 {
     grid-template-columns: minmax(0, 1fr);
@@ -1942,8 +1900,7 @@
     justify-content: center;
   }
 
-  .km-panel-header,
-  .km-account-row {
+  .km-panel-header {
     padding: 12px;
   }
 

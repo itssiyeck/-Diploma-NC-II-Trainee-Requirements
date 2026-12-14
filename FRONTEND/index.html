@@ -3668,7 +3668,7 @@
                   ============================================================ */}
               {isAdminUser && !searchResult && (
                 <div className="km-dashboard-view" data-dashboard-section={dashboardSection}>
-                  {dashboardSection !== 'diploma-course' && (
+                  {dashboardSection !== 'diploma-course' && dashboardSection !== 'accounts' && (
                   <div className="km-dashboard-heading">
                     <div className="min-w-0">
                       <p className="km-eyebrow">{isSuperAdmin ? 'Super Admin Workspace' : 'Administrator Workspace'}</p>
@@ -4299,24 +4299,7 @@
 
                   {/* ------------------------------- ACCOUNTS ------------------------------- */}
                   {dashboardSection === 'accounts' && (
-                    <div className="km-two-col">
-                      <div className="km-panel">
-                        <div className="km-panel-header">
-                          <div>
-                            <h2>Signed-in account</h2>
-                            <p>Role-based access is unchanged.</p>
-                          </div>
-                        </div>
-                        <div className="km-account-row">
-                          <span className="km-account-avatar"><Icons.Shield className="w-5 h-5" /></span>
-                          <div>
-                            <strong>{currentUser?.name || 'Administrator'}</strong>
-                            <span>{currentUser?.email || 'admin@system.local'}</span>
-                            <span className="km-account-role">{isSuperAdmin ? 'Super Admin' : 'Administrator'} · Full Access</span>
-                          </div>
-                        </div>
-                      </div>
-
+                    <div className="km-accounts-single">
                       <div className="km-panel">
                         <div className="km-panel-header">
                           <div>
