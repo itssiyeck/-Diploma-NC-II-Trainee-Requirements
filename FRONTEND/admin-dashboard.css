@@ -1105,6 +1105,361 @@
   font-style: italic;
 }
 
+/* Clickable Diploma course cards */
+.km-track-card-clickable {
+  position: relative;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.km-track-card-clickable:hover {
+  border-color: #FDBA74;
+  background: #FFFDFB;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.km-track-card-clickable:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.km-track-open-hint {
+  display: inline-block;
+  margin-top: 9px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  opacity: 0.72;
+  transition: opacity 150ms ease;
+}
+
+.km-track-card-clickable:hover .km-track-open-hint,
+.km-track-card-clickable:focus-visible .km-track-open-hint {
+  opacity: 1;
+}
+
+/* Dedicated Diploma Course Student Roster */
+.km-course-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.km-course-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg-primary);
+}
+
+.km-course-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.km-course-hero h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+.km-course-hero p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.km-course-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.km-year-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.km-year-filter-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.km-year-filter-tab strong {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-tertiary);
+  font-size: 9.5px;
+  text-align: center;
+}
+
+.km-year-filter-tab:hover {
+  border-color: #CBD5E1;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.km-year-filter-tab.active {
+  border-color: #FDBA74;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.km-year-filter-tab.active strong {
+  background: rgba(234, 88, 12, 0.14);
+  color: var(--color-accent);
+}
+
+.km-course-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.km-course-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-primary);
+}
+
+.km-course-metrics span {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.km-course-metrics strong {
+  font-size: 18px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.km-course-student-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.km-course-student {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.km-course-student:first-child {
+  border-top: 0;
+}
+
+.km-course-student > .btn {
+  margin-left: auto;
+}
+
+.km-course-student-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.km-course-student-name strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.km-course-student-meta {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  color: var(--color-text-tertiary);
+}
+
+.km-course-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.km-course-status-pending {
+  border-color: #FED7AA;
+  background: #FFF7ED;
+  color: #C2410C;
+}
+
+.km-course-status-submitted {
+  border-color: #A7F3D0;
+  background: #ECFDF5;
+  color: #047857;
+}
+
+.km-course-status-lacking {
+  border-color: #FECACA;
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.km-course-status-empty {
+  border-color: #E2E8F0;
+  background: #F8FAFC;
+  color: #64748B;
+}
+
+.km-course-submitted {
+  font-size: 10.5px;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.km-course-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 32px 18px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.km-course-empty > svg {
+  color: #FDBA74;
+}
+
+.km-course-empty h3 {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.km-course-empty p {
+  max-width: 58ch;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.km-course-empty .btn {
+  margin-top: 6px;
+}
+
+.km-course-empty-compact {
+  flex-direction: row;
+  padding: 18px;
+}
+
+.km-course-empty-compact > svg {
+  color: var(--color-text-tertiary);
+}
+
+.km-course-batch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 14px;
+}
+
+.km-course-batch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.km-course-batch:not(:disabled):hover {
+  border-color: #CBD5E1;
+  background: var(--color-bg-primary);
+}
+
+.km-course-batch:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.km-course-batch-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.km-course-batch-main strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.km-course-batch-main small {
+  font-size: 10.5px;
+  color: var(--color-text-tertiary);
+}
+
+@media (max-width: 640px) {
+  .km-course-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .km-course-hero-actions {
+    width: 100%;
+  }
+
+  .km-course-student > .btn {
+    margin-left: 0;
+  }
+}
+
 /* Accounts */
 .km-two-col {
   display: grid;

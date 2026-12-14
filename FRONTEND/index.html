@@ -1237,6 +1237,10 @@
       // Super Admin / Admin dashboard shell: data-section switching + mobile drawer.
       const [dashboardSection, setDashboardSection] = useState('overview');
       const [isAdminSidebarOpen, setIsAdminSidebarOpen] = useState(false);
+      // Selected 3-Year Diploma course (track code) and year level for the
+      // dedicated Course Student Registry view.
+      const [selectedDiplomaCourse, setSelectedDiplomaCourse] = useState('');
+      const [diplomaCourseYear, setDiplomaCourseYear] = useState('all');
 
       // Scoped Student Registry lookup. 'all' keeps the original mixed
       // behaviour; 'diploma' / 'ncii' lock the registry dropdowns and quick
@@ -1387,6 +1391,25 @@
         setNewBatchTrainerReqIds((trainerRequirementTypes || []).map(type => type.id));
         setNewBatchCustomTrainerReqs([]);
         setTrainerReqDraft('');
+      };
+
+      // Opens the existing Create Batch modal already pinned to a Diploma
+      // track (and optional year level). No record is written until the admin
+      // submits the modal form.
+      const openCreateBatchForCourse = (track, yearLevel) => {
+        if (!track) return;
+        openCreateBatchModal();
+        const nextYear = yearLevel && yearLevel !== 'all'
+          ? yearLevel
+          : ((PROGRAM_CATALOG.diplomaYearLevels || [])[0] || '1st Year');
+        setNewBatchKind('student');
+        setNewBatchProgramType('diploma');
+        setNewBatchProgramGroup(track.department || (PROGRAM_CATALOG.diplomaDepartments || [])[0] || '');
+        setNewBatchTrackCode(track.code || '');
+        setNewBatchYearLevel(nextYear);
+        setNewBatchStudentReqIds(requirementTypesForProgram('diploma').map(type => type.id));
+        setNewBatchCustomStudentReqs([]);
+        setStudentReqDraft('');
       };
 
       const commitCustomRequirement = (value, catalog, selectedIds, setSelectedIds, customNames, setCustomNames, setDraft) => {
@@ -2555,6 +2578,10 @@
       // =====================================================================
       const isAdminUser = Boolean(currentUser?.is_admin);
       const isSuperAdmin = Boolean(currentUser?.is_super_admin || currentUser?.role === 'super_admin');
+      const isNavItemActive = (item) => Boolean(item) && (
+        dashboardSection === item.id
+        || (dashboardSection === 'diploma-course' && item.id === 'diploma-batches')
+      );
 
       const openDashboardSection = (section) => {
         // Student Lookup was removed from the MANAGEMENT navigation. Any
@@ -2607,6 +2634,19 @@
         } catch (e) { }
       };
 
+      const openDiplomaCourse = (track, yearLevel) => {
+        if (!track) return;
+        setSelectedDiplomaCourse(track.code || '');
+        setDiplomaCourseYear(yearLevel || 'all');
+        setSearchResult(null);
+        setHasSearched(false);
+        setDashboardSection('diploma-course');
+        setIsAdminSidebarOpen(false);
+        try {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (e) { }
+      };
+
       const matchesProgramTrack = (item, track) => {
         if (!item || !track) return false;
         const code = String(track.code || '').toUpperCase();
@@ -2632,6 +2672,42 @@
             batches: batchCatalog.filter((batch) => isDiplomaRecord(batch) && matchesProgramTrack(batch, track)),
           })),
       }));
+
+      // Dedicated course roster data. Everything is derived from the live
+      // browser registry; no dummy records are created or persisted.
+      const selectedCourseTrack = diplomaTracks.find(
+        (track) => track.code === selectedDiplomaCourse
+      ) || null;
+      const courseYearLevels = (diplomaYearLevels && diplomaYearLevels.length)
+        ? diplomaYearLevels
+        : ['1st Year', '2nd Year', '3rd Year'];
+      const courseStudents = selectedCourseTrack
+        ? internDatabase.filter((intern) => isDiplomaRecord(intern) && matchesProgramTrack(intern, selectedCourseTrack))
+        : [];
+      const courseBatches = selectedCourseTrack
+        ? batchCatalog.filter((batch) => isDiplomaRecord(batch) && matchesProgramTrack(batch, selectedCourseTrack))
+        : [];
+      const courseVisibleStudents = diplomaCourseYear === 'all'
+        ? courseStudents
+        : courseStudents.filter((student) => String(student.year_level || '') === diplomaCourseYear);
+      const courseVisibleBatches = diplomaCourseYear === 'all'
+        ? courseBatches
+        : courseBatches.filter((batch) => String(batch.year_level || '') === diplomaCourseYear);
+      const courseSubmittedCount = (student) => (student.requirements || []).filter(
+        (req) => ['submitted', 'approved', 'verified'].includes(String(req.status || '').toLowerCase())
+      ).length;
+      const courseStatusFor = (student) => {
+        const reqs = student.requirements || [];
+        const total = reqs.length;
+        const submitted = courseSubmittedCount(student);
+        const pending = reqs.filter((req) => String(req.status || '').toLowerCase() === 'pending').length;
+        const lacking = reqs.filter((req) => String(req.status || '').toLowerCase() === 'lacking').length;
+        if (!total) return { key: 'empty', label: 'No Requirements', submitted, total };
+        if (pending) return { key: 'pending', label: 'PENDING', submitted, total };
+        if (lacking) return { key: 'lacking', label: 'LACKING', submitted, total };
+        if (submitted >= total) return { key: 'submitted', label: 'SUBMITTED', submitted, total };
+        return { key: 'pending', label: 'PENDING', submitted, total };
+      };
 
       const nciiCategoryDefs = [
         { label: 'TSWP - BPP NC II', short: 'BPP NC II', match: /bpp|bread|pastry|baking/i },
@@ -3278,8 +3354,8 @@
                           key={item.id}
                           data-section={item.id}
                           onClick={() => openDashboardSection(item.id)}
-                          className={`nav-item km-nav-item ${dashboardSection === item.id ? 'active' : ''}`}
-                          aria-current={dashboardSection === item.id ? 'page' : undefined}
+                          className={`nav-item km-nav-item ${isNavItemActive(item) ? 'active' : ''}`}
+                          aria-current={isNavItemActive(item) ? 'page' : undefined}
                         >
                           <DashboardNavIcon name={item.icon} className="nav-item-icon" />
                           <span className="nav-item-label">{item.label}</span>
@@ -3451,6 +3527,9 @@
                       <h1 className="km-dashboard-title">
                         {dashboardSection === 'approvals' && 'Approvals Queue'}
                         {dashboardSection === 'diploma-batches' && '3-Years Diploma Batches'}
+                        {dashboardSection === 'diploma-course' && (
+                          selectedCourseTrack ? `${selectedCourseTrack.code} Student Roster` : 'Course Student Roster'
+                        )}
                         {dashboardSection === 'nc2-batches' && 'NC II Batches & Trainers'}
                         {dashboardSection === 'lookup' && (
                           lookupScope === 'diploma' ? '3-Years Diploma Student Registry'
@@ -3463,6 +3542,11 @@
                       <p className="km-dashboard-subtitle">
                         {dashboardSection === 'approvals' && 'Verify PENDING student uploads and return unclear scans with a remark.'}
                         {dashboardSection === 'diploma-batches' && 'Seven diploma tracks grouped by department, with live 1st–3rd Year student counts.'}
+                        {dashboardSection === 'diploma-course' && (
+                          selectedCourseTrack
+                            ? `${selectedCourseTrack.name} · ${selectedCourseTrack.department}`
+                            : 'Select a 3-Years Diploma course to view its student roster.'
+                        )}
                         {dashboardSection === 'nc2-batches' && 'The four TWSP trainer qualifications plus live NC II trainee batches.'}
                         {dashboardSection === 'lookup' && (
                           lookupScope === 'diploma'
@@ -3476,6 +3560,25 @@
                       </p>
                     </div>
                     <div className="km-dashboard-heading-actions">
+                      {dashboardSection === 'diploma-course' && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => openDashboardSection('diploma-batches')}
+                        >
+                          Back to 3-Years Diploma
+                        </button>
+                      )}
+                      {dashboardSection === 'diploma-course' && isSuperAdmin && selectedCourseTrack && (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => openCreateBatchForCourse(selectedCourseTrack, diplomaCourseYear)}
+                        >
+                          <Icons.Plus className="w-4 h-4" />
+                          <span>Create Batch</span>
+                        </button>
+                      )}
                       {dashboardSection === 'lookup' && (
                         <button
                           type="button"
@@ -3702,7 +3805,20 @@
                           </div>
                           <div className="km-track-grid">
                             {group.tracks.map(({ track, students, batches }) => (
-                              <div className="km-track-card" key={track.code}>
+                              <div
+                                className="km-track-card km-track-card-clickable"
+                                key={track.code}
+                                role="button"
+                                tabIndex={0}
+                                aria-label={`Open ${track.code} student roster`}
+                                onClick={() => openDiplomaCourse(track)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    openDiplomaCourse(track);
+                                  }
+                                }}
+                              >
                                 <div className="km-track-top">
                                   <span className="km-track-code">{track.code}</span>
                                   <span className="km-track-years">1st–3rd Year</span>
@@ -3716,12 +3832,23 @@
                                   {(PROGRAM_CATALOG.diplomaYearLevels || []).map((year) => {
                                     const count = students.filter((student) => String(student.year_level || '') === year).length;
                                     return (
-                                      <span className="km-year-chip" key={year}>
+                                      <button
+                                        type="button"
+                                        className="km-year-chip km-year-chip-action"
+                                        key={year}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          openDiplomaCourse(track, year);
+                                        }}
+                                        onKeyDown={(e) => e.stopPropagation()}
+                                        title={`Open ${track.code} ${year} roster`}
+                                      >
                                         {year} <strong>{count}</strong>
-                                      </span>
+                                      </button>
                                     );
                                   })}
                                 </div>
+                                <span className="km-track-open-hint">Open course roster →</span>
                               </div>
                             ))}
                           </div>
@@ -3737,6 +3864,210 @@
                         </div>
                       )}
                     </div>
+                  )}
+
+                  {/* ---------------------- DIPLOMA COURSE ROSTER ---------------------- */}
+                  {dashboardSection === 'diploma-course' && (
+                    selectedCourseTrack ? (
+                      <div className="km-course-roster">
+                        <div className="km-course-hero">
+                          <div className="min-w-0">
+                            <div className="km-course-hero-top">
+                              <span className="km-track-code">{selectedCourseTrack.code}</span>
+                              <span className="km-pill">{selectedCourseTrack.department}</span>
+                            </div>
+                            <h2>{selectedCourseTrack.name}</h2>
+                            <p>
+                              Course Code <strong>{selectedCourseTrack.code}</strong>
+                              {' · '}
+                              {selectedCourseTrack.department}
+                            </p>
+                          </div>
+                          <div className="km-course-hero-actions">
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => openDashboardSection('diploma-batches')}
+                            >
+                              <Icons.ArrowLeft className="w-4 h-4" />
+                              <span>Back to 3-Years Diploma</span>
+                            </button>
+                            {isSuperAdmin && (
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() => openCreateBatchForCourse(selectedCourseTrack, diplomaCourseYear)}
+                              >
+                                <Icons.Plus className="w-4 h-4" />
+                                <span>Create Batch</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="km-year-filter" role="tablist" aria-label="Filter roster by year level">
+                          {[{ key: 'all', label: 'All Years' }]
+                            .concat(courseYearLevels.map((year) => ({ key: year, label: year })))
+                            .map((tab) => {
+                              const count = tab.key === 'all'
+                                ? courseStudents.length
+                                : courseStudents.filter((student) => String(student.year_level || '') === tab.key).length;
+                              return (
+                                <button
+                                  key={tab.key}
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={diplomaCourseYear === tab.key}
+                                  className={`km-year-filter-tab ${diplomaCourseYear === tab.key ? 'active' : ''}`}
+                                  onClick={() => setDiplomaCourseYear(tab.key)}
+                                >
+                                  <span>{tab.label}</span>
+                                  <strong>{count}</strong>
+                                </button>
+                              );
+                            })}
+                        </div>
+
+                        <div className="km-course-metrics">
+                          <div>
+                            <span>Students</span>
+                            <strong>{courseVisibleStudents.length}</strong>
+                          </div>
+                          <div>
+                            <span>Batches</span>
+                            <strong>{courseVisibleBatches.length}</strong>
+                          </div>
+                          <div>
+                            <span>Submitted requirements</span>
+                            <strong>{courseVisibleStudents.reduce((sum, student) => sum + courseSubmittedCount(student), 0)}</strong>
+                          </div>
+                        </div>
+
+                        <div className="km-panel">
+                          <div className="km-panel-header">
+                            <div>
+                              <h2>Course student roster</h2>
+                              <p>Enrolled students and their requirement submission status for this course.</p>
+                            </div>
+                            <span className="km-pill">{courseVisibleStudents.length} students</span>
+                          </div>
+
+                          {courseVisibleStudents.length ? (
+                            <div className="km-course-student-list">
+                              {courseVisibleStudents.map((student) => {
+                                const status = courseStatusFor(student);
+                                return (
+                                  <div
+                                    className="km-course-student"
+                                    key={student.id || `${student.batch_number}-${student.full_name}`}
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="km-course-student-name">
+                                        <strong>{student.full_name}</strong>
+                                        {student.student_id ? <span className="km-pill">{student.student_id}</span> : null}
+                                      </div>
+                                      <p className="km-course-student-meta">
+                                        {[student.batch_number, student.year_level, student.email]
+                                          .filter(Boolean)
+                                          .join(' · ')}
+                                      </p>
+                                    </div>
+                                    <span className={`km-course-status km-course-status-${status.key}`}>{status.label}</span>
+                                    <span className="km-course-submitted">{status.submitted}/{status.total} submitted</span>
+                                    <button
+                                      type="button"
+                                      className="btn btn-secondary btn-sm"
+                                      onClick={() => openStudentFromDashboard(student)}
+                                    >
+                                      Open Clearance
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="km-course-empty">
+                              <Icons.GraduationCap className="w-6 h-6" />
+                              <h3>No students yet</h3>
+                              <p>
+                                No enrolled or submitted students for <strong>{selectedCourseTrack.code}</strong>
+                                {diplomaCourseYear !== 'all' ? ` (${diplomaCourseYear})` : ''} yet.
+                                {' '}Students and submitted requirements for this track will appear here
+                                automatically once enrolled.
+                              </p>
+                              {isSuperAdmin && (
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  onClick={() => openCreateBatchForCourse(selectedCourseTrack, diplomaCourseYear)}
+                                >
+                                  <Icons.Plus className="w-4 h-4" />
+                                  <span>Create the first batch</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="km-panel">
+                          <div className="km-panel-header">
+                            <div>
+                              <h2>Course batches</h2>
+                              <p>Batches created for this diploma track. Counts stay at zero until real students enroll.</p>
+                            </div>
+                            <span className="km-pill">{courseVisibleBatches.length} batches</span>
+                          </div>
+                          {courseVisibleBatches.length ? (
+                            <div className="km-course-batch-list">
+                              {courseVisibleBatches.map((batch) => {
+                                const firstStudent = courseStudents.find(
+                                  (student) => student.batch_number === batch.batch_number
+                                );
+                                const studentCount = courseStudents.filter(
+                                  (student) => student.batch_number === batch.batch_number
+                                ).length;
+                                return (
+                                  <button
+                                    type="button"
+                                    className="km-course-batch"
+                                    key={batch.batch_number || batch.id}
+                                    disabled={!firstStudent}
+                                    title={firstStudent ? 'Open a student from this batch' : 'No enrolled student in this batch yet'}
+                                    onClick={() => firstStudent && openStudentFromDashboard(firstStudent)}
+                                  >
+                                    <span className="km-course-batch-main">
+                                      <strong>{batch.batch_number}</strong>
+                                      <small>{[batch.batch_name, batch.year_level].filter(Boolean).join(' · ')}</small>
+                                    </span>
+                                    <span className="km-pill">{studentCount} students</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="km-course-empty km-course-empty-compact">
+                              <Icons.ClipboardCheck className="w-5 h-5" />
+                              <p>No batches have been created for {selectedCourseTrack.code} yet.</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="km-panel">
+                        <div className="km-course-empty">
+                          <Icons.GraduationCap className="w-6 h-6" />
+                          <h3>Course not found</h3>
+                          <p>Select one of the seven 3-Years Diploma courses to open its roster.</p>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => openDashboardSection('diploma-batches')}
+                          >
+                            Back to 3-Years Diploma
+                          </button>
+                        </div>
+                      </div>
+                    )
                   )}
 
                   {/* ----------------------------- NC II / TVET ----------------------------- */}
@@ -4818,9 +5149,9 @@
                     type="button"
                     key={item.id}
                     data-section={item.id}
-                    className={`nav-item km-bottom-nav-item ${dashboardSection === item.id ? 'active' : ''}`}
+                    className={`nav-item km-bottom-nav-item ${isNavItemActive(item) ? 'active' : ''}`}
                     onClick={() => openDashboardSection(item.id)}
-                    aria-current={dashboardSection === item.id ? 'page' : undefined}
+                    aria-current={isNavItemActive(item) ? 'page' : undefined}
                   >
                     <DashboardNavIcon name={item.icon} className="w-5 h-5" />
                     <span>{item.label === '3-Years Diploma' ? '3-Yrs Diploma' : item.label === 'NC II & Trainers' ? 'NC II' : item.label === 'Approvals Queue' ? 'Approvals' : item.label === 'Accounts & Controls' ? 'Accounts' : item.label}</span>
