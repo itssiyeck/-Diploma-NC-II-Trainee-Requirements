@@ -1538,6 +1538,49 @@
         return true;
       };
 
+      // -----------------------------------------------------------------
+      // Program-family requirement separation (read-only, display only)
+      // -----------------------------------------------------------------
+      // NC II trainees and 3-Year Diploma students each own a checklist. The
+      // family is inferred from a record's program metadata (program_type,
+      // year_level, program code / department) and requirement rows are then
+      // filtered so the two checklists can never mix on screen. No requirement
+      // row is created, edited or deleted here, so ojt_db stays untouched.
+      const programKindOf = (item) => (isDiplomaRecord(item) ? 'diploma' : 'ncii');
+      const programKindLabel = (kind) => (kind === 'diploma' ? '3-Year Diploma' : 'NC II');
+
+      const requirementSlugOf = (requirement) => {
+        if (!requirement) return '';
+        const type = (requirementTypes || []).find(
+          (candidate) => String(candidate.id) === String(requirement.requirement_type_id)
+        );
+        return String((type && type.slug) || requirement.slug || '').trim().toLowerCase();
+      };
+
+      // Both programs share the core civil documents (birth certificate, TOR,
+      // picture, valid ID, medical). Only the family-exclusive rows — the TESDA
+      // MIS 03-01 learners profile and the Barangay Indigency certificate for
+      // NC II / TWSP — are removed from the other family's view. Unknown /
+      // custom rows stay with the record they were added to.
+      const requirementsForProgram = (requirements, kind) => {
+        const list = Array.isArray(requirements) ? requirements : [];
+        const family = kind === 'diploma' ? 'diploma' : 'ncii';
+        const other = family === 'diploma' ? 'ncii' : 'diploma';
+        const templateSlugs = REQUIREMENT_CATALOG.templateSlugs || {};
+        const ownSlugs = new Set((templateSlugs[family] || []).map((slug) => String(slug).toLowerCase()));
+        const otherSlugs = new Set((templateSlugs[other] || []).map((slug) => String(slug).toLowerCase()));
+        return list.filter((requirement) => {
+          const slug = requirementSlugOf(requirement);
+          if (!slug) return true;
+          if (otherSlugs.has(slug) && !ownSlugs.has(slug)) return false;
+          return true;
+        });
+      };
+
+      // Canonical checklist for a family, resolved from the same catalog the
+      // Create Batch modal uses, so what the admin sees matches what is issued.
+      const programChecklist = (kind) => requirementTypesForProgram(kind === 'diploma' ? 'diploma' : 'ncii');
+
       // Available Batches for Dropdown Selection (MySQL-backed batch registry)
       const availableBatches = useMemo(() => {
         const map = new Map();
@@ -1572,6 +1615,13 @@
         return Array.from(map.values()).sort((a, b) => (a.batch_number || '').localeCompare(b.batch_number || ''));
       }, [batchCatalog, internDatabase]);
 
+      // Program family detected from the batch chosen on #signup, so the new
+      // account is tagged as NC II or 3-Year Diploma before it is created.
+      const signupSelectedBatch = (availableBatches || []).find(
+        (batch) => String(batch.batch_number || '').trim().toLowerCase() === signupBatch.trim().toLowerCase()
+      ) || null;
+      const signupProgramKind = signupSelectedBatch ? programKindOf(signupSelectedBatch) : '';
+
       // Student Registry batches, strictly limited to the active lookup scope.
       const registryBatches = useMemo(
         () => availableBatches.filter(matchesLookupScope),
@@ -1602,8 +1652,12 @@
       const [hasSearched, setHasSearched] = useState(false);
       const [searchResult, setSearchResult] = useState(null);
       const availableRequirementTypes = useMemo(() => {
+        const family = programKindOf(searchResult);
         const names = new Set((searchResult?.requirements || []).map(r => r.name));
-        return requirementTypes.filter(t => !names.has(t.name));
+        // Only the checklist for the opened record's family is offered, so an
+        // admin can never add an NC II-only row to a Diploma student (or the
+        // other way round) from this dialog.
+        return requirementTypesForProgram(family).filter(t => !names.has(t.name));
       }, [requirementTypes, searchResult]);
       const [selectedDocument, setSelectedDocument] = useState(null);
       const [activeFilter, setActiveFilter] = useState('all');
@@ -1784,14 +1838,26 @@
         );
       };
 
-      // When user logs in as a student, automatically show their own records!
+      // When a student/trainee logs in, detect their program family (NC II vs
+      // 3-Year Diploma) from their registered record and open their own
+      // requirement submission view directly — scoped to that checklist.
       useEffect(() => {
-        if (currentUser && currentUser.role === 'user' && currentUser.batch && currentUser.name) {
-          setBatchNumber(currentUser.batch);
-          setFullName(currentUser.name);
-          performSearch(currentUser.batch, currentUser.name);
+        if (!currentUser || currentUser.is_admin) return;
+        const matchedIntern = (internDatabase || []).find(
+          (intern) => intern && intern.email && currentUser.email
+            && intern.email.toLowerCase() === currentUser.email.toLowerCase()
+        ) || null;
+        const kind = currentUser.program_kind
+          || (matchedIntern ? programKindOf(matchedIntern) : '');
+        if (kind === 'diploma' || kind === 'ncii') setLookupScope(kind);
+        const batch = currentUser.batch || (matchedIntern && matchedIntern.batch_number) || '';
+        const name = currentUser.name || (matchedIntern && matchedIntern.full_name) || '';
+        if (batch && name && !searchResult) {
+          setBatchNumber(batch);
+          setFullName(name);
+          performSearch(batch, name);
         }
-      }, [currentUser]);
+      }, [currentUser, internDatabase]);
 
       // Guard against legacy "student-lookup" section values (removed from the
       // MANAGEMENT sidebar). Falls back safely to Overview without errors.
@@ -1811,6 +1877,11 @@
         setRedirectingUser(sessionObj);
         setCurrentView('redirecting');
         window.location.hash = '#redirecting';
+        // Students/trainees are routed straight into their own requirement
+        // submission view, already scoped to their program family.
+        if (!sessionObj.is_admin && (sessionObj.program_kind === 'diploma' || sessionObj.program_kind === 'ncii')) {
+          setLookupScope(sessionObj.program_kind);
+        }
         localStorage.setItem('auth_user_session', JSON.stringify(sessionObj));
 
         setTimeout(() => {
@@ -2035,14 +2106,22 @@
               const normalizedRole = String(u.role || '').trim().toLowerCase();
               let userBatch = '';
               let userStudentId = '';
+              let userProgramKind = '';
               try {
                 const internList = await window.api.listInterns();
                 const matchedIntern = Array.isArray(internList) ? internList.find(i => i.email && i.email.toLowerCase() === emailClean) : null;
                 if (matchedIntern) {
                   userBatch = matchedIntern.batch_number || '';
                   userStudentId = matchedIntern.student_id || '';
+                  // Family is detected from the registered record, never guessed
+                  // from the email or typed by the student.
+                  userProgramKind = programKindOf(matchedIntern);
                 }
               } catch (_) { }
+
+              if (!userProgramKind && (u.program_type || u.year_level)) {
+                userProgramKind = programKindOf(u);
+              }
 
               if (apiRes.token) {
                 try {
@@ -2057,6 +2136,7 @@
                 name: u.full_name || u.email.split('@')[0],
                 batch: userBatch,
                 student_id: userStudentId,
+                program_kind: userProgramKind || '',
                 is_admin: u.is_admin === true || normalizedRole === 'admin' || normalizedRole === 'super_admin',
                 is_super_admin: u.is_super_admin === true || normalizedRole === 'super_admin'
               };
@@ -2180,7 +2260,8 @@
           role: 'user',
           name: signupName.trim(),
           batch: signupBatch.trim(),
-          student_id: signupStudentId.trim()
+          student_id: signupStudentId.trim(),
+          program_kind: signupProgramKind || 'ncii'
         };
 
         const updatedUsers = [...registeredUsers, newUser];
@@ -2205,6 +2286,7 @@
           name: newUser.name,
           batch: newUser.batch,
           student_id: newUser.student_id,
+          program_kind: signupProgramKind || 'ncii',
           is_admin: false,
           is_super_admin: false
         };
@@ -2560,12 +2642,15 @@
         }
       };
 
-      // Statistics
-      const lackingList = searchResult?.requirements.filter(r => r.status === 'lacking') || [];
-      const pendingList = searchResult?.requirements.filter(r => r.status === 'pending') || [];
-      const submittedList = searchResult?.requirements.filter(r => r.status === 'submitted') || [];
+      // Statistics — scoped to the opened record's program family so an NC II
+      // trainee never sees a diploma checklist and vice versa.
+      const activeProgramKind = programKindOf(searchResult);
+      const activeRequirements = requirementsForProgram(searchResult?.requirements, activeProgramKind);
+      const lackingList = activeRequirements.filter(r => r.status === 'lacking') || [];
+      const pendingList = activeRequirements.filter(r => r.status === 'pending') || [];
+      const submittedList = activeRequirements.filter(r => r.status === 'submitted') || [];
 
-      const filteredRequirements = searchResult?.requirements.filter(r => {
+      const filteredRequirements = activeRequirements.filter(r => {
         if (activeFilter === 'all') return true;
         return r.status === activeFilter;
       }) || [];
@@ -2693,11 +2778,15 @@
       const courseVisibleBatches = diplomaCourseYear === 'all'
         ? courseBatches
         : courseBatches.filter((batch) => String(batch.year_level || '') === diplomaCourseYear);
-      const courseSubmittedCount = (student) => (student.requirements || []).filter(
+      // Course roster counters only read the 3-Year Diploma checklist rows, so a
+      // mixed record's NC II-only rows never inflate the roster numbers.
+      const courseSubmittedCount = (student) => requirementsForProgram(
+        student.requirements, 'diploma'
+      ).filter(
         (req) => ['submitted', 'approved', 'verified'].includes(String(req.status || '').toLowerCase())
       ).length;
       const courseStatusFor = (student) => {
-        const reqs = student.requirements || [];
+        const reqs = requirementsForProgram(student.requirements, 'diploma');
         const total = reqs.length;
         const submitted = courseSubmittedCount(student);
         const pending = reqs.filter((req) => String(req.status || '').toLowerCase() === 'pending').length;
@@ -3006,6 +3095,18 @@
                         ))}
                       </select>
                       <p className="auth-hint">Loaded from the portal batch registry.</p>
+                      {signupProgramKind && (
+                        <div className={`auth-program-tag ${signupProgramKind === 'diploma' ? 'is-diploma' : 'is-ncii'}`}>
+                          {signupProgramKind === 'diploma'
+                            ? <Icons.GraduationCap className="w-3.5 h-3.5" />
+                            : <Icons.Tool className="w-3.5 h-3.5" />}
+                          <span>
+                            Program detected: <strong>{programKindLabel(signupProgramKind)}</strong>
+                            {signupSelectedBatch && signupSelectedBatch.program_code ? ` · ${signupSelectedBatch.program_code}` : ''}
+                            {signupSelectedBatch && signupSelectedBatch.year_level ? ` · ${signupSelectedBatch.year_level}` : ''}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <div>
                       <label htmlFor="signup-id" className="auth-label auth-label-inline">
@@ -4521,9 +4622,18 @@
 
               {/* RESULTS VIEW */}
               {hasSearched && !isSearching && searchResult && (!isAdminUser || dashboardSection === 'lookup') && (() => {
-                const totalReqs = searchResult.requirements ? searchResult.requirements.length : 0;
+                const totalReqs = activeRequirements.length;
                 const percentComplete = totalReqs > 0 ? Math.round((submittedList.length / totalReqs) * 100) : 0;
                 const isCleared = totalReqs > 0 && lackingList.length === 0 && pendingList.length === 0;
+                // Canonical checklist for this record's family, with the record's
+                // own row resolved per requirement. Read-only: missing rows are
+                // shown as "Not yet issued" and are never created here.
+                const checklistRows = programChecklist(activeProgramKind).map((type) => ({
+                  type,
+                  row: activeRequirements.find(
+                    (req) => String(req.requirement_type_id) === String(type.id)
+                  ) || null,
+                }));
 
                 return (
                   <div className="space-y-6 animate-in fade-in duration-200">
@@ -4698,6 +4808,39 @@
                       </div>
                     </div>
 
+                    {/* PROGRAM-SPECIFIC REQUIREMENT CHECKLIST (read-only) */}
+                    <div className={`km-program-schema km-program-schema-${activeProgramKind}`}>
+                      <div className="km-program-schema-head">
+                        <span className={`km-program-kind-badge km-program-kind-${activeProgramKind}`}>
+                          {activeProgramKind === 'diploma'
+                            ? <Icons.GraduationCap className="w-3.5 h-3.5" />
+                            : <Icons.Tool className="w-3.5 h-3.5" />}
+                          <span>{programKindLabel(activeProgramKind)} Requirements Checklist</span>
+                        </span>
+                        <p>
+                          {activeProgramKind === 'diploma'
+                            ? 'Institutional 3-Year Diploma documents only. NC II / TWSP rows (TESDA learners profile, Barangay Indigency) are never shown for this student.'
+                            : 'NC II / TWSP documents only. Diploma-only rows are never shown for this trainee.'}
+                        </p>
+                      </div>
+                      <div className="km-program-schema-list">
+                        {checklistRows.map(({ type, row }) => (
+                          <span
+                            className={`km-program-schema-item ${row ? 'is-issued' : 'is-missing'}`}
+                            key={`schema-${type.id}`}
+                            title={row
+                              ? `Issued · ${String(row.status || '').toUpperCase()}`
+                              : 'Not yet issued for this record'}
+                          >
+                            {row
+                              ? <Icons.CheckCircle className="w-3.5 h-3.5" />
+                              : <Icons.Clock className="w-3.5 h-3.5" />}
+                            <span>{type.name}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
                     {/* CRITICAL ALERT NOTICE (IF LACKING) */}
                     {lackingList.length > 0 && (
                       <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-500/30 rounded-xl p-3.5 sm:p-4 flex items-start gap-3 shadow-sm">
@@ -4707,7 +4850,9 @@
                             Attention: You have {lackingList.length} Lacking Requirement{lackingList.length > 1 ? 's' : ''}!
                           </h4>
                           <p className="text-xs text-red-700/90 dark:text-red-300/80 mt-0.5 leading-relaxed">
-                            Diploma and NC II Trainee clearance cannot be approved until all lacking documents are submitted or digitally scanned into the KM100 registry.
+                            {activeProgramKind === 'diploma'
+                              ? '3-Year Diploma clearance cannot be approved until all lacking institutional documents are submitted or digitally scanned into the KM100 registry.'
+                              : 'NC II / TWSP clearance cannot be approved until all lacking documents are submitted or digitally scanned into the KM100 registry.'}
                           </p>
                         </div>
                       </div>
@@ -4718,12 +4863,12 @@
                       <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800">
                         <div>
                           <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            Prescribed Requirements Registry
+                            {programKindLabel(activeProgramKind)} Prescribed Requirements Registry
                           </h4>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                             {currentUser?.is_admin
-                              ? 'Admin Mode: Update compliance status or upload digital document scans.'
-                              : 'Student View: Showing verified compliance status and official remarks.'}
+                              ? `Admin Mode: update compliance status or upload scans for this ${activeProgramKind === 'diploma' ? '3-Year Diploma student' : 'NC II trainee'}.`
+                              : `Student View: ${programKindLabel(activeProgramKind)} compliance status and official remarks.`}
                           </p>
                         </div>
 
@@ -5505,7 +5650,7 @@
                       </select>
                       {availableRequirementTypes.length === 0 && (
                         <p className="mt-2 text-[11px] text-amber-700 dark:text-amber-400">
-                          All seven prescribed requirements already exist for this trainee.
+                          Every requirement in the {programKindLabel(programKindOf(searchResult))} checklist already exists for this record.
                         </p>
                       )}
                     </div>
