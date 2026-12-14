@@ -872,6 +872,7 @@
     // catalog, and keyed the same way: ncii / diploma.
     const REQUIREMENT_CATALOG = (window.api && window.api.requirements) || {
       templateSlugs: { ncii: [], diploma: [] },
+      defaultSlugs: { ncii: [], diploma: [] },
     };
 
     // Words too generic to prove a trainer belongs to a program ("technology",
@@ -1328,10 +1329,26 @@
         return matched.length ? matched : (requirementTypes || []);
       };
 
+      // Rows a NEW batch starts ticked. NC II keeps its seven documents;
+      // a 3-Years Diploma batch starts empty (School Year + Student ID +
+      // Course only) and gets documents added later.
+      const requirementDefaultsForProgram = (programType) => {
+        const slugs = ((REQUIREMENT_CATALOG || {}).defaultSlugs || {})[
+          programType === 'diploma' ? 'diploma' : 'ncii'
+        ];
+        if (!Array.isArray(slugs) || slugs.length === 0) return [];
+        return slugs
+          .map(slug => (requirementTypes || []).find(
+            type => String(type.slug || '').toLowerCase() === slug
+          ))
+          .filter(Boolean);
+      };
+
       // Switching program category swaps the default checklist as well, so an
-      // NC II TESDA/indigency row can never ride along into a diploma batch.
+      // NC II TESDA/indigency row can never ride along into a diploma batch and
+      // a diploma batch never starts with a hardcoded checklist.
       const applyProgramRequirementTemplate = (programType) => {
-        setNewBatchStudentReqIds(requirementTypesForProgram(programType).map(type => type.id));
+        setNewBatchStudentReqIds(requirementDefaultsForProgram(programType).map(type => type.id));
         setNewBatchCustomStudentReqs([]);
         setStudentReqDraft('');
       };
@@ -1385,7 +1402,7 @@
         setNewBatchTrackCode('');
         setNewBatchYearLevel((PROGRAM_CATALOG.diplomaYearLevels || [])[0] || '1st Year');
         setShowCreateBatchModal(true);
-        setNewBatchStudentReqIds(requirementTypesForProgram('ncii').map(type => type.id));
+        setNewBatchStudentReqIds(requirementDefaultsForProgram('ncii').map(type => type.id));
         setNewBatchCustomStudentReqs([]);
         setStudentReqDraft('');
         setNewBatchTrainerReqIds((trainerRequirementTypes || []).map(type => type.id));
@@ -1407,7 +1424,8 @@
         setNewBatchProgramGroup(track.department || (PROGRAM_CATALOG.diplomaDepartments || [])[0] || '');
         setNewBatchTrackCode(track.code || '');
         setNewBatchYearLevel(nextYear);
-        setNewBatchStudentReqIds(requirementTypesForProgram('diploma').map(type => type.id));
+        // A 3-Years Diploma batch starts with no preset requirements.
+        setNewBatchStudentReqIds(requirementDefaultsForProgram('diploma').map(type => type.id));
         setNewBatchCustomStudentReqs([]);
         setStudentReqDraft('');
       };
@@ -1590,9 +1608,10 @@
         });
       };
 
-      // Canonical checklist for a family, resolved from the same catalog the
-      // Create Batch modal uses, so what the admin sees matches what is issued.
-      const programChecklist = (kind) => requirementTypesForProgram(kind === 'diploma' ? 'diploma' : 'ncii');
+      // Read-only checklist for a record's family, resolved from the same
+      // presets the Create Batch modal starts from. A 3-Years Diploma record has
+      // no presets, so only the documents actually issued to it are listed.
+      const programChecklist = (kind) => requirementDefaultsForProgram(kind === 'diploma' ? 'diploma' : 'ncii');
 
       // Available Batches for Dropdown Selection (MySQL-backed batch registry)
       const availableBatches = useMemo(() => {
@@ -4664,12 +4683,20 @@
                 // Canonical checklist for this record's family, with the record's
                 // own row resolved per requirement. Read-only: missing rows are
                 // shown as "Not yet issued" and are never created here.
-                const checklistRows = programChecklist(activeProgramKind).map((type) => ({
-                  type,
-                  row: activeRequirements.find(
-                    (req) => String(req.requirement_type_id) === String(type.id)
-                  ) || null,
-                }));
+                const checklistTypes = programChecklist(activeProgramKind);
+                // A 3-Years Diploma record has no preset checklist, so only the
+                // documents actually issued to this student are listed.
+                const checklistRows = checklistTypes.length
+                  ? checklistTypes.map((type) => ({
+                    type,
+                    row: activeRequirements.find(
+                      (req) => String(req.requirement_type_id) === String(type.id)
+                    ) || null,
+                  }))
+                  : activeRequirements.map((req) => ({
+                    type: { id: req.id, name: req.name },
+                    row: req,
+                  }));
 
                 return (
                   <div className="space-y-6 animate-in fade-in duration-200">
@@ -4855,11 +4882,19 @@
                         </span>
                         <p>
                           {activeProgramKind === 'diploma'
-                            ? 'Institutional 3-Year Diploma documents only. NC II / TWSP rows (TESDA learners profile, Barangay Indigency) are never shown for this student.'
+                            ? (checklistRows.length
+                              ? 'Institutional 3-Year Diploma documents only. NC II / TWSP rows (TESDA learners profile, Barangay Indigency) are never shown for this student.'
+                              : 'No requirements issued for this 3-Year Diploma batch yet. School Year, Student ID and Course are on record; documents appear here once your coordinator adds them.')
                             : 'NC II / TWSP documents only. Diploma-only rows are never shown for this trainee.'}
                         </p>
                       </div>
                       <div className="km-program-schema-list">
+                        {checklistRows.length === 0 && (
+                          <span className="km-program-schema-item is-missing">
+                            <Icons.Clock className="w-3.5 h-3.5" />
+                            <span>No requirements issued yet</span>
+                          </span>
+                        )}
                         {checklistRows.map(({ type, row }) => (
                           <span
                             className={`km-program-schema-item ${row ? 'is-issued' : 'is-missing'}`}
@@ -5287,12 +5322,27 @@
                             <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
                               <Icons.FileText className="w-5 h-5" />
                             </div>
-                            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                              No requirements match the current filter
-                            </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                              No documents marked as "{activeFilter}". Switch to "All" to view all prescribed requirements.
-                            </p>
+                            {totalReqs === 0 ? (
+                              <>
+                                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                  No requirements issued yet
+                                </p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                  {activeProgramKind === 'diploma'
+                                    ? 'This 3-Year Diploma batch has no preset document checklist. Your School Year, Student ID and Course are on record — requirements will appear here once the training coordinator adds them.'
+                                    : 'This NC II batch has no document checklist yet. Requirements will appear here once the training coordinator adds them.'}
+                                </p>
+                              </>
+                            ) : (
+                              <>
+                                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                  No requirements match the current filter
+                                </p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                  No documents marked as "{activeFilter}". Switch to "All" to view all prescribed requirements.
+                                </p>
+                              </>
+                            )}
                           </div>
                         )}
                       </div>
@@ -6096,7 +6146,7 @@
                         setNewBatchCustomTrainerReqs([]);
                         setStudentReqDraft('');
                         setTrainerReqDraft('');
-                        setNewBatchStudentReqIds(requirementTypesForProgram('ncii').map(type => type.id));
+                        setNewBatchStudentReqIds(requirementDefaultsForProgram(newBatchProgramType).map(type => type.id));
                         setNewBatchTrainerReqIds((trainerRequirementTypes || []).map(type => type.id));
 
                         // Pull the live registry again so both Batch dropdowns
@@ -6135,10 +6185,16 @@
                           />
                         </div>
                         <div>
-                          <label htmlFor="new-batch-school-year" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">School Year / Year Enrolled <span className="font-normal text-slate-400">(optional)</span></label>
+                          <label htmlFor="new-batch-school-year" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            School Year / Year Enrolled
+                            {newBatchKind === 'student' && newBatchProgramType === 'diploma'
+                              ? <span className="text-orange-600 dark:text-orange-400"> *</span>
+                              : <span className="font-normal text-slate-400"> (optional)</span>}
+                          </label>
                           <input
                             id="new-batch-school-year"
                             type="text"
+                            required={newBatchKind === 'student' && newBatchProgramType === 'diploma'}
                             value={newBatchSchoolYear}
                             onChange={(e) => setNewBatchSchoolYear(e.target.value)}
                             placeholder="e.g. 2026-2027"
@@ -6232,6 +6288,12 @@
                               </span>
                               <span>•</span>
                               <span>{newBatchYearLevel}</span>
+                              <span>•</span>
+                              <span>{newBatchSchoolYear.trim() || 'School Year not set'}</span>
+                            </div>
+                            <div className="sm:col-span-2 px-3 py-2 rounded-xl border border-orange-200 dark:border-orange-500/30 bg-orange-50 dark:bg-orange-500/10 text-[11px] text-orange-900 dark:text-orange-300">
+                              <span className="font-bold">3-Years Diploma setup:</span>{' '}
+                              <span>School Year, Student ID and Course (DROT, DCAT, DHT, DTT, DEET, DECET, DCET across 1st–3rd Year). Requirements start empty and are added later.</span>
                             </div>
                           </React.Fragment>
                         ) : newBatchKind === 'trainer' ? (
@@ -6359,9 +6421,10 @@
                               />
                               <input
                                 type="text"
+                                required={newBatchProgramType === 'diploma'}
                                 value={student.student_id}
                                 onChange={(e) => updateBatchRow(setNewStudents, index, 'student_id', e.target.value)}
-                                placeholder="Student ID"
+                                placeholder={newBatchProgramType === 'diploma' ? 'Student ID *' : 'Student ID'}
                                 className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
                               />
                               <input
@@ -6393,7 +6456,7 @@
                         </div>
                       )}
 
-                      {/* BATCH REQUIREMENTS (STUDENT / TRAINEE) */}
+                        {/* BATCH REQUIREMENTS (STUDENT / TRAINEE) */}
                       {newBatchKind === 'student' && (
                         <div className="space-y-2.5 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                           <div className="flex items-start justify-between gap-2">
@@ -6401,20 +6464,27 @@
                               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Batch Requirements</h4>
                               <p className="text-[10px] text-slate-500 dark:text-slate-400">
                                 {newBatchProgramType === 'diploma'
-                                  ? `3-Years Diploma checklist for ${newBatchProgramLabel || 'this track'} (${newBatchYearLevel}). TESDA MIS 03-01 and Barangay Indigency are NC II-only.`
-                                  : 'NC II / TVET checklist (includes TESDA MIS 03-01 and Barangay Indigency).'}
-                                {' '}Uncheck any document this batch does not need, or add a custom requirement.
+                                  ? `No preset requirements: a 3-Years Diploma batch is set up by School Year, Student ID and Course only (${newBatchProgramLabel || 'no track selected yet'} · ${newBatchYearLevel}). Tick a document below or add a custom requirement only when this batch needs one.`
+                                  : 'NC II / TVET checklist (includes TESDA MIS 03-01 and Barangay Indigency), ticked by default. Uncheck any document this batch does not need, or add a custom requirement.'}
                               </p>
                             </div>
                             <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex-shrink-0">
                               {newBatchStudentReqIds.length + newBatchCustomStudentReqs.length} selected
                             </span>
                           </div>
+                          {newBatchProgramType === 'diploma' && newBatchStudentReqIds.length === 0 && newBatchCustomStudentReqs.length === 0 && (
+                            <p className="text-[11px] font-semibold px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-dashed border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400">
+                              Empty checklist — this diploma batch starts with no required documents.
+                            </p>
+                          )}
                           {requirementTypes.length === 0 ? (
                             <p className="text-[11px] text-slate-500 dark:text-slate-400">Loading requirements from ojt_db...</p>
                           ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                              {requirementTypes.map(type => {
+                              {(newBatchProgramType === 'diploma'
+                                ? requirementTypesForProgram('diploma')
+                                : requirementTypes
+                              ).map(type => {
                                 const checked = newBatchStudentReqIds.some(id => String(id) === String(type.id));
                                 return (
                                   <label

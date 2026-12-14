@@ -120,6 +120,15 @@
     [PROGRAM_TYPE_DIPLOMA]: ['birth', 'tor', 'picture', 'valid-id', 'medical'],
   };
 
+  // Documents a brand-new batch starts with. NC II keeps the seven TVET
+  // documents ticked by default. A 3-Year Diploma batch starts with an EMPTY
+  // checklist: its setup is School Year + Student ID + Course, and documents
+  // are added later (from the catalog or as custom rows) only when needed.
+  const REQUIREMENT_DEFAULT_SLUGS = {
+    [PROGRAM_TYPE_NCII]: REQUIREMENT_TEMPLATE_SLUGS[PROGRAM_TYPE_NCII].slice(),
+    [PROGRAM_TYPE_DIPLOMA]: [],
+  };
+
   const diplomaTrackOf = (code) => {
     const wanted = clean(code).toUpperCase();
     return DIPLOMA_TRACKS.find((track) => track.code === wanted) || null;
@@ -1083,9 +1092,13 @@
   const requirementTemplateTypes = (programType, catalog) => {
     const types = catalog || [];
     if (!types.length) return [];
-    const slugs = REQUIREMENT_TEMPLATE_SLUGS[
+    const slugs = REQUIREMENT_DEFAULT_SLUGS[
       isDiplomaProgram(programType) ? PROGRAM_TYPE_DIPLOMA : PROGRAM_TYPE_NCII
     ] || [];
+    // Diploma batches have no preset checklist at all; NC II keeps the seven
+    // TESDA/TVET rows and only falls back to the whole catalog on an older
+    // seed export that no longer resolves the slugs.
+    if (!slugs.length) return [];
     const matched = slugs
       .map((slug) => types.find((type) => String(type.slug || '').toLowerCase() === slug))
       .filter(Boolean);
@@ -1251,6 +1264,12 @@
       templateSlugs: {
         ncii: REQUIREMENT_TEMPLATE_SLUGS[PROGRAM_TYPE_NCII].slice(),
         diploma: REQUIREMENT_TEMPLATE_SLUGS[PROGRAM_TYPE_DIPLOMA].slice(),
+      },
+      // Rows a new batch starts ticked: the seven NC II documents, and none
+      // for a 3-Year Diploma batch.
+      defaultSlugs: {
+        ncii: REQUIREMENT_DEFAULT_SLUGS[PROGRAM_TYPE_NCII].slice(),
+        diploma: REQUIREMENT_DEFAULT_SLUGS[PROGRAM_TYPE_DIPLOMA].slice(),
       },
     },
 
@@ -1516,18 +1535,21 @@
 
       const definitions = (db.batch_requirements || []).filter((req) => req.batch_number === batchNumber);
       const catalog = db.requirement_types || [];
+      // The batch's own definitions win. Otherwise the record starts from the
+      // preset checklist for its program type: the seven NC II documents, or
+      // NOTHING for a 3-Years Diploma batch (an empty array must not fall back
+      // to the whole catalog).
       const resolved = definitions.length
         ? definitions.map((req) => ({
           requirement_type_id: req.requirement_type_id,
           name: req.name,
           remarks: null,
         }))
-        : resolveDefinitions(
-          null,
-          catalog,
-          'requirement_type_id',
-          requirementTemplateTypes(batchProgramType, catalog)
-        );
+        : requirementTemplateTypes(batchProgramType, catalog).map((type) => ({
+          requirement_type_id: type.id,
+          name: type.name,
+          remarks: type.default_remarks || null,
+        }));
 
       db.interns.push(intern);
       seedInternRequirements(intern, resolved);
@@ -1939,12 +1961,21 @@
 
       // A new batch starts from the checklist for its own program type, never
       // from the whole catalog, so diploma and NC II requirements stay apart.
-      const studentDefinitions = resolveDefinitions(
-        payload.requirements,
-        db.requirement_types || [],
-        'requirement_type_id',
-        requirementTemplateTypes(programType, db.requirement_types || [])
-      );
+      // An explicit (possibly empty) payload wins; otherwise the program preset
+      // applies, which is empty for a 3-Years Diploma batch.
+      const studentDefinitions = Array.isArray(payload.requirements)
+        ? resolveDefinitions(
+          payload.requirements,
+          db.requirement_types || [],
+          'requirement_type_id',
+          []
+        )
+        : requirementTemplateTypes(programType, db.requirement_types || []).map((type) => ({
+          requirement_type_id: type.id,
+          name: type.name,
+          is_custom: false,
+          remarks: type.default_remarks || null,
+        }));
       const trainerDefinitions = resolveDefinitions(
         payload.trainer_requirements,
         db.trainer_requirement_types || [],
