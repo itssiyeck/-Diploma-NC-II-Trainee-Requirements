@@ -949,6 +949,100 @@
   background: #FEE2E2 !important;
 }
 
+/* ========================================================================= */
+/* SHARED APPROVAL + RETURNED-FILE ACTIONS                                    */
+/* Super Admin Approvals Queue / Awaiting Review banner + Student list        */
+/* ========================================================================= */
+.km-btn-open-student {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.km-btn-open-student:hover {
+  background: #F8FAFC;
+  border-color: #94A3B8;
+  color: #0F172A;
+}
+
+.km-btn-open-student:focus-visible,
+.km-btn-approve:focus-visible,
+.km-btn-view-returned:focus-visible {
+  outline: 2px solid #94A3B8;
+  outline-offset: 2px;
+}
+
+.km-btn-approve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid #047857;
+  border-radius: 8px;
+  background: #059669;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.km-btn-approve:hover {
+  background: #047857;
+  border-color: #065F46;
+}
+
+.km-btn-approve svg {
+  color: #FFFFFF;
+}
+
+/* "View Returned File" mirrors the Administrator Sign In emerald/teal */
+.km-btn-view-returned {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid #047857;
+  border-radius: 8px;
+  background: #059669;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.km-btn-view-returned:hover {
+  background: #065F46;
+  border-color: #065F46;
+}
+
+.km-btn-view-returned svg {
+  color: #FFFFFF;
+}
+
 /* Bottom nav (mobile only) */
 .km-bottom-nav {
   display: none;
@@ -1177,7 +1271,9 @@
     width: 100%;
   }
 
-  .km-table-actions .btn {
+  .km-table-actions .btn,
+  .km-table-actions .km-btn-open-student,
+  .km-table-actions .km-btn-approve {
     flex: 1 1 auto;
     justify-content: center;
   }

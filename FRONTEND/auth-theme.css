@@ -1,8 +1,8 @@
 /* ========================================================================= */
-/* KM100 AUTH UI — Login (#login) and Sign Up (#signup)                       */
-/* Student / Trainee: warm orange accent                                     */
-/* Administrator: emerald / teal accent                                      */
-/* Scoped to .auth-hero-scope so dashboard and modals are untouched.         */
+/* KM100 AUTH UI — Unified Sign In (#login) and Trainee Sign Up (#signup)    */
+/* Single form for Students, Trainees and Administrators; trainee-only       */
+/* self-registration. Scoped to .auth-hero-scope so dashboards are            */
+/* untouched.                                                                */
 /* ========================================================================= */
 
 .auth-hero-scope {
@@ -322,7 +322,7 @@
 }
 
 .auth-hero-scope .auth-forgot-row {
-  margin-top: -6px;
+  margin-top: 0;
 }
 
 .auth-hero-scope .auth-link {

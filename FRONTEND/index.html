@@ -999,19 +999,16 @@
       }, []);
 
       // Form Credentials & Roles
-      const [authPortalTab, setAuthPortalTab] = useState('user'); // 'user' (Student/Trainee) or 'admin' (Administrator)
       const [authEmail, setAuthEmail] = useState('');
       const [authPassword, setAuthPassword] = useState('');
       const [authError, setAuthError] = useState('');
       const [authSuccess, setAuthSuccess] = useState('');
 
-      // Sign-Up Specific Fields
+      // Sign-Up Specific Fields (Student/Trainee self-registration only)
       const [signupName, setSignupName] = useState('');
-      const [signupRole, setSignupRole] = useState('user');
       const [signupBatch, setSignupBatch] = useState('');
       const [signupStudentId, setSignupStudentId] = useState('');
       const [signupDept, setSignupDept] = useState('Technical Vocational');
-      const [adminPasscode, setAdminPasscode] = useState('');
 
       // Animation & Interactive States
       const [isAuthenticating, setIsAuthenticating] = useState(false);
@@ -1733,6 +1730,18 @@
         }
       }, [currentUser]);
 
+      // Guard against legacy "student-lookup" section values (removed from the
+      // MANAGEMENT sidebar). Falls back safely to Overview without errors.
+      useEffect(() => {
+        if (dashboardSection === 'student-lookup'
+          || dashboardSection === 'studentlookup'
+          || dashboardSection === 'student_lookup') {
+          setDashboardSection('overview');
+          setSearchResult(null);
+          setHasSearched(false);
+        }
+      }, [dashboardSection]);
+
       // SMOOTH REDIRECT TRIGGER (Shows Redirecting Screen Before Entering Main Portal)
       const triggerRedirect = (sessionObj) => {
         setIsAuthenticating(false);
@@ -1960,6 +1969,7 @@
             const apiRes = await window.api.login(emailClean, authPassword);
             if (apiRes && apiRes.user) {
               const u = apiRes.user;
+              const normalizedRole = String(u.role || '').trim().toLowerCase();
               let userBatch = '';
               let userStudentId = '';
               try {
@@ -1979,13 +1989,13 @@
 
               const sessionObj = {
                 id: u.id,
-                role: u.role,
+                role: normalizedRole || u.role,
                 email: u.email,
                 name: u.full_name || u.email.split('@')[0],
                 batch: userBatch,
                 student_id: userStudentId,
-                is_admin: u.is_admin || u.role === 'admin' || u.role === 'super_admin',
-                is_super_admin: u.is_super_admin === true || u.role === 'super_admin'
+                is_admin: u.is_admin === true || normalizedRole === 'admin' || normalizedRole === 'super_admin',
+                is_super_admin: u.is_super_admin === true || normalizedRole === 'super_admin'
               };
 
               triggerRedirect(sessionObj);
@@ -2050,25 +2060,20 @@
           return;
         }
 
-        if (signupRole === 'admin' && adminPasscode !== 'admin123' && adminPasscode !== 'ADMIN') {
-          setAuthError('Invalid Admin Passcode! (Default demo passcode is: admin123)');
-          setShakeError(true);
-          setTimeout(() => setShakeError(false), 500);
-          return;
-        }
-
         setIsAuthenticating(true);
 
         let createdUserId = null;
 
         // 1. Register with Laravel Backend via window.api (frontend/src/services/api.js)
+        //    Self-registration is Student/Trainee only; administrator accounts
+        //    are provisioned automatically in the database.
         if (window.api) {
           try {
             const apiRes = await window.api.signup({
               email: emailClean,
               full_name: signupName.trim(),
               password: authPassword,
-              role: signupRole
+              role: 'user'
             });
             if (apiRes && apiRes.user) {
               createdUserId = apiRes.user.id;
@@ -2078,11 +2083,9 @@
           }
         }
 
-        // If registered as student/user, also create intern in Laravel MySQL.
-        // The chosen batch already carries its program/track, so a diploma
-        // student inherits the diploma department and year level instead of
-        // the old hardcoded "Technical Vocational" label.
-        if (signupRole === 'user' && window.api) {
+        // Also create the matching intern record for the chosen batch so the
+        // new trainee immediately appears in the correct program/track.
+        if (window.api) {
           const signupBatchRecord = (availableBatches || []).find(
             batch => String(batch.batch_number || '').trim().toLowerCase() === signupBatch.trim().toLowerCase()
           );
@@ -2111,10 +2114,10 @@
           id: newUserId,
           email: emailClean,
           password: authPassword,
-          role: signupRole,
+          role: 'user',
           name: signupName.trim(),
-          batch: signupRole === 'user' ? signupBatch.trim() : '',
-          student_id: signupRole === 'user' ? signupStudentId.trim() : ''
+          batch: signupBatch.trim(),
+          student_id: signupStudentId.trim()
         };
 
         const updatedUsers = [...registeredUsers, newUser];
@@ -2125,7 +2128,7 @@
 
         // The backend already created the intern and its seven requirements in
         // MySQL, so just reload the live list instead of fabricating local rows.
-        if (signupRole === 'user' && window.api && window.api.listInterns) {
+        if (window.api && window.api.listInterns) {
           try {
             const live = await window.api.listInterns();
             if (Array.isArray(live)) setInternDatabase(live);
@@ -2139,7 +2142,8 @@
           name: newUser.name,
           batch: newUser.batch,
           student_id: newUser.student_id,
-          is_admin: newUser.role === 'admin'
+          is_admin: false,
+          is_super_admin: false
         };
 
         setIsAuthenticating(false);
@@ -2513,14 +2517,22 @@
       const isSuperAdmin = Boolean(currentUser?.is_super_admin || currentUser?.role === 'super_admin');
 
       const openDashboardSection = (section) => {
-        setDashboardSection(section);
+        // Student Lookup was removed from the MANAGEMENT navigation. Any
+        // legacy link, bookmark, or click that still targets it falls back to
+        // Overview instead of rendering an empty section. The 'lookup' state is
+        // still used internally by "Open Student" to show a candidate registry.
+        const requested = String(section || '').toLowerCase();
+        const legacyLookup = requested === 'student-lookup'
+          || requested === 'studentlookup'
+          || requested === 'student_lookup'
+          || requested === 'lookup';
+        const nextSection = legacyLookup ? 'overview' : (requested || 'overview');
+
+        setDashboardSection(nextSection);
         setIsAdminSidebarOpen(false);
-        // Section navigation leaves the candidate registry unless the user is
-        // explicitly going to Student Lookup.
-        if (section !== 'lookup') {
-          setSearchResult(null);
-          setHasSearched(false);
-        }
+        // Section navigation leaves the candidate registry.
+        setSearchResult(null);
+        setHasSearched(false);
         try {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (e) { }
@@ -2615,7 +2627,6 @@
         { id: 'approvals', label: 'Approvals Queue', group: 'Operations', icon: 'ClipboardCheck', badge: pendingApprovalCount },
         { id: 'diploma-batches', label: '3-Year Diploma', group: 'Management', icon: 'GraduationCap' },
         { id: 'nc2-batches', label: 'NC II & Trainers', group: 'Management', icon: 'Tool' },
-        { id: 'lookup', label: 'Student Lookup', group: 'Management', icon: 'Search' },
         { id: 'accounts', label: 'Accounts & Controls', group: 'System', icon: 'Users' },
       ];
 
@@ -2714,8 +2725,6 @@
       // 2. DEDICATED SIGN UP PAGE (SHOWN BEFORE REDIRECTING TO MAIN PAGE)
       // =====================================================================
       if (currentView === 'signup') {
-        const isAdminSignup = (authPortalTab === 'admin');
-
         return (
           <div className="auth-hero-scope min-h-screen bg-slate-950 flex flex-col justify-center items-center p-3 sm:p-4 md:p-6 relative overflow-y-auto">
             {/* Top Navigation: Logo + Back Button */}
@@ -2758,48 +2767,16 @@
             {/* Centered Auth Container */}
             <div className="w-full max-w-lg my-auto flex flex-col items-center relative z-10">
               {/* Portal Header */}
-              <div className="text-center mb-3 w-full mt-14 sm:mt-16">
+              <div className="text-center mb-4 w-full mt-14 sm:mt-16">
                 <h1 className="text-lg sm:text-xl font-black text-stone-900 tracking-tight animate-heading">
-                  {isAdminSignup ? 'Staff & Administrator Registration' : 'Student & Trainee Registration'}
+                  Student &amp; Trainee Registration
                 </h1>
                 <p className="text-xs text-stone-600 font-medium mt-0.5 animate-subtitle">
-                  {isAdminSignup
-                    ? 'OJT Coordinators, Instructors & System Management'
-                    : 'Diploma, NC II & Short Course Trainee Portal'}
+                  Diploma, NC II &amp; Short Course Trainee Portal
                 </p>
                 <p className="text-[10px] text-stone-500 font-medium mt-0.5">
                   KM Building, Jamoral Ville, Purok 13, Brgy. Cogon, Bogo City, Cebu 6010
                 </p>
-              </div>
-
-              {/* SEPARATED PORTAL SELECTOR TABS */}
-              <div className="auth-role-switcher w-full max-w-lg mb-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthPortalTab('user');
-                    setSignupRole('user');
-                    setAuthError('');
-                    setAuthSuccess('');
-                  }}
-                  className={`auth-role-tab flex-1 ${!isAdminSignup ? 'auth-role-tab-active auth-role-tab-active-user' : ''}`}
-                >
-                  <Icons.User className="auth-role-tab-icon" />
-                  <span>Student / Trainee Portal</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthPortalTab('admin');
-                    setSignupRole('admin');
-                    setAuthError('');
-                    setAuthSuccess('');
-                  }}
-                  className={`auth-role-tab flex-1 ${isAdminSignup ? 'auth-role-tab-active auth-role-tab-active-admin' : ''}`}
-                >
-                  <Icons.Shield className="auth-role-tab-icon" />
-                  <span>Administrator Portal</span>
-                </button>
               </div>
 
               {/* SIGN UP CARD */}
@@ -2809,9 +2786,9 @@
                 {/* Header Switcher */}
                 <div className="auth-card-head flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${isAdminSignup ? 'bg-emerald-500' : 'bg-orange-500'}`}></span>
+                    <span className="w-2 h-2 rounded-full bg-orange-500"></span>
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
-                      {isAdminSignup ? 'Create Administrator Account' : 'Create Trainee Account'}
+                      Create Trainee Account
                     </span>
                   </div>
                   <button
@@ -2821,10 +2798,7 @@
                       setAuthSuccess('');
                       navigateTo('login');
                     }}
-                    className={`text-xs font-semibold flex items-center gap-1 transition ${isAdminSignup
-                      ? 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-600'
-                      : 'text-orange-600 dark:text-orange-400 hover:text-orange-500'
-                      }`}
+                    className="text-xs font-semibold flex items-center gap-1 transition-colors duration-150 text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300"
                   >
                     <span>Sign In</span>
                     <Icons.ArrowRight className="w-3.5 h-3.5" />
@@ -2845,17 +2819,17 @@
                   </div>
                 )}
 
-                <form onSubmit={handleSignUp} className={`auth-form ${isAdminSignup ? 'auth-role-admin' : 'auth-role-user'}`} key={isAdminSignup ? 'signup-admin-form' : 'signup-user-form'}>
+                <form onSubmit={handleSignUp} className="auth-form auth-role-user" key="signup-user-form">
                   {/* 2-Column Grid: Full Name & Email Address */}
                   <div className="auth-field-grid grid grid-cols-1 sm:grid-cols-2 stagger-1">
                     <div>
                       <label htmlFor="signup-name" className="auth-label">
-                        {isAdminSignup ? 'Administrator / Staff Name' : 'Trainee Full Name'}
+                        Trainee Full Name
                       </label>
                       <input
                         id="signup-name"
                         type="text"
-                        placeholder={isAdminSignup ? 'e.g. Administrator' : 'e.g. Jell Marie Alcotibo'}
+                        placeholder="e.g. Jell Marie Alcotibo"
                         value={signupName}
                         onChange={(e) => setSignupName(e.target.value)}
                         className="auth-input w-full"
@@ -2864,12 +2838,12 @@
                     </div>
                     <div>
                       <label htmlFor="signup-email" className="auth-label">
-                        {isAdminSignup ? 'Official Admin Email' : 'Student Email Address'}
+                        Student Email Address
                       </label>
                       <input
                         id="signup-email"
                         type="email"
-                        placeholder={isAdminSignup ? 'admin@system.local' : 'trainee@school.edu'}
+                        placeholder="trainee@school.edu"
                         value={authEmail}
                         onChange={(e) => setAuthEmail(e.target.value)}
                         className="auth-input w-full"
@@ -2878,68 +2852,46 @@
                     </div>
                   </div>
 
-                  {/* USER SPECIFIC FIELDS: BATCH & STUDENT ID */}
-                  {!isAdminSignup ? (
-                    <div className="auth-field-grid grid grid-cols-1 sm:grid-cols-2 stagger-2">
-                      <div>
-                        <label htmlFor="signup-batch" className="auth-label auth-label-inline">
-                          <Icons.FileText className="w-3.5 h-3.5 text-orange-500" />
-                          <span>Batch Number</span>
-                        </label>
-                        <select
-                          id="signup-batch"
-                          value={signupBatch}
-                          onChange={(e) => setSignupBatch(e.target.value)}
-                          className="auth-input auth-select w-full"
-                          required
-                        >
-                          <option value="">Select Batch</option>
-                          {availableBatches.map((b) => (
-                            <option key={`signup-${b.batch_number}`} value={b.batch_number}>
-                              {b.batch_number}
-                              {b.department ? ` • ${b.department}` : ''}
-                              {b.year_level ? ` (${b.year_level})` : ''}
-                            </option>
-                          ))}
-                        </select>
-                        <p className="auth-hint">Loaded from the portal batch registry.</p>
-                      </div>
-                      <div>
-                        <label htmlFor="signup-id" className="auth-label auth-label-inline">
-                          <Icons.User className="w-3.5 h-3.5 text-orange-500" />
-                          <span>Student ID</span>
-                        </label>
-                        <input
-                          id="signup-id"
-                          type="text"
-                          placeholder="e.g. 2026-B1-004"
-                          value={signupStudentId}
-                          onChange={(e) => setSignupStudentId(e.target.value)}
-                          className="auth-input w-full"
-                        />
-                      </div>
+                  {/* TRAINEE FIELDS: BATCH & STUDENT ID */}
+                  <div className="auth-field-grid grid grid-cols-1 sm:grid-cols-2 stagger-2">
+                    <div>
+                      <label htmlFor="signup-batch" className="auth-label auth-label-inline">
+                        <Icons.FileText className="w-3.5 h-3.5 text-orange-500" />
+                        <span>Batch Number</span>
+                      </label>
+                      <select
+                        id="signup-batch"
+                        value={signupBatch}
+                        onChange={(e) => setSignupBatch(e.target.value)}
+                        className="auth-input auth-select w-full"
+                        required
+                      >
+                        <option value="">Select Batch</option>
+                        {availableBatches.map((b) => (
+                          <option key={`signup-${b.batch_number}`} value={b.batch_number}>
+                            {b.batch_number}
+                            {b.department ? ` • ${b.department}` : ''}
+                            {b.year_level ? ` (${b.year_level})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="auth-hint">Loaded from the portal batch registry.</p>
                     </div>
-                  ) : (
-                    /* ADMIN SPECIFIC FIELDS: PASSCODE VERIFICATION */
-                    <div className="auth-passcode-box stagger-2">
-                      <label htmlFor="signup-admin-passcode" className="auth-label auth-label-admin auth-label-inline">
-                        <Icons.Shield className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Administrator Authorization Passcode</span>
+                    <div>
+                      <label htmlFor="signup-id" className="auth-label auth-label-inline">
+                        <Icons.User className="w-3.5 h-3.5 text-orange-500" />
+                        <span>Student ID</span>
                       </label>
                       <input
-                        id="signup-admin-passcode"
-                        type="password"
-                        placeholder="Enter master admin passcode (demo: admin123)"
-                        value={adminPasscode}
-                        onChange={(e) => setAdminPasscode(e.target.value)}
-                        className="auth-input auth-input-passcode w-full"
-                        required
+                        id="signup-id"
+                        type="text"
+                        placeholder="e.g. 2026-B1-004"
+                        value={signupStudentId}
+                        onChange={(e) => setSignupStudentId(e.target.value)}
+                        className="auth-input w-full"
                       />
-                      <p className="auth-hint auth-hint-admin">
-                        Requires coordinator key to unlock administrative document verification permissions.
-                      </p>
                     </div>
-                  )}
+                  </div>
 
                   {/* Password Field */}
                   <div className="auth-field stagger-3">
@@ -2972,10 +2924,7 @@
                     <button
                       type="submit"
                       disabled={isAuthenticating}
-                      className={`auth-submit w-full rounded-xl font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-75 ${isAdminSignup
-                        ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white'
-                        : 'bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 text-white'
-                        }`}
+                      className="auth-submit w-full rounded-xl font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-75 bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 text-white"
                     >
                       {isAuthenticating ? (
                         <>
@@ -2983,10 +2932,10 @@
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                           </svg>
-                          <span>Creating Account & Syncing...</span>
+                          <span>Creating Account &amp; Syncing...</span>
                         </>
                       ) : (
-                        <span>{isAdminSignup ? 'Complete Administrator Registration ' : 'Complete Trainee Registration '}</span>
+                        <span>Complete Trainee Registration</span>
                       )}
                     </button>
 
@@ -3000,10 +2949,7 @@
                             setAuthSuccess('');
                             navigateTo('login');
                           }}
-                          className={`font-bold transition hover:underline ${isAdminSignup
-                            ? 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-600'
-                            : 'text-orange-600 dark:text-orange-400 hover:text-orange-500'
-                            }`}
+                          className="font-bold transition-colors duration-150 hover:underline text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300"
                         >
                           Sign In here
                         </button>
@@ -3025,8 +2971,6 @@
       // 3. DEDICATED LOGIN PAGE (SHOWN BEFORE REDIRECTING TO MAIN PAGE)
       // =====================================================================
       if (currentView === 'login' || !currentUser) {
-        const isAdminLogin = (authPortalTab === 'admin');
-
         return (
           <div className="auth-hero-scope min-h-screen bg-slate-950 flex flex-col justify-center items-center p-3 sm:p-4 md:p-6 relative overflow-y-auto">
             {/* Top-Left Logo + Company Name */}
@@ -3069,7 +3013,7 @@
               className="w-full max-w-md my-auto py-2 sm:py-4 flex flex-col items-center relative z-10 sm:-translate-y-[25px]"
             >
               {/* Portal Branding */}
-              <div className="text-center mb-3 w-full mt-20 sm:mt-16">
+              <div className="text-center mb-4 w-full mt-20 sm:mt-16">
                 <div className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-stone-600 mt-2 mb-2">
                   <span>Practical Skills</span>
                   <span className="w-1 h-1 rounded-full bg-orange-500"></span>
@@ -3077,61 +3021,30 @@
                 </div>
 
                 <h1 className="text-lg sm:text-xl font-black text-stone-900 tracking-tight flex items-center justify-center gap-2 flex-wrap mt-1">
-                  {isAdminLogin ? 'ADMINISTRATOR GATEWAY' : 'KM100 REQUIREMENTS PORTAL'}
+                  KM100 REQUIREMENTS PORTAL
                 </h1>
                 <p className="text-xs text-stone-600 font-medium mt-0.5 animate-subtitle">
-                  {isAdminLogin
-                    ? 'Staff, Instructors & Document Coordinators Only'
-                    : 'Diploma & Technical-Vocational Trainee Portal'}
+                  Diploma &amp; Technical-Vocational Trainee Portal
                 </p>
                 <p className="text-[10px] text-stone-500 font-medium mt-1">
                   KM Building, Jamoral Ville, Purok 13, Brgy. Cogon, Bogo City, Cebu 6010
                 </p>
               </div>
 
-              {/* SEPARATED PORTAL SELECTOR TABS */}
-              <div className="auth-role-switcher w-full mb-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthPortalTab('user');
-                    setAuthError('');
-                    setAuthSuccess('');
-                  }}
-                  className={`auth-role-tab flex-1 ${!isAdminLogin ? 'auth-role-tab-active auth-role-tab-active-user' : ''}`}
-                >
-                  <Icons.User className="auth-role-tab-icon" />
-                  <span>Student / Trainee Portal</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthPortalTab('admin');
-                    setAuthError('');
-                    setAuthSuccess('');
-                  }}
-                  className={`auth-role-tab flex-1 ${isAdminLogin ? 'auth-role-tab-active auth-role-tab-active-admin' : ''}`}
-                >
-                  <Icons.Shield className="auth-role-tab-icon" />
-                  <span>Administrator Portal</span>
-                </button>
-              </div>
-
-
               {/* LOGIN CARD */}
               <div
                 className={`auth-card bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl p-4 sm:p-6 w-full auth-card-glow transition-all duration-200 ${shakeError ? 'shake-error' : ''}`}
               >
-                {/* Header Switcher */}
+                {/* Card Header */}
                 <div className="auth-card-head flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${isAdminLogin ? 'bg-emerald-500' : 'bg-orange-500'}`}></span>
+                    <span className="w-2 h-2 rounded-full bg-orange-500"></span>
                     <div>
                       <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                        {isAdminLogin ? 'Administrator Sign In' : 'Student / Trainee Sign In'}
+                        Welcome Back
                       </h2>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {isAdminLogin ? 'Staff authentication & access clearance' : 'Access your trainee requirements & scan records'}
+                        Sign in with your trainee or administrator account
                       </p>
                     </div>
                   </div>
@@ -3153,18 +3066,19 @@
                   </div>
                 )}
 
-                <form onSubmit={handleLogin} className={`auth-form animate-form-enter ${isAdminLogin ? 'auth-role-admin' : 'auth-role-user'}`} key={isAdminLogin ? 'login-admin-form' : 'login-user-form'}>
+                <form onSubmit={handleLogin} className="auth-form auth-role-user animate-form-enter" key="login-unified-form">
                   <div className="auth-field stagger-3">
                     <label htmlFor="login-email" className="auth-label">
-                      {isAdminLogin ? 'Admin Email Address' : 'Student Email Address'}
+                      Email Address
                     </label>
                     <input
                       id="login-email"
                       type="email"
                       value={authEmail}
                       onChange={(e) => setAuthEmail(e.target.value)}
-                      placeholder={isAdminLogin ? 'admin@system.local' : 'e.g. juan.dela.cruz@school.edu'}
+                      placeholder="name@example.com"
                       className="auth-input w-full"
+                      autoComplete="username"
                       required
                     />
                   </div>
@@ -3179,6 +3093,7 @@
                         onChange={(e) => setAuthPassword(e.target.value)}
                         placeholder="Enter your account password"
                         className="auth-input auth-input-password w-full"
+                        autoComplete="current-password"
                         required
                       />
                       <button
@@ -3206,10 +3121,7 @@
                         setForgotPasswordSuccess('');
                         setShowForgotPasswordModal(true);
                       }}
-                      className={`auth-link text-[11.5px] font-semibold ${isAdminLogin
-                        ? 'text-emerald-700 hover:text-emerald-800'
-                        : 'text-orange-600 hover:text-orange-700'
-                        }`}
+                      className="auth-link text-[11.5px] font-semibold text-orange-600 hover:text-orange-700"
                     >
                       Forgot password?
                     </button>
@@ -3219,10 +3131,7 @@
                     <button
                       type="submit"
                       disabled={isAuthenticating}
-                      className={`auth-submit w-full rounded-xl font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-75 ${isAdminLogin
-                        ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white'
-                        : 'bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 text-white'
-                        }`}
+                      className="auth-submit w-full rounded-xl font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-75 bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 text-white"
                     >
                       {isAuthenticating ? (
                         <>
@@ -3230,45 +3139,27 @@
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                           </svg>
-                          <span>Verifying & Redirecting...</span>
+                          <span>Verifying &amp; Redirecting...</span>
                         </>
                       ) : (
-                        <span>{isAdminLogin ? 'Sign In as Administrator ' : 'Sign In as Trainee '}</span>
+                        <span>Sign In</span>
                       )}
                     </button>
 
                     <div className="text-center pt-2 border-t border-slate-200 dark:border-slate-800">
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         Don't have an account yet?{' '}
-                        {!isAdminLogin && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAuthError('');
-                              setAuthSuccess('');
-                              setSignupRole('user');
-                              navigateTo('signup');
-                            }}
-                            className="font-bold transition hover:underline text-orange-600 dark:text-orange-400 hover:text-orange-500"
-                          >
-                            Register Trainee Account
-                          </button>
-                        )}
-                        {isAdminLogin && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAuthError('');
-                              setAuthSuccess('');
-                              setAuthPortalTab('admin');
-                              setSignupRole('admin');
-                              navigateTo('signup');
-                            }}
-                            className="font-bold transition hover:underline text-emerald-700 dark:text-emerald-400 hover:text-emerald-600"
-                          >
-                            Register Admin Account
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAuthError('');
+                            setAuthSuccess('');
+                            navigateTo('signup');
+                          }}
+                          className="font-bold transition-colors duration-150 hover:underline text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300"
+                        >
+                          Register Trainee Account
+                        </button>
                       </p>
                     </div>
                   </div>
@@ -3496,7 +3387,7 @@
 
               {/* ============================================================
                   DASHBOARD VIEWS (data-section: overview / approvals /
-                  diploma-batches / nc2-batches / lookup / accounts)
+                  diploma-batches / nc2-batches / registry / accounts)
                   ============================================================ */}
               {isAdminUser && !searchResult && (
                 <div className="km-dashboard-view" data-dashboard-section={dashboardSection}>
@@ -3507,7 +3398,7 @@
                         {dashboardSection === 'approvals' && 'Approvals Queue'}
                         {dashboardSection === 'diploma-batches' && '3-Year Diploma Batches'}
                         {dashboardSection === 'nc2-batches' && 'NC II Batches & Trainers'}
-                        {dashboardSection === 'lookup' && 'Student Lookup'}
+                        {dashboardSection === 'lookup' && 'Student Registry'}
                         {dashboardSection === 'accounts' && 'Accounts & Controls'}
                         {dashboardSection === 'overview' && 'Overview'}
                       </h1>
@@ -3515,20 +3406,15 @@
                         {dashboardSection === 'approvals' && 'Verify PENDING student uploads and return unclear scans with a remark.'}
                         {dashboardSection === 'diploma-batches' && 'Seven diploma tracks grouped by department, with live 1st–3rd Year student counts.'}
                         {dashboardSection === 'nc2-batches' && 'The four TWSP trainer qualifications plus live NC II trainee batches.'}
-                        {dashboardSection === 'lookup' && 'Search a Batch Number and Full Name to open the clearance registry.'}
+                        {dashboardSection === 'lookup' && 'Clearance registry for the selected trainee.'}
                         {dashboardSection === 'accounts' && 'Signed-in administrator, security actions, and local browser registry status.'}
                         {dashboardSection === 'overview' && 'Live counts from the browser registry. No database record is modified here.'}
                       </p>
                     </div>
                     <div className="km-dashboard-heading-actions">
-                      {dashboardSection === 'lookup' ? (
+                      {dashboardSection === 'lookup' && (
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDashboardSection('overview')}>
                           Back to Overview
-                        </button>
-                      ) : (
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDashboardSection('lookup')}>
-                          <Icons.Search className="w-4 h-4" />
-                          <span>Student Lookup</span>
                         </button>
                       )}
                       {isSuperAdmin && (
@@ -3598,11 +3484,11 @@
                           </span>
                           <Icons.ArrowRight className="w-4 h-4 ml-auto text-slate-400" />
                         </button>
-                        <button type="button" className="km-quick-card" onClick={() => openDashboardSection('lookup')}>
-                          <span className="km-quick-icon"><Icons.Search className="w-5 h-5" /></span>
+                        <button type="button" className="km-quick-card" onClick={() => openDashboardSection('nc2-batches')}>
+                          <span className="km-quick-icon"><Icons.Tool className="w-5 h-5" /></span>
                           <span>
-                            <strong>Find a student</strong>
-                            <small>Open a clearance registry by batch and name</small>
+                            <strong>NC II &amp; Trainers</strong>
+                            <small>4 qualifications with live trainer batches</small>
                           </span>
                           <Icons.ArrowRight className="w-4 h-4 ml-auto text-slate-400" />
                         </button>
@@ -3635,11 +3521,13 @@
                                   <span className="km-table-meta">{intern.batch_number} · {req.name}</span>
                                 </div>
                                 <div className="km-table-actions">
-                                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => openStudentFromDashboard(intern, req)}>
-                                    Open
+                                  <button type="button" className="km-btn-open-student" onClick={() => openStudentFromDashboard(intern, req)}>
+                                    <Icons.User className="w-3.5 h-3.5" />
+                                    <span>Open</span>
                                   </button>
-                                  <button type="button" className="btn btn-primary btn-sm" onClick={() => reviewUpload({ ...req, requirement_id: req.id, requirement_name: req.name }, 'approve')}>
-                                    Approve
+                                  <button type="button" className="km-btn-approve" onClick={() => reviewUpload({ ...req, requirement_id: req.id, requirement_name: req.name }, 'approve')}>
+                                    <Icons.Check className="w-3.5 h-3.5" />
+                                    <span>Approve</span>
                                   </button>
                                 </div>
                               </div>
@@ -3675,10 +3563,11 @@
                                 {req.remarks ? <span className="km-table-note">{req.remarks}</span> : null}
                               </div>
                               <div className="km-table-actions">
-                                <button type="button" className="btn btn-secondary btn-sm" onClick={() => openStudentFromDashboard(intern, req)}>
-                                  Open Student
+                                <button type="button" className="km-btn-open-student" onClick={() => openStudentFromDashboard(intern, req)}>
+                                  <Icons.User className="w-3.5 h-3.5" />
+                                  <span>Open Student</span>
                                 </button>
-                                <button type="button" className="btn btn-primary btn-sm" onClick={() => reviewUpload({ ...req, requirement_id: req.id, requirement_name: req.name }, 'approve')}>
+                                <button type="button" className="km-btn-approve" onClick={() => reviewUpload({ ...req, requirement_id: req.id, requirement_name: req.name }, 'approve')}>
                                   <Icons.Check className="w-3.5 h-3.5" />
                                   <span>Approve</span>
                                 </button>
@@ -3765,7 +3654,7 @@
                                   onClick={() => {
                                     const firstStudent = internDatabase.find((intern) => intern.batch_number === batch.batch_number);
                                     if (firstStudent) openStudentFromDashboard(firstStudent);
-                                    else openDashboardSection('lookup');
+                                    else openDashboardSection('nc2-batches');
                                   }}
                                   title="Open a trainee from this batch"
                                 >
@@ -3918,14 +3807,15 @@
                                 setIsAdminSidebarOpen(false);
                                 performSearch(b, n);
                               }}
-                              className="py-1.5 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition active:scale-95"
+                              className="km-btn-open-student"
                             >
-                              Open Student
+                              <Icons.User className="w-3.5 h-3.5" />
+                              <span>Open Student</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => reviewUpload(item, 'approve')}
-                              className="py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1.5 active:scale-95"
+                              className="km-btn-approve"
                             >
                               <Icons.Check className="w-3.5 h-3.5" />
                               <span>Approve</span>
@@ -4490,9 +4380,9 @@
                                           ...req,
                                           folder: scanFolderFor(searchResult && searchResult.requirements),
                                         })}
-                                        className="py-1.5 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 active:scale-95"
+                                        className="km-btn-view-returned"
                                       >
-                                        <Icons.FileText className="w-3.5 h-3.5" />
+                                        <Icons.FileText className="w-3.5 h-3.5 text-white" />
                                         <span>View Returned File</span>
                                       </button>
                                     )}
