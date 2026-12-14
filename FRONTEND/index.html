@@ -1281,6 +1281,19 @@
       const [newBatchCustomTrainerReqs, setNewBatchCustomTrainerReqs] = useState([]);
       const [trainerReqDraft, setTrainerReqDraft] = useState('');
 
+      // Per-batch requirement editor: issues (or retires) documents for a batch
+      // that already exists, optionally for every batch in the same course.
+      const [showBatchReqEditor, setShowBatchReqEditor] = useState(false);
+      const [batchReqEditorBatch, setBatchReqEditorBatch] = useState(null);
+      const [batchReqCourseBatches, setBatchReqCourseBatches] = useState([]);
+      const [batchReqIds, setBatchReqIds] = useState([]);
+      const [batchReqCustomReqs, setBatchReqCustomReqs] = useState([]);
+      const [batchReqDraft, setBatchReqDraft] = useState('');
+      const [batchReqApplyCourse, setBatchReqApplyCourse] = useState(false);
+      const [batchReqMsg, setBatchReqMsg] = useState('');
+      const [batchReqError, setBatchReqError] = useState('');
+      const [isSavingBatchReq, setIsSavingBatchReq] = useState(false);
+
       const updateBatchRow = (setter, index, field, value) => {
         setter(rows => rows.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
       };
@@ -1464,6 +1477,84 @@
         setNewBatchCustomTrainerReqs,
         setTrainerReqDraft
       );
+
+      const addBatchRequirement = () => commitCustomRequirement(
+        batchReqDraft,
+        requirementTypes,
+        batchReqIds,
+        setBatchReqIds,
+        batchReqCustomReqs,
+        setBatchReqCustomReqs,
+        setBatchReqDraft
+      );
+
+      // Opens the editor pinned to one existing batch (and remembers the other
+      // batches of the same course, so the checklist can be issued course-wide).
+      const openBatchRequirementEditor = (batch, courseBatches) => {
+        if (!batch) return;
+        const issued = Array.isArray(batch.requirements) ? batch.requirements : [];
+        const ids = [];
+        const custom = [];
+        issued.forEach((row) => {
+          const match = (requirementTypes || []).find(
+            type => String(type.id) === String(row.requirement_type_id)
+          );
+          if (match) {
+            if (!ids.some(id => String(id) === String(match.id))) ids.push(match.id);
+          } else if (row.name && !custom.some(name => name.toLowerCase() === row.name.toLowerCase())) {
+            custom.push(row.name);
+          }
+        });
+        const siblingBatches = ((courseBatches && courseBatches.length) ? courseBatches : [batch])
+          .map(item => item.batch_number)
+          .filter(Boolean);
+
+        setBatchReqEditorBatch(batch);
+        setBatchReqCourseBatches(siblingBatches);
+        setBatchReqIds(ids);
+        setBatchReqCustomReqs(custom);
+        setBatchReqDraft('');
+        setBatchReqApplyCourse(false);
+        setBatchReqMsg('');
+        setBatchReqError('');
+        setShowBatchReqEditor(true);
+      };
+
+      const saveBatchRequirements = async () => {
+        setBatchReqError('');
+        setBatchReqMsg('');
+        if (!batchReqEditorBatch) return;
+        if (!window.api || typeof window.api.updateBatchRequirements !== 'function') {
+          setBatchReqError('API client unavailable.');
+          return;
+        }
+
+        const targets = batchReqApplyCourse && batchReqCourseBatches.length
+          ? batchReqCourseBatches
+          : [batchReqEditorBatch.batch_number];
+        const requirements = buildRequirementPayload(
+          requirementTypes,
+          batchReqIds,
+          batchReqCustomReqs,
+          'requirement_type_id'
+        );
+
+        setIsSavingBatchReq(true);
+        const res = await window.api.updateBatchRequirements(targets, requirements);
+        setIsSavingBatchReq(false);
+
+        if (!res || res.error) {
+          setBatchReqError((res && res.error) || 'Could not update the batch requirements.');
+          return;
+        }
+
+        setBatchReqMsg(res.message || 'Batch requirements updated.');
+        await loadCatalog();
+        setTimeout(() => {
+          setShowBatchReqEditor(false);
+          setBatchReqMsg('');
+        }, 1500);
+      };
 
       const requirementDraftKeyDown = (event, addFn) => {
         if (event.key === 'Enter') {
@@ -2251,11 +2342,66 @@
           return;
         }
 
+        // A name already enrolled in the same batch is an existing clearance,
+        // not a new trainee, so block the duplicate before any record is written.
+        const nameKey = (value) => String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        let existingInterns = internDatabase || [];
+        if (window.api && typeof window.api.listInterns === 'function') {
+          try {
+            const live = await window.api.listInterns();
+            if (Array.isArray(live)) existingInterns = live;
+          } catch (_) { }
+        }
+        const duplicateIntern = existingInterns.find(intern => (
+          String(intern.batch_number || '').trim().toLowerCase() === signupBatch.trim().toLowerCase()
+          && nameKey(intern.full_name) === nameKey(signupName)
+        ));
+        if (duplicateIntern) {
+          setAuthError(`${signupName.trim()} is already enrolled in ${signupBatch.trim()}. Log in to that trainee's existing clearance instead of signing up again.`);
+          setShakeError(true);
+          setTimeout(() => setShakeError(false), 500);
+          return;
+        }
+
         setIsAuthenticating(true);
 
         let createdUserId = null;
 
-        // 1. Register with Laravel Backend via window.api (frontend/src/services/api.js)
+        // Create the matching intern record for the chosen batch first: the
+        // data layer rejects a duplicate name in the same batch, and that
+        // rejection must stop the signup before a login account is created.
+        if (window.api) {
+          const signupBatchRecord = (availableBatches || []).find(
+            batch => String(batch.batch_number || '').trim().toLowerCase() === signupBatch.trim().toLowerCase()
+          );
+          try {
+            const internRes = await window.api.createIntern({
+              full_name: signupName.trim(),
+              batch_number: signupBatch.trim(),
+              student_id: signupStudentId.trim() || `ID-${Date.now().toString().slice(-4)}`,
+              email: emailClean,
+              department: (signupBatchRecord && signupBatchRecord.department)
+                || signupDept.trim()
+                || 'General TVET',
+              program_type: signupBatchRecord ? signupBatchRecord.program_type : undefined,
+              program_code: signupBatchRecord ? signupBatchRecord.program_code : undefined,
+              program_name: signupBatchRecord ? signupBatchRecord.program_name : undefined,
+              program_department: signupBatchRecord ? signupBatchRecord.program_department : undefined,
+              year_level: signupBatchRecord ? signupBatchRecord.year_level : undefined
+            });
+            if (internRes && internRes.error) {
+              setIsAuthenticating(false);
+              setAuthError(internRes.error);
+              setShakeError(true);
+              setTimeout(() => setShakeError(false), 500);
+              return;
+            }
+          } catch (internErr) {
+            console.warn("Could not sync new intern to Laravel:", internErr);
+          }
+        }
+
+        // 2. Register with Laravel Backend via window.api (frontend/src/services/api.js)
         //    Self-registration is Student/Trainee only; administrator accounts
         //    are provisioned automatically in the database.
         if (window.api) {
@@ -2271,32 +2417,6 @@
             }
           } catch (err) {
             console.warn("Laravel signup error:", err);
-          }
-        }
-
-        // Also create the matching intern record for the chosen batch so the
-        // new trainee immediately appears in the correct program/track.
-        if (window.api) {
-          const signupBatchRecord = (availableBatches || []).find(
-            batch => String(batch.batch_number || '').trim().toLowerCase() === signupBatch.trim().toLowerCase()
-          );
-          try {
-            await window.api.createIntern({
-              full_name: signupName.trim(),
-              batch_number: signupBatch.trim(),
-              student_id: signupStudentId.trim() || `ID-${Date.now().toString().slice(-4)}`,
-              email: emailClean,
-              department: (signupBatchRecord && signupBatchRecord.department)
-                || signupDept.trim()
-                || 'General TVET',
-              program_type: signupBatchRecord ? signupBatchRecord.program_type : undefined,
-              program_code: signupBatchRecord ? signupBatchRecord.program_code : undefined,
-              program_name: signupBatchRecord ? signupBatchRecord.program_name : undefined,
-              program_department: signupBatchRecord ? signupBatchRecord.program_department : undefined,
-              year_level: signupBatchRecord ? signupBatchRecord.year_level : undefined
-            });
-          } catch (internErr) {
-            console.warn("Could not sync new intern to Laravel:", internErr);
           }
         }
 
@@ -4194,21 +4314,34 @@
                                 const studentCount = courseStudents.filter(
                                   (student) => student.batch_number === batch.batch_number
                                 ).length;
+                                const issuedCount = (batch.requirements || []).length;
                                 return (
-                                  <button
-                                    type="button"
-                                    className="km-course-batch"
-                                    key={batch.batch_number || batch.id}
-                                    disabled={!firstStudent}
-                                    title={firstStudent ? 'Open a student from this batch' : 'No enrolled student in this batch yet'}
-                                    onClick={() => firstStudent && openStudentFromDashboard(firstStudent)}
-                                  >
-                                    <span className="km-course-batch-main">
-                                      <strong>{batch.batch_number}</strong>
-                                      <small>{[batch.batch_name, batch.year_level].filter(Boolean).join(' · ')}</small>
-                                    </span>
-                                    <span className="km-pill">{studentCount} students</span>
-                                  </button>
+                                  <div className="km-course-batch-row" key={batch.batch_number || batch.id}>
+                                    <button
+                                      type="button"
+                                      className="km-course-batch"
+                                      disabled={!firstStudent}
+                                      title={firstStudent ? 'Open a student from this batch' : 'No enrolled student in this batch yet'}
+                                      onClick={() => firstStudent && openStudentFromDashboard(firstStudent)}
+                                    >
+                                      <span className="km-course-batch-main">
+                                        <strong>{batch.batch_number}</strong>
+                                        <small>{[batch.batch_name, batch.year_level].filter(Boolean).join(' · ')}</small>
+                                      </span>
+                                      <span className="km-pill">{studentCount} students</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="btn btn-secondary btn-sm km-course-batch-req"
+                                      onClick={() => openBatchRequirementEditor(batch, courseVisibleBatches)}
+                                      title={issuedCount
+                                        ? `Issue or update the ${issuedCount} document(s) required for this whole batch`
+                                        : 'Issue the documents required for this whole batch'}
+                                    >
+                                      <Icons.ClipboardCheck className="w-4 h-4" />
+                                      <span>Requirements ({issuedCount})</span>
+                                    </button>
+                                  </div>
                                 );
                               })}
                             </div>
@@ -6742,6 +6875,173 @@
                         </button>
                       </div>
                     </form>
+                  </div>
+                </div>
+              </ModalPortal>
+            )}
+
+            {showBatchReqEditor && batchReqEditorBatch && (
+              <ModalPortal>
+                <div className="fixed-modal-overlay">
+                  <div role="dialog" aria-modal="true" aria-labelledby="batch-req-title" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl max-h-[85vh] overflow-y-auto overscroll-contain p-4 sm:p-6 shadow-2xl space-y-4 animate-modal-pop">
+                    <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 flex-shrink-0">
+                          <Icons.ClipboardCheck className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 id="batch-req-title" className="text-base font-bold text-slate-900 dark:text-white">Batch Requirements</h3>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {[batchReqEditorBatch.batch_number, batchReqEditorBatch.program_code, batchReqEditorBatch.year_level]
+                              .filter(Boolean).join(' · ')}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Close batch requirements dialog"
+                        onClick={() => { setShowBatchReqEditor(false); setBatchReqError(''); setBatchReqMsg(''); }}
+                        className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 text-sm font-bold transition flex-shrink-0"
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    <div className="space-y-2.5 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Documents issued to this batch</h4>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                            Trainees already enrolled get newly ticked documents added as LACKING. Unticking a document
+                            only removes it while it has not been uploaded or reviewed.
+                          </p>
+                        </div>
+                        <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex-shrink-0">
+                          {batchReqIds.length + batchReqCustomReqs.length} selected
+                        </span>
+                      </div>
+
+                      {batchReqIds.length === 0 && batchReqCustomReqs.length === 0 && (
+                        <p className="text-[11px] font-semibold px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-dashed border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400">
+                          Empty checklist — this batch currently requires no documents.
+                        </p>
+                      )}
+
+                      {requirementTypes.length === 0 ? (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">Loading requirements from ojt_db...</p>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                          {requirementTypesForProgram(programKindOf(batchReqEditorBatch)).map(type => {
+                            const checked = batchReqIds.some(id => String(id) === String(type.id));
+                            return (
+                              <label
+                                key={`batch-edit-req-${type.id}`}
+                                className={`flex items-start gap-2 p-2 rounded-lg border cursor-pointer transition ${checked
+                                  ? 'border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10'
+                                  : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40'
+                                  }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleRequirementId(setBatchReqIds, type.id)}
+                                  className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 accent-emerald-600"
+                                />
+                                <span className="text-[11px] leading-snug text-slate-700 dark:text-slate-300">{type.name}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {batchReqCustomReqs.length > 0 && (
+                        <div className="space-y-1.5">
+                          {batchReqCustomReqs.map(name => (
+                            <div key={`batch-edit-custom-${name}`} className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10">
+                              <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                                <Icons.Plus className="w-3 h-3" />
+                                {name}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Remove ${name}`}
+                                onClick={() => setBatchReqCustomReqs(names => names.filter(existing => existing !== name))}
+                                className="w-6 h-6 rounded-md text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-xs font-bold transition"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          value={batchReqDraft}
+                          onChange={(e) => setBatchReqDraft(e.target.value)}
+                          onKeyDown={(e) => requirementDraftKeyDown(e, addBatchRequirement)}
+                          placeholder="Add a custom requirement (e.g. NBI Clearance)"
+                          className="flex-1 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:border-emerald-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={addBatchRequirement}
+                          disabled={!batchReqDraft.trim()}
+                          className="inline-flex items-center justify-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-200 dark:hover:bg-emerald-500/25 disabled:opacity-40 transition active:scale-95"
+                        >
+                          <Icons.Plus className="w-3 h-3" />
+                          <span>Add Requirement</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {batchReqCourseBatches.length > 1 && (
+                      <label className="flex items-start gap-2 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={batchReqApplyCourse}
+                          onChange={(e) => setBatchReqApplyCourse(e.target.checked)}
+                          className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 accent-amber-600"
+                        />
+                        <span className="text-[11px] text-amber-900 dark:text-amber-300">
+                          Apply to all {batchReqCourseBatches.length} batches in{' '}
+                          <strong>{batchReqEditorBatch.program_code || batchReqEditorBatch.program_name || 'this course'}</strong>{' '}
+                          so the whole course gets the same documents.
+                        </span>
+                      </label>
+                    )}
+
+                    {batchReqError && (
+                      <p className="text-xs font-semibold text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                        <Icons.AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>{batchReqError}</span>
+                      </p>
+                    )}
+                    {batchReqMsg && (
+                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                        <Icons.CheckCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>{batchReqMsg}</span>
+                      </p>
+                    )}
+
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => { setShowBatchReqEditor(false); setBatchReqError(''); setBatchReqMsg(''); }}
+                        className="flex-1 py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={saveBatchRequirements}
+                        disabled={isSavingBatchReq}
+                        className="flex-1 py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition active:scale-95"
+                      >
+                        {isSavingBatchReq ? 'Saving...' : 'Save Requirements'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </ModalPortal>

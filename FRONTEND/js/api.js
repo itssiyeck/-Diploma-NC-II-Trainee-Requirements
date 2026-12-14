@@ -1508,6 +1508,20 @@
         return { error: 'Full name and batch number are required.' };
       }
 
+      // One trainee per name per batch. Signing up again with a name that is
+      // already enrolled in the same batch would otherwise append a second
+      // clearance record instead of opening the existing one.
+      const nameKey = (value) => String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const duplicate = (db.interns || []).find(
+        (intern) => intern.batch_number === batchNumber
+          && nameKey(intern.full_name) === nameKey(fullName)
+      );
+      if (duplicate) {
+        return {
+          error: `${fullName} is already enrolled in ${batchNumber}. Open that trainee's existing clearance instead of creating a duplicate record.`,
+        };
+      }
+
       // The batch decides the program context when the caller does not send it
       // (plain signup only knows the batch number), so a diploma enrollee is
       // never filed under a generic NC II programme.
@@ -1894,6 +1908,91 @@
       }
 
       return { message: 'Requirement deleted.' };
+    },
+
+    // Issue / update the prescribed checklist for one or more batches after
+    // creation. Every trainee already enrolled in a targeted batch is synced:
+    // new documents are added as LACKING, and a removed document is only taken
+    // off a trainee while it is still untouched (no upload, no review), so
+    // submitted evidence is never silently deleted.
+    updateBatchRequirements: async (batchNumbers, requirementItems) => {
+      await ensureDb();
+      const targets = (Array.isArray(batchNumbers) ? batchNumbers : [batchNumbers])
+        .map((value) => clean(value))
+        .filter(Boolean);
+      if (!targets.length) return { error: 'Choose the batch to update.' };
+
+      const unknown = targets.filter(
+        (batchNumber) => !(db.batches || []).some((batch) => batch.batch_number === batchNumber)
+      );
+      if (unknown.length) return { error: `Batch not found: ${unknown.join(', ')}.` };
+
+      const definitions = resolveDefinitions(
+        Array.isArray(requirementItems) ? requirementItems : [],
+        db.requirement_types || [],
+        'requirement_type_id',
+        []
+      );
+
+      try {
+        let added = 0;
+        let removed = 0;
+        let studentsTouched = 0;
+
+        targets.forEach((batchNumber) => {
+          db.batch_requirements = (db.batch_requirements || [])
+            .filter((row) => row.batch_number !== batchNumber);
+          storeBatchDefinitions(batchNumber, definitions, 'student');
+
+          const definitionNames = new Set(
+            definitions.map((definition) => definition.name.toLowerCase())
+          );
+
+          (db.interns || [])
+            .filter((intern) => intern.batch_number === batchNumber)
+            .forEach((intern) => {
+              studentsTouched += 1;
+              intern.requirements = (intern.requirements || []).filter((req) => {
+                if (definitionNames.has(requirementName(req).toLowerCase())) return true;
+                const untouched = String(req.status || 'lacking') === 'lacking'
+                  && documentValueList(req.document_url).length === 0;
+                if (untouched) {
+                  removed += 1;
+                  return false;
+                }
+                return true;
+              });
+
+              const existingNames = new Set(
+                (intern.requirements || []).map((req) => requirementName(req).toLowerCase())
+              );
+              definitions.forEach((definition) => {
+                if (existingNames.has(definition.name.toLowerCase())) return;
+                intern.requirements.push({
+                  id: uuid(),
+                  requirement_type_id: definition.requirement_type_id || null,
+                  name: definition.name,
+                  status: 'lacking',
+                  remarks: definition.remarks || null,
+                  document_url: null,
+                  scanned_at: null,
+                });
+                added += 1;
+              });
+
+              refreshIntern(intern);
+            });
+        });
+
+        persist();
+        return {
+          message: `${targets.length === 1 ? 'Batch' : `${targets.length} batches`} updated: ${definitions.length} prescribed document(s), ${studentsTouched} trainee(s) synced (${added} added, ${removed} removed).`,
+          batches: targets.slice(),
+        };
+      } catch (e) {
+        db = readStored() || db;
+        return { error: `Could not update the batch requirements: ${e.message}` };
+      }
     },
 
     // ------------------------------------------------------------- Batches

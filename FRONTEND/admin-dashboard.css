@@ -1403,6 +1403,22 @@
   padding: 12px 14px 14px;
 }
 
+.km-course-batch-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.km-course-batch-row .km-course-batch {
+  flex: 1;
+  min-width: 0;
+}
+
+.km-course-batch-req {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .km-course-batch {
   display: flex;
   align-items: center;
