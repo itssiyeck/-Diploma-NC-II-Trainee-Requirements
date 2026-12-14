@@ -1238,18 +1238,10 @@
       const [dashboardSection, setDashboardSection] = useState('overview');
       const [isAdminSidebarOpen, setIsAdminSidebarOpen] = useState(false);
 
-      // Scoped dashboard search. Diploma and NC II filters are independent so
-      // neither dataset can ever leak into the other's results.
-      const [showDiplomaSearch, setShowDiplomaSearch] = useState(false);
-      const [diplomaSearchTrack, setDiplomaSearchTrack] = useState('');
-      const [diplomaSearchYear, setDiplomaSearchYear] = useState('');
-      const [diplomaSearchBatch, setDiplomaSearchBatch] = useState('');
-      const [diplomaSearchName, setDiplomaSearchName] = useState('');
-      const [showNciiSearch, setShowNciiSearch] = useState(false);
-      const [nciiSearchQualification, setNciiSearchQualification] = useState('');
-      const [nciiSearchBatch, setNciiSearchBatch] = useState('');
-      const [nciiSearchTrainee, setNciiSearchTrainee] = useState('');
-      const [nciiSearchTrainer, setNciiSearchTrainer] = useState('');
+      // Scoped Student Registry lookup. 'all' keeps the original mixed
+      // behaviour; 'diploma' / 'ncii' lock the registry dropdowns and quick
+      // picks to a single program family without touching any stored record.
+      const [lookupScope, setLookupScope] = useState('all');
       const [newBatchNumber, setNewBatchNumber] = useState('');
       const [newBatchDept, setNewBatchDept] = useState('TWSP - Bread and Pastry Production NC II');
       const [newBatchName, setNewBatchName] = useState('');
@@ -1507,6 +1499,22 @@
         await loadCatalog();
       };
 
+      // Shared program-family classifier for scoped lookups. A record is a
+      // 3-Year Diploma record when it carries the diploma program type, a year
+      // level, or a D-prefixed program code / department. Everything else is
+      // treated as NC II / TWSP. This never writes to the database.
+      const isDiplomaRecord = (item) => Boolean(item) && (
+        item.program_type === 'diploma'
+        || Boolean(item.year_level)
+        || /^D[A-Z]{2,6}\b/.test(String(item.department || item.program_code || ''))
+      );
+
+      const matchesLookupScope = (item) => {
+        if (lookupScope === 'diploma') return isDiplomaRecord(item);
+        if (lookupScope === 'ncii') return !isDiplomaRecord(item);
+        return true;
+      };
+
       // Available Batches for Dropdown Selection (MySQL-backed batch registry)
       const availableBatches = useMemo(() => {
         const map = new Map();
@@ -1528,26 +1536,45 @@
           if (i.batch_number && !map.has(i.batch_number)) {
             map.set(i.batch_number, {
               batch_number: i.batch_number,
-              batch_name: i.batch_number,
-              department: i.department || ''
+              batch_name: i.batch_name || i.batch_number,
+              department: i.department || '',
+              program_type: i.program_type || '',
+              program_code: i.program_code || '',
+              program_name: i.program_name || '',
+              program_department: i.program_department || '',
+              year_level: i.year_level || ''
             });
           }
         });
         return Array.from(map.values()).sort((a, b) => (a.batch_number || '').localeCompare(b.batch_number || ''));
       }, [batchCatalog, internDatabase]);
 
-      // Available Students for Dropdown Selection (scoped to selected batch or full list)
+      // Student Registry batches, strictly limited to the active lookup scope.
+      const registryBatches = useMemo(
+        () => availableBatches.filter(matchesLookupScope),
+        [availableBatches, lookupScope]
+      );
+
+      // Available Students for Dropdown Selection (scoped to selected batch,
+      // the active program family, or the full list when scope is 'all')
       const availableStudents = useMemo(() => {
-        let list = [];
+        let list = (internDatabase || []).filter(matchesLookupScope);
         if (batchNumber && Array.isArray(internDatabase)) {
           const target = batchNumber.trim().toLowerCase();
-          list = internDatabase.filter(i => i.batch_number && i.batch_number.trim().toLowerCase() === target);
+          const inBatch = list.filter(i => i.batch_number && i.batch_number.trim().toLowerCase() === target);
+          if (inBatch.length > 0) list = inBatch;
         }
-        if (list.length === 0 && Array.isArray(internDatabase)) {
-          list = [...internDatabase];
-        }
-        return list.sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
-      }, [batchNumber, internDatabase]);
+        return [...list].sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
+      }, [batchNumber, internDatabase, lookupScope]);
+
+      // Quick Check picks: always the whole active family, independent of the
+      // currently selected batch, and never mixed across families.
+      const registryStudents = useMemo(
+        () => (internDatabase || [])
+          .filter(matchesLookupScope)
+          .sort((a, b) => (a.full_name || '').localeCompare(b.full_name || '')),
+        [internDatabase, lookupScope]
+      );
       const [isSearching, setIsSearching] = useState(false);
       const [hasSearched, setHasSearched] = useState(false);
       const [searchResult, setSearchResult] = useState(null);
@@ -2553,6 +2580,7 @@
 
       const openStudentFromDashboard = (intern, req) => {
         if (!intern) return;
+        setLookupScope(isDiplomaRecord(intern) ? 'diploma' : 'ncii');
         setBatchNumber(intern.batch_number || '');
         setFullName(intern.full_name || '');
         setDashboardSection('lookup');
@@ -2560,11 +2588,24 @@
         performSearch(intern.batch_number || '', intern.full_name || '');
       };
 
-      const isDiplomaRecord = (item) => Boolean(item) && (
-        item.program_type === 'diploma'
-        || Boolean(item.year_level)
-        || /^D[A-Z]{2,6}\b/.test(String(item.department || item.program_code || ''))
-      );
+      // Direct entry into the Student Registry lookup panel from the scoped
+      // Search buttons. The scope only filters what the admin can pick from;
+      // it never edits or removes any record.
+      const openScopedRegistry = (scope) => {
+        const nextScope = scope === 'diploma' || scope === 'ncii' ? scope : 'all';
+        setLookupScope(nextScope);
+        setBatchNumber('');
+        setFullName('');
+        setSearchResult(null);
+        setHasSearched(false);
+        setShowBatchDropdown(false);
+        setShowFullNameDropdown(false);
+        setDashboardSection('lookup');
+        setIsAdminSidebarOpen(false);
+        try {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (e) { }
+      };
 
       const matchesProgramTrack = (item, track) => {
         if (!item || !track) return false;
@@ -2611,127 +2652,6 @@
       const diplomaStudents = internDatabase.filter(isDiplomaRecord);
       const nciiStudents = internDatabase.filter((intern) => !isDiplomaRecord(intern));
 
-      // ── Scoped search: 3-Year Diploma (diploma records only) ──────────────
-      const scopedText = (value) => String(value || '').trim().toLowerCase();
-      const uniqueRows = (rows, keyFor) => {
-        const seen = new Set();
-        return rows.filter((row) => {
-          const key = keyFor(row);
-          if (seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        });
-      };
-
-      const diplomaTrackFilter = diplomaTracks.find((track) => track.code === diplomaSearchTrack) || null;
-      const diplomaBatchTerm = scopedText(diplomaSearchBatch);
-      const diplomaNameTerm = scopedText(diplomaSearchName);
-      const diplomaSearchActive = Boolean(
-        diplomaSearchTrack || diplomaSearchYear || diplomaBatchTerm || diplomaNameTerm
-      );
-
-      const diplomaMatchesStudent = (student) => {
-        if (!student || !isDiplomaRecord(student)) return false;
-        if (diplomaTrackFilter && !matchesProgramTrack(student, diplomaTrackFilter)) return false;
-        if (diplomaSearchYear && String(student.year_level || '') !== diplomaSearchYear) return false;
-        if (diplomaBatchTerm && !scopedText(student.batch_number).includes(diplomaBatchTerm)) return false;
-        if (diplomaNameTerm && !scopedText(student.full_name).includes(diplomaNameTerm)) return false;
-        return true;
-      };
-
-      const diplomaMatchesBatch = (batch) => {
-        if (!batch || !isDiplomaRecord(batch)) return false;
-        if (diplomaTrackFilter && !matchesProgramTrack(batch, diplomaTrackFilter)) return false;
-        if (diplomaSearchYear && String(batch.year_level || '') !== diplomaSearchYear) return false;
-        if (diplomaBatchTerm && !scopedText(batch.batch_number).includes(diplomaBatchTerm)) return false;
-        return true;
-      };
-
-      const visibleDiplomaDashboardGroups = diplomaDashboardGroups
-        .map((group) => ({
-          ...group,
-          tracks: group.tracks
-            .filter(({ track }) => !diplomaTrackFilter || track.code === diplomaTrackFilter.code)
-            .map(({ track, students, batches }) => ({
-              track,
-              students: diplomaSearchActive ? students.filter(diplomaMatchesStudent) : students,
-              batches: diplomaSearchActive ? batches.filter(diplomaMatchesBatch) : batches,
-            }))
-            .filter(({ students, batches }) => (
-              !diplomaSearchActive || students.length > 0 || batches.length > 0
-            )),
-        }))
-        .filter((group) => group.tracks.length > 0);
-
-      const diplomaSearchStudents = diplomaStudents.filter(diplomaMatchesStudent);
-      const diplomaSearchBatches = batchCatalog.filter(diplomaMatchesBatch);
-
-      // ── Scoped search: NC II (trainees, trainers, qualification batches) ──
-      const nciiQualificationFilter = nciiCategoryDefs.find(
-        (def) => def.label === nciiSearchQualification
-      ) || null;
-      const nciiBatchTerm = scopedText(nciiSearchBatch);
-      const nciiTraineeTerm = scopedText(nciiSearchTrainee);
-      const nciiTrainerTerm = scopedText(nciiSearchTrainer);
-      const nciiSearchActive = Boolean(
-        nciiSearchQualification || nciiBatchTerm || nciiTraineeTerm || nciiTrainerTerm
-      );
-
-      const nciiMatchesTrainee = (student) => {
-        if (!student || isDiplomaRecord(student)) return false;
-        if (nciiBatchTerm && !scopedText(student.batch_number).includes(nciiBatchTerm)) return false;
-        if (nciiTraineeTerm && !scopedText(student.full_name).includes(nciiTraineeTerm)) return false;
-        return true;
-      };
-
-      const nciiMatchesTrainer = (trainer) => {
-        if (!trainer) return false;
-        if (nciiBatchTerm && !scopedText(trainer.batch_number).includes(nciiBatchTerm)) return false;
-        if (nciiTrainerTerm) {
-          const haystack = `${trainer.full_name || ''} ${trainer.specialization || ''} ${trainer.department || ''}`;
-          if (!scopedText(haystack).includes(nciiTrainerTerm)) return false;
-        }
-        return true;
-      };
-
-      const nciiMatchesBatch = (batch) => {
-        if (!batch) return false;
-        if (nciiBatchTerm) {
-          const haystack = `${batch.batch_number || ''} ${batch.batch_name || ''}`;
-          if (!scopedText(haystack).includes(nciiBatchTerm)) return false;
-        }
-        return true;
-      };
-
-      const visibleNciiDashboardGroups = nciiDashboardGroups
-        .filter((group) => !nciiQualificationFilter || group.label === nciiQualificationFilter.label)
-        .map((group) => ({
-          ...group,
-          students: nciiSearchActive ? group.students.filter(nciiMatchesTrainee) : group.students,
-          trainers: nciiSearchActive ? group.trainers.filter(nciiMatchesTrainer) : group.trainers,
-          batches: nciiSearchActive ? group.batches.filter(nciiMatchesBatch) : group.batches,
-        }))
-        .filter((group) => (
-          !nciiSearchActive
-          || group.students.length > 0
-          || group.trainers.length > 0
-          || group.batches.length > 0
-        ));
-
-      const nciiSearchStudents = uniqueRows(
-        visibleNciiDashboardGroups.flatMap((group) => group.students),
-        (student) => String(student.id || `${student.batch_number}-${student.full_name}`)
-      );
-      const nciiSearchTrainers = uniqueRows(
-        visibleNciiDashboardGroups.flatMap((group) => group.trainers),
-        (trainer) => String(trainer.id || `${trainer.batch_number}-${trainer.full_name}`)
-      );
-      const nciiSearchBatches = uniqueRows(
-        visibleNciiDashboardGroups.flatMap((group) => group.batches),
-        (batch) => String(batch.batch_number || batch.id || batch.batch_name)
-      );
-      const nciiRosterTrainers = nciiSearchActive ? nciiSearchTrainers : trainerRoster;
-
       const pendingReviewRows = [];
       internDatabase.forEach((intern) => {
         (intern.requirements || []).forEach((req) => {
@@ -2759,7 +2679,7 @@
       const dashboardNavSections = [
         { id: 'overview', label: 'Overview', group: 'Main', icon: 'Grid' },
         { id: 'approvals', label: 'Approvals Queue', group: 'Operations', icon: 'ClipboardCheck', badge: pendingApprovalCount },
-        { id: 'diploma-batches', label: '3-Year Diploma', group: 'Management', icon: 'GraduationCap' },
+        { id: 'diploma-batches', label: '3-Years Diploma', group: 'Management', icon: 'GraduationCap' },
         { id: 'nc2-batches', label: 'NC II & Trainers', group: 'Management', icon: 'Tool' },
         { id: 'accounts', label: 'Accounts & Controls', group: 'System', icon: 'Users' },
       ];
@@ -3530,9 +3450,13 @@
                       <p className="km-eyebrow">{isSuperAdmin ? 'Super Admin Workspace' : 'Administrator Workspace'}</p>
                       <h1 className="km-dashboard-title">
                         {dashboardSection === 'approvals' && 'Approvals Queue'}
-                        {dashboardSection === 'diploma-batches' && '3-Year Diploma Batches'}
+                        {dashboardSection === 'diploma-batches' && '3-Years Diploma Batches'}
                         {dashboardSection === 'nc2-batches' && 'NC II Batches & Trainers'}
-                        {dashboardSection === 'lookup' && 'Student Registry'}
+                        {dashboardSection === 'lookup' && (
+                          lookupScope === 'diploma' ? '3-Years Diploma Student Registry'
+                            : lookupScope === 'ncii' ? 'NC II Trainee Registry'
+                              : 'Student Registry'
+                        )}
                         {dashboardSection === 'accounts' && 'Accounts & Controls'}
                         {dashboardSection === 'overview' && 'Overview'}
                       </h1>
@@ -3540,24 +3464,38 @@
                         {dashboardSection === 'approvals' && 'Verify PENDING student uploads and return unclear scans with a remark.'}
                         {dashboardSection === 'diploma-batches' && 'Seven diploma tracks grouped by department, with live 1st–3rd Year student counts.'}
                         {dashboardSection === 'nc2-batches' && 'The four TWSP trainer qualifications plus live NC II trainee batches.'}
-                        {dashboardSection === 'lookup' && 'Clearance registry for the selected trainee.'}
+                        {dashboardSection === 'lookup' && (
+                          lookupScope === 'diploma'
+                            ? 'Clearance registry scoped to the seven 3-Years Diploma tracks only.'
+                            : lookupScope === 'ncii'
+                              ? 'Clearance registry scoped to the four NC II qualifications and their trainees only.'
+                              : 'Clearance registry for the selected trainee.'
+                        )}
                         {dashboardSection === 'accounts' && 'Signed-in administrator, security actions, and local browser registry status.'}
                         {dashboardSection === 'overview' && 'Live counts from the browser registry. No database record is modified here.'}
                       </p>
                     </div>
                     <div className="km-dashboard-heading-actions">
                       {dashboardSection === 'lookup' && (
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDashboardSection('overview')}>
-                          Back to Overview
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => openDashboardSection(
+                            lookupScope === 'diploma' ? 'diploma-batches'
+                              : lookupScope === 'ncii' ? 'nc2-batches'
+                                : 'overview'
+                          )}
+                        >
+                          {lookupScope === 'diploma' ? 'Back to 3-Years Diploma'
+                            : lookupScope === 'ncii' ? 'Back to NC II & Trainers'
+                              : 'Back to Overview'}
                         </button>
                       )}
                       {dashboardSection === 'diploma-batches' && (
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm km-scoped-search-btn"
-                          onClick={() => setShowDiplomaSearch((open) => !open)}
-                          aria-expanded={showDiplomaSearch}
-                          aria-controls="diploma-scoped-search"
+                          onClick={() => openScopedRegistry('diploma')}
                         >
                           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="7"></circle>
@@ -3570,9 +3508,7 @@
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm km-scoped-search-btn"
-                          onClick={() => setShowNciiSearch((open) => !open)}
-                          aria-expanded={showNciiSearch}
-                          aria-controls="ncii-scoped-search"
+                          onClick={() => openScopedRegistry('ncii')}
                         >
                           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="7"></circle>
@@ -3596,7 +3532,7 @@
                       <div className="kpi-grid">
                         <div className="kpi-card">
                           <div className="kpi-card-header">
-                            <span className="kpi-card-title">3-Year Diploma</span>
+                            <span className="kpi-card-title">3-Years Diploma</span>
                             <div className="kpi-card-icon">
                               <Icons.GraduationCap className="w-4 h-4 text-orange-600" />
                             </div>
@@ -3755,150 +3691,7 @@
                   {/* --------------------------- 3-YEAR DIPLOMA --------------------------- */}
                   {dashboardSection === 'diploma-batches' && (
                     <div className="space-y-4">
-                      {showDiplomaSearch && (
-                        <div id="diploma-scoped-search" className="km-scoped-search" role="search" aria-label="3-Year Diploma Search">
-                          <div className="km-scoped-search-head">
-                            <div>
-                              <strong>3-Year Diploma Search</strong>
-                              <span>Results are limited to the seven diploma tracks. NC II records never appear here.</span>
-                            </div>
-                            <div className="km-scoped-search-head-actions">
-                              <button
-                                type="button"
-                                className="km-scoped-search-clear"
-                                onClick={() => {
-                                  setDiplomaSearchTrack('');
-                                  setDiplomaSearchYear('');
-                                  setDiplomaSearchBatch('');
-                                  setDiplomaSearchName('');
-                                }}
-                              >
-                                Clear
-                              </button>
-                              <button
-                                type="button"
-                                className="km-scoped-search-close"
-                                onClick={() => setShowDiplomaSearch(false)}
-                                aria-label="Close 3-Year Diploma search"
-                              >
-                                ✕
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="km-scoped-search-fields">
-                            <label className="km-search-field">
-                              <span>Diploma track</span>
-                              <select
-                                className="km-search-input"
-                                value={diplomaSearchTrack}
-                                onChange={(e) => setDiplomaSearchTrack(e.target.value)}
-                              >
-                                <option value="">All 7 tracks</option>
-                                {diplomaTracks.map((track) => (
-                                  <option key={track.code} value={track.code}>
-                                    {track.code} · {track.name}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                            <label className="km-search-field">
-                              <span>Year level</span>
-                              <select
-                                className="km-search-input"
-                                value={diplomaSearchYear}
-                                onChange={(e) => setDiplomaSearchYear(e.target.value)}
-                              >
-                                <option value="">All year levels</option>
-                                {diplomaYearLevels.map((year) => (
-                                  <option key={year} value={year}>{year}</option>
-                                ))}
-                              </select>
-                            </label>
-                            <label className="km-search-field">
-                              <span>Batch number</span>
-                              <input
-                                type="text"
-                                className="km-search-input"
-                                placeholder="e.g. Batch-RQM49-0019"
-                                value={diplomaSearchBatch}
-                                onChange={(e) => setDiplomaSearchBatch(e.target.value)}
-                              />
-                            </label>
-                            <label className="km-search-field">
-                              <span>Student name</span>
-                              <input
-                                type="text"
-                                className="km-search-input"
-                                placeholder="e.g. Juan Dela Cruz"
-                                value={diplomaSearchName}
-                                onChange={(e) => setDiplomaSearchName(e.target.value)}
-                              />
-                            </label>
-                          </div>
-
-                          <div className="km-scoped-search-results">
-                            {diplomaSearchActive ? (
-                              <>
-                                <p className="km-search-summary">
-                                  {diplomaSearchStudents.length} diploma student{diplomaSearchStudents.length === 1 ? '' : 's'}
-                                  {' · '}
-                                  {diplomaSearchBatches.length} diploma batch{diplomaSearchBatches.length === 1 ? '' : 'es'}
-                                </p>
-                                {diplomaSearchBatches.length > 0 && (
-                                  <div className="km-search-chips">
-                                    {diplomaSearchBatches.slice(0, 6).map((batch) => {
-                                      const firstStudent = diplomaStudents.find(
-                                        (student) => student.batch_number === batch.batch_number
-                                      );
-                                      return (
-                                        <button
-                                          type="button"
-                                          className="km-search-chip"
-                                          key={batch.batch_number || batch.id}
-                                          onClick={() => firstStudent && openStudentFromDashboard(firstStudent)}
-                                          disabled={!firstStudent}
-                                          title={firstStudent ? 'Open a diploma student in this batch' : 'No student record in this batch yet'}
-                                        >
-                                          {batch.batch_number}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                )}
-                                {diplomaSearchStudents.length > 0 ? (
-                                  <div className="km-search-result-list">
-                                    {diplomaSearchStudents.slice(0, 8).map((student) => (
-                                      <button
-                                        type="button"
-                                        className="km-search-result"
-                                        key={student.id || `${student.batch_number}-${student.full_name}`}
-                                        onClick={() => openStudentFromDashboard(student)}
-                                      >
-                                        <span className="km-search-result-main">
-                                          <strong>{student.full_name}</strong>
-                                          <small>
-                                            {[student.batch_number, student.program_code || student.department, student.year_level]
-                                              .filter(Boolean)
-                                              .join(' · ')}
-                                          </small>
-                                        </span>
-                                        <Icons.ArrowRight className="w-4 h-4" />
-                                      </button>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  <p className="km-search-empty">No diploma students or batches match these filters.</p>
-                                )}
-                              </>
-                            ) : (
-                              <p className="km-search-hint">Search by track, year level, batch number, or student name.</p>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {visibleDiplomaDashboardGroups.map((group) => (
+                      {diplomaDashboardGroups.map((group) => (
                         <div className="km-panel" key={group.dept}>
                           <div className="km-panel-header">
                             <div>
@@ -3935,11 +3728,11 @@
                         </div>
                       ))}
 
-                      {!visibleDiplomaDashboardGroups.length && (
+                      {!diplomaDashboardGroups.length && (
                         <div className="km-panel">
                           <div className="km-empty-state">
                             <Icons.GraduationCap className="w-5 h-5 text-orange-500" />
-                            <p>No 3-Year Diploma tracks match the current search.</p>
+                            <p>No 3-Years Diploma tracks are available yet.</p>
                           </div>
                         </div>
                       )}
@@ -3949,165 +3742,8 @@
                   {/* ----------------------------- NC II / TVET ----------------------------- */}
                   {dashboardSection === 'nc2-batches' && (
                     <div className="space-y-4">
-                      {showNciiSearch && (
-                        <div id="ncii-scoped-search" className="km-scoped-search" role="search" aria-label="NC II Search">
-                          <div className="km-scoped-search-head">
-                            <div>
-                              <strong>NC II Search</strong>
-                              <span>Results are limited to NC II trainees, trainers, and batches. Diploma records never appear here.</span>
-                            </div>
-                            <div className="km-scoped-search-head-actions">
-                              <button
-                                type="button"
-                                className="km-scoped-search-clear"
-                                onClick={() => {
-                                  setNciiSearchQualification('');
-                                  setNciiSearchBatch('');
-                                  setNciiSearchTrainee('');
-                                  setNciiSearchTrainer('');
-                                }}
-                              >
-                                Clear
-                              </button>
-                              <button
-                                type="button"
-                                className="km-scoped-search-close"
-                                onClick={() => setShowNciiSearch(false)}
-                                aria-label="Close NC II search"
-                              >
-                                ✕
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="km-scoped-search-fields">
-                            <label className="km-search-field">
-                              <span>NC II qualification</span>
-                              <select
-                                className="km-search-input"
-                                value={nciiSearchQualification}
-                                onChange={(e) => setNciiSearchQualification(e.target.value)}
-                              >
-                                <option value="">All 4 qualifications</option>
-                                {nciiCategoryDefs.map((def) => (
-                                  <option key={def.label} value={def.label}>{def.label}</option>
-                                ))}
-                              </select>
-                            </label>
-                            <label className="km-search-field">
-                              <span>Batch number</span>
-                              <input
-                                type="text"
-                                className="km-search-input"
-                                placeholder="e.g. TSWP - BPP NC II"
-                                value={nciiSearchBatch}
-                                onChange={(e) => setNciiSearchBatch(e.target.value)}
-                              />
-                            </label>
-                            <label className="km-search-field">
-                              <span>Trainee name</span>
-                              <input
-                                type="text"
-                                className="km-search-input"
-                                placeholder="e.g. Juan Dela Cruz"
-                                value={nciiSearchTrainee}
-                                onChange={(e) => setNciiSearchTrainee(e.target.value)}
-                              />
-                            </label>
-                            <label className="km-search-field">
-                              <span>Trainer name</span>
-                              <input
-                                type="text"
-                                className="km-search-input"
-                                placeholder="e.g. Trainer name or specialization"
-                                value={nciiSearchTrainer}
-                                onChange={(e) => setNciiSearchTrainer(e.target.value)}
-                              />
-                            </label>
-                          </div>
-
-                          <div className="km-scoped-search-results">
-                            {nciiSearchActive ? (
-                              <>
-                                <p className="km-search-summary">
-                                  {nciiSearchStudents.length} NC II trainee{nciiSearchStudents.length === 1 ? '' : 's'}
-                                  {' · '}
-                                  {nciiSearchTrainers.length} trainer{nciiSearchTrainers.length === 1 ? '' : 's'}
-                                  {' · '}
-                                  {nciiSearchBatches.length} batch{nciiSearchBatches.length === 1 ? '' : 'es'}
-                                </p>
-                                {nciiSearchBatches.length > 0 && (
-                                  <div className="km-search-chips">
-                                    {nciiSearchBatches.slice(0, 6).map((batch) => {
-                                      const firstTrainee = nciiStudents.find(
-                                        (student) => student.batch_number === batch.batch_number
-                                      );
-                                      return (
-                                        <button
-                                          type="button"
-                                          className="km-search-chip"
-                                          key={batch.batch_number || batch.id}
-                                          onClick={() => firstTrainee && openStudentFromDashboard(firstTrainee)}
-                                          disabled={!firstTrainee}
-                                          title={firstTrainee ? 'Open an NC II trainee in this batch' : 'No trainee record in this batch yet'}
-                                        >
-                                          {batch.batch_number}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                )}
-                                {nciiSearchStudents.length > 0 && (
-                                  <div className="km-search-result-list">
-                                    {nciiSearchStudents.slice(0, 8).map((student) => (
-                                      <button
-                                        type="button"
-                                        className="km-search-result"
-                                        key={student.id || `${student.batch_number}-${student.full_name}`}
-                                        onClick={() => openStudentFromDashboard(student)}
-                                      >
-                                        <span className="km-search-result-main">
-                                          <strong>{student.full_name}</strong>
-                                          <small>
-                                            {[student.batch_number, student.program_name || student.department]
-                                              .filter(Boolean)
-                                              .join(' · ')}
-                                          </small>
-                                        </span>
-                                        <Icons.ArrowRight className="w-4 h-4" />
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
-                                {nciiSearchTrainers.slice(0, 6).map((trainer) => (
-                                  <div
-                                    className="km-search-result km-search-result-static"
-                                    key={trainer.id || `${trainer.batch_number}-${trainer.full_name}`}
-                                  >
-                                    <span className="km-search-result-main">
-                                      <strong>{trainer.full_name || 'Trainer'}</strong>
-                                      <small>
-                                        {[trainer.specialization || trainer.department, trainer.batch_number || 'Unassigned']
-                                          .filter(Boolean)
-                                          .join(' · ')}
-                                      </small>
-                                    </span>
-                                    <span className="km-pill">Trainer</span>
-                                  </div>
-                                ))}
-                                {!nciiSearchStudents.length && !nciiSearchTrainers.length && !nciiSearchBatches.length && (
-                                  <p className="km-search-empty">No NC II trainees, trainers, or batches match these filters.</p>
-                                )}
-                              </>
-                            ) : (
-                              <p className="km-search-hint">Search by qualification, batch number, trainee name, or trainer name.</p>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
                       <div className="km-track-grid km-track-grid-4">
-                        {visibleNciiDashboardGroups.map((group) => (
+                        {nciiDashboardGroups.map((group) => (
                           <div className="km-track-card" key={group.label}>
                             <div className="km-track-top">
                               <span className="km-track-code km-track-code-tvet">NC II</span>
@@ -4142,11 +3778,11 @@
                         ))}
                       </div>
 
-                      {!visibleNciiDashboardGroups.length && (
+                      {!nciiDashboardGroups.length && (
                         <div className="km-panel">
                           <div className="km-empty-state">
                             <Icons.Tool className="w-5 h-5 text-emerald-500" />
-                            <p>No NC II qualifications match the current search.</p>
+                            <p>No NC II qualifications are available yet.</p>
                           </div>
                         </div>
                       )}
@@ -4157,11 +3793,11 @@
                             <h2>Trainer roster</h2>
                             <p>NC II trainer batches are grouped under the four TWSP qualifications.</p>
                           </div>
-                          <span className="km-pill">{(nciiRosterTrainers || []).length} trainers</span>
+                          <span className="km-pill">{(trainerRoster || []).length} trainers</span>
                         </div>
-                        {(nciiRosterTrainers || []).length ? (
+                        {(trainerRoster || []).length ? (
                           <div className="km-table">
-                            {nciiRosterTrainers.slice(0, 12).map((trainer) => (
+                            {trainerRoster.slice(0, 12).map((trainer) => (
                               <div className="km-table-row" key={trainer.id || `${trainer.full_name}-${trainer.batch_number}`}>
                                 <div className="min-w-0">
                                   <strong className="km-table-name">{trainer.full_name || 'Trainer'}</strong>
@@ -4331,8 +3967,23 @@
                       Check your Diploma, NC II Trainee Requirements
                     </h2>
                     <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                      Enter your Batch Number and Full Name to check lacking or pending requirements.
+                      {lookupScope === 'diploma'
+                        ? '3-Years Diploma registry only — search by Batch Number and Full Name.'
+                        : lookupScope === 'ncii'
+                          ? 'NC II registry only — search by Batch Number and Full Name.'
+                          : 'Enter your Batch Number and Full Name to check lacking or pending requirements.'}
                     </p>
+                    {lookupScope !== 'all' && (
+                      <div className="km-lookup-scope-pill">
+                        {lookupScope === 'diploma'
+                          ? <Icons.GraduationCap className="w-3.5 h-3.5" />
+                          : <Icons.Tool className="w-3.5 h-3.5" />}
+                        <span>{lookupScope === 'diploma' ? '3-Years Diploma only' : 'NC II only'}</span>
+                        <button type="button" onClick={() => { setLookupScope('all'); setBatchNumber(''); setFullName(''); setShowBatchDropdown(false); setShowFullNameDropdown(false); }}>
+                          Show all
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   {/* INLINE NOT FOUND ALERT - IMMEDIATELY VISIBLE WITHOUT SCROLLING */}
@@ -4396,7 +4047,7 @@
                               >
                                 Select Batch
                               </button>
-                              {availableBatches.map(b => {
+                              {registryBatches.map(b => {
                                 const rawDept = b.department || b.batch_name || '';
                                 const shortDept = rawDept
                                   .replace('Bread and Pastry Production NC II', 'BPP NC II')
@@ -4417,6 +4068,11 @@
                                   </button>
                                 );
                               })}
+                              {!registryBatches.length && (
+                                <div className="px-3.5 py-3 text-[11px] text-slate-500 dark:text-slate-400">
+                                  No batches in this registry scope yet.
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -4505,7 +4161,7 @@
                         Quick Check Registered Trainees:
                       </span>
                       <div className="flex flex-wrap gap-2">
-                        {(internDatabase || []).slice(0, 6).map((c) => (
+                        {(registryStudents || []).slice(0, 6).map((c) => (
                           <button
                             key={c.id || `${c.batch_number}-${c.full_name}`}
                             type="button"
@@ -4521,6 +4177,11 @@
                             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">({c.batch_number})</span>
                           </button>
                         ))}
+                        {!(registryStudents || []).length && (
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            No registered trainees in this scope yet.
+                          </span>
+                        )}
                       </div>
                     </div>
                   </form>
@@ -5162,7 +4823,7 @@
                     aria-current={dashboardSection === item.id ? 'page' : undefined}
                   >
                     <DashboardNavIcon name={item.icon} className="w-5 h-5" />
-                    <span>{item.label === '3-Year Diploma' ? '3-Yr Diploma' : item.label === 'NC II & Trainers' ? 'NC II' : item.label === 'Approvals Queue' ? 'Approvals' : item.label === 'Accounts & Controls' ? 'Accounts' : item.label}</span>
+                    <span>{item.label === '3-Years Diploma' ? '3-Yrs Diploma' : item.label === 'NC II & Trainers' ? 'NC II' : item.label === 'Approvals Queue' ? 'Approvals' : item.label === 'Accounts & Controls' ? 'Accounts' : item.label}</span>
                     {item.badge ? <span className="km-bottom-nav-badge">{item.badge > 99 ? '99+' : item.badge}</span> : null}
                   </button>
                 ))}
@@ -5994,7 +5655,7 @@
                                 onClick={() => { setNewBatchProgramType('diploma'); setCreateBatchError(''); applyProgramRequirementTemplate('diploma'); }}
                                 className={`py-2 px-3 rounded-lg text-xs font-bold transition ${newBatchProgramType === 'diploma' ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
                               >
-                                3-Year Diploma Program
+                                3-Years Diploma Program
                               </button>
                             </div>
                           </div>
@@ -6228,7 +5889,7 @@
                               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Batch Requirements</h4>
                               <p className="text-[10px] text-slate-500 dark:text-slate-400">
                                 {newBatchProgramType === 'diploma'
-                                  ? `3-Year Diploma checklist for ${newBatchProgramLabel || 'this track'} (${newBatchYearLevel}). TESDA MIS 03-01 and Barangay Indigency are NC II-only.`
+                                  ? `3-Years Diploma checklist for ${newBatchProgramLabel || 'this track'} (${newBatchYearLevel}). TESDA MIS 03-01 and Barangay Indigency are NC II-only.`
                                   : 'NC II / TVET checklist (includes TESDA MIS 03-01 and Barangay Indigency).'}
                                 {' '}Uncheck any document this batch does not need, or add a custom requirement.
                               </p>
