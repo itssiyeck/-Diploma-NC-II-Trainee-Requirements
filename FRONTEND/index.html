@@ -3785,7 +3785,7 @@
                           <span>Search NC II</span>
                         </button>
                       )}
-                      {isSuperAdmin && dashboardSection !== 'accounts' && dashboardSection !== 'overview' && dashboardSection !== 'nc2-batches' && !(dashboardSection === 'lookup' && lookupScope === 'ncii') && (
+                      {isSuperAdmin && dashboardSection !== 'accounts' && dashboardSection !== 'overview' && dashboardSection !== 'nc2-batches' && dashboardSection !== 'diploma-batches' && !(dashboardSection === 'lookup' && lookupScope === 'ncii') && (
                         <button type="button" className="btn btn-primary btn-sm" onClick={openCreateBatchModal}>
                           <Icons.Plus className="w-4 h-4" />
                           <span>Create Batch</span>
