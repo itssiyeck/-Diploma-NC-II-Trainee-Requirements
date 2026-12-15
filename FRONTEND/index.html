@@ -3688,27 +3688,6 @@
 
             {/* MAIN DASHBOARD CONTAINER */}
             <main className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-5 space-y-4 ${isAdminUser && dashboardSection === 'lookup' && !searchResult ? 'km-lookup-main' : ''}`}>
-              {/* ROLE STATUS BANNER (ADMIN ONLY) */}
-              {currentUser?.is_admin ? (
-                <div className="role-status-banner km-status-bar rounded-lg flex flex-nowrap items-center justify-between gap-3 shadow-none">
-                  <div className="role-status-main flex items-center gap-2 min-w-0">
-                    <div className="role-status-icon km-status-icon flex items-center justify-center flex-shrink-0">
-                      <Icons.Shield className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0 flex items-baseline gap-2 flex-wrap">
-                      <h3 className="role-status-title km-status-title">
-                        {currentUser?.is_super_admin || currentUser?.role === 'super_admin' ? 'Super Admin Mode' : 'Administrator Mode'}
-                      </h3>
-                      <p className="role-status-subtitle km-status-subtitle">
-                        Registry edit &amp; verification access.
-                      </p>
-                    </div>
-                  </div>
-                  <span className="role-status-pill km-status-pill">
-                    Admin: Active
-                  </span>
-                </div>
-              ) : null}
 
               {/* ============================================================
                   DASHBOARD VIEWS (data-section: overview / approvals /
@@ -4913,46 +4892,6 @@
                       </div>
                     </div>
 
-                    {/* PROGRAM-SPECIFIC REQUIREMENT CHECKLIST (read-only) */}
-                    <div className={`km-program-schema km-program-schema-${activeProgramKind}`}>
-                      <div className="km-program-schema-head">
-                        <span className={`km-program-kind-badge km-program-kind-${activeProgramKind}`}>
-                          {activeProgramKind === 'diploma'
-                            ? <Icons.GraduationCap className="w-3.5 h-3.5" />
-                            : <Icons.Tool className="w-3.5 h-3.5" />}
-                          <span>{programKindLabel(activeProgramKind)} Requirements Checklist</span>
-                        </span>
-                        <p>
-                          {activeProgramKind === 'diploma'
-                            ? (checklistRows.length
-                              ? 'Institutional 3-Year Diploma documents only. NC II / TWSP rows (TESDA learners profile, Barangay Indigency) are never shown for this student.'
-                              : 'No requirements issued for this 3-Year Diploma batch yet. School Year, Student ID and Course are on record; documents appear here once your coordinator adds them.')
-                            : 'NC II / TWSP documents only. Diploma-only rows are never shown for this trainee.'}
-                        </p>
-                      </div>
-                      <div className="km-program-schema-list">
-                        {checklistRows.length === 0 && (
-                          <span className="km-program-schema-item is-missing">
-                            <Icons.Clock className="w-3.5 h-3.5" />
-                            <span>No requirements issued yet</span>
-                          </span>
-                        )}
-                        {checklistRows.map(({ type, row }) => (
-                          <span
-                            className={`km-program-schema-item ${row ? 'is-issued' : 'is-missing'}`}
-                            key={`schema-${type.id}`}
-                            title={row
-                              ? `Issued · ${String(row.status || '').toUpperCase()}`
-                              : 'Not yet issued for this record'}
-                          >
-                            {row
-                              ? <Icons.CheckCircle className="w-3.5 h-3.5" />
-                              : <Icons.Clock className="w-3.5 h-3.5" />}
-                            <span>{type.name}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
 
                     {/* CRITICAL ALERT NOTICE (IF LACKING) */}
                     {lackingList.length > 0 && (
