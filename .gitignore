@@ -25,12 +25,13 @@
 # ---------------------------------------------------------------------------
 # Camera uploads (documents/uploads/<date>/<uuid>.pdf) are real student scans
 # referenced by ojt_db, so the FRONTEND copy must ship with the portal or every
-# upload 404s on Vercel. Only the BACKEND junction copy stays ignored.
-/BACKEND/public/documents/uploads/
-# BACKEND/public/documents is a junction to FRONTEND/documents on Windows, so the
-# same scans appear under both paths. Only the FRONTEND copy is committed.
-/BACKEND/public/documents/Batch-RQM49-0213/
-/BACKEND/public/documents/Batch-Sir-Bonifacio-CSS-BOGO-SO/
+# upload 404s on Vercel.
+#
+# BACKEND/public/documents is a Windows junction to FRONTEND/documents, so both
+# paths are the same physical files. Only the FRONTEND copy is tracked; the
+# junction is ignored so Git (and the Vercel checkout) never stores a second
+# copy of the scans.
+/BACKEND/public/documents/
 
 # ---------------------------------------------------------------------------
 # Tooling / local artifacts
