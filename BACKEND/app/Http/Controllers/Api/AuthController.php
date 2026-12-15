@@ -65,16 +65,19 @@ class AuthController extends Controller
             'email' => 'required|email',
             'full_name' => 'required|string|max:255',
             'password' => 'required|string|min:4',
-            'role' => 'sometimes|in:admin,user',
         ]);
 
         $validated['email'] = strtolower(trim($validated['email']));
-        $validated['role'] = $validated['role'] ?? 'user';
 
-        $profile = Profile::updateOrCreate(
-            ['email' => $validated['email']],
-            $validated
-        );
+        // Self-registration is Student/Trainee only: it can never create an
+        // administrator, and it never overwrites an existing account.
+        if (Profile::where('email', $validated['email'])->exists()) {
+            return response()->json(['error' => 'An account with this email already exists. Please log in.'], 409);
+        }
+
+        $validated['role'] = 'user';
+
+        $profile = Profile::create($validated);
 
         return response()->json([
             'message' => 'Account registered successfully',

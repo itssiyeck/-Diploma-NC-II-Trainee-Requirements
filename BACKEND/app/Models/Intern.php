@@ -23,6 +23,11 @@ class Intern extends Model
         'student_id',
         'email',
         'department',
+        'program_type',
+        'program_code',
+        'program_name',
+        'program_department',
+        'year_level',
         'overall_status',
     ];
 

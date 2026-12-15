@@ -22,7 +22,7 @@
     };
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- KM100 OJT standalone data service (portal_seed.json + localStorage/IndexedDB) -->
+  <!-- KM100 OJT API client (Laragon MySQL ojt_db through the Laravel API) -->
   <script src="js/runtime-config.js"></script>
 <script src="js/api.js"></script>
   <!-- Production React & Babel Standalone (Local First with CDN Fallback) -->
@@ -853,9 +853,9 @@
       );
     }
 
-    // KM100 OJT standalone data configuration (no server at runtime)
-    const BACKEND_TITLE = 'Standalone Portal Storage';
-    const BACKEND_DATABASE = 'portal_seed.json + browser storage';
+    // KM100 OJT data configuration (Laragon MySQL is the source of truth)
+    const BACKEND_TITLE = 'Laragon MySQL (ojt_db)';
+    const BACKEND_DATABASE = 'ojt_db via the Laravel API';
 
     // Institutional program catalog, defined once in js/api.js (loaded before
     // this script) so the batch modal, signup and the data layer always agree
@@ -888,7 +888,7 @@
       .filter((word) => word.length > 3 && PROGRAM_KEYWORD_STOPWORDS.indexOf(word) === -1);
 
     function App() {
-      // Hydrated from data/portal_seed.json by js/api.js (no network API).
+      // Hydrated live from ojt_db through window.api (Laravel /api).
       const [requirementTypes, setRequirementTypes] = useState([]);
       const [trainerRequirementTypes, setTrainerRequirementTypes] = useState([]);
       const [batchCatalog, setBatchCatalog] = useState([]);
@@ -905,24 +905,13 @@
         document.documentElement.classList.remove('dark', 'dark-theme');
         document.body.classList.remove('dark', 'dark-theme');
         try {
-          // Student/requirement data is never cached locally anymore; drop the
-          // old browser bundle cache and any legacy mock accounts.
+          // Records and accounts live in ojt_db now; drop the legacy browser
+          // caches written by earlier standalone builds.
           localStorage.removeItem('intern_database');
-          const u = localStorage.getItem('registered_users');
-          if (u && (u.includes('admin-1') || u.includes('user-1'))) {
-            localStorage.removeItem('registered_users');
-          }
+          localStorage.removeItem('registered_users');
+          localStorage.removeItem('km100_portal_db_v1');
         } catch (e) { }
       }, []);
-
-      // DEFAULT FALLBACK ADMIN SESSION (used when visiting #main directly without prior login)
-      const DEFAULT_ADMIN_SESSION = {
-        id: 'admin-default',
-        email: 'admin@system.local',
-        name: 'Administrator',
-        role: 'admin',
-        is_admin: true
-      };
 
       // PAGE NAVIGATION / ROUTING STATE: 'login' | 'signup' | 'redirecting' | 'main'
       // Always starts at the Login Page (or Sign Up Page) before the user is redirected to the main page!
@@ -941,12 +930,6 @@
           if (saved) return JSON.parse(saved);
         } catch (e) {
           console.error('Failed to parse saved session', e);
-        }
-        if (hash === '#main') {
-          try {
-            localStorage.setItem('auth_user_session', JSON.stringify(DEFAULT_ADMIN_SESSION));
-          } catch (e) { }
-          return DEFAULT_ADMIN_SESSION;
         }
         return null; // Ensure user starts at login / signup page!
       });
@@ -986,10 +969,11 @@
               if (saved) session = JSON.parse(saved);
             } catch (e) { }
             if (!session) {
-              session = DEFAULT_ADMIN_SESSION;
-              try {
-                localStorage.setItem('auth_user_session', JSON.stringify(DEFAULT_ADMIN_SESSION));
-              } catch (e) { }
+              // No server-issued session: always go through the login form.
+              setCurrentUser(null);
+              setCurrentView('login');
+              window.location.hash = '#login';
+              return;
             }
             setCurrentUser(session);
             setCurrentView('main');
@@ -1029,17 +1013,10 @@
         setCardTilt({ x: 0, y: 0 });
       };
 
-      // Live Database States
-      const [registeredUsers, setRegisteredUsers] = useState(() => {
-        try {
-          const saved = localStorage.getItem('registered_users');
-          return (saved && !saved.includes('admin-1')) ? JSON.parse(saved) : [];
-        } catch (e) {
-          return [];
-        }
-      });
+      // Live Database States. Accounts live in ojt_db (profiles) and are only
+      // reached through window.api; nothing is duplicated in the browser.
 
-      // The browser store is the source of truth; start empty and hydrate it.
+      // The API is the source of truth; start empty and hydrate it.
       const [internDatabase, setInternDatabase] = useState([]);
       // Admin / Super Admin inbox for student uploads awaiting verification.
       const [adminNotifications, setAdminNotifications] = useState([]);
@@ -1049,10 +1026,8 @@
       const [batchNumber, setBatchNumber] = useState('');
       const [trainerRoster, setTrainerRoster] = useState([]);
 
-      // Catalog reads are served by the standalone browser store in js/api.js
-      // (portal_seed.json -> localStorage). No /api/* request is ever made, so
-      // a static Vercel deployment can never answer with "page could not be
-      // found".
+      // Catalog reads go straight to the Laravel API (ojt_db). Empty responses
+      // render the explicit empty states instead of falling back to mock data.
       const fetchApiJson = async (path) => {
         if (!window.api || typeof window.api.fetchJson !== 'function') return null;
         try {
@@ -1067,13 +1042,40 @@
       // MySQL. Every dropdown is derived from this state, so re-running it after
       // a batch is created refreshes the portal without any code changes.
       const loadCatalog = async () => {
-        const [internData, types, batches, trainers, trainerTypes] = await Promise.all([
+        const [internData, types, batches, trainers, trainerTypes, programCatalog] = await Promise.all([
           fetchApiJson('/interns'),
           fetchApiJson('/requirement-types'),
           fetchApiJson('/batches'),
           fetchApiJson('/trainers'),
           fetchApiJson('/trainer-requirement-types'),
+          fetchApiJson('/programs'),
         ]);
+
+        // The seven tracks, their departments and the requirement presets are
+        // read from ojt_db. Mutating the shared catalog objects keeps every
+        // dropdown, card and modal in sync without a second source of truth.
+        if (programCatalog && programCatalog.programs) {
+          const dbPrograms = programCatalog.programs;
+          if (Array.isArray(dbPrograms.diplomaTracks) && dbPrograms.diplomaTracks.length) {
+            PROGRAM_CATALOG.diplomaTracks = dbPrograms.diplomaTracks;
+          }
+          if (Array.isArray(dbPrograms.diplomaDepartments) && dbPrograms.diplomaDepartments.length) {
+            PROGRAM_CATALOG.diplomaDepartments = dbPrograms.diplomaDepartments;
+            setNewBatchProgramGroup(prev => (
+              dbPrograms.diplomaDepartments.includes(prev) ? prev : dbPrograms.diplomaDepartments[0]
+            ));
+          }
+          if (Array.isArray(dbPrograms.diplomaYearLevels) && dbPrograms.diplomaYearLevels.length) {
+            PROGRAM_CATALOG.diplomaYearLevels = dbPrograms.diplomaYearLevels;
+          }
+          if (Array.isArray(dbPrograms.nciiTrainerCategories) && dbPrograms.nciiTrainerCategories.length) {
+            PROGRAM_CATALOG.nciiTrainerCategories = dbPrograms.nciiTrainerCategories;
+          }
+        }
+        if (programCatalog && programCatalog.requirements) {
+          REQUIREMENT_CATALOG.templateSlugs = programCatalog.requirements.templateSlugs || REQUIREMENT_CATALOG.templateSlugs;
+          REQUIREMENT_CATALOG.defaultSlugs = programCatalog.requirements.defaultSlugs || REQUIREMENT_CATALOG.defaultSlugs;
+        }
 
         const list = Array.isArray(internData)
           ? internData
@@ -1876,7 +1878,7 @@
       // Data Store Status State (standalone browser storage)
       const [backendStatus, setBackendStatus] = useState({
         connected: true,
-        database: 'portal_seed.json + localStorage',
+        database: 'Laragon MySQL (ojt_db) via the Laravel API',
         backend: 'Standalone browser storage'
       });
       const [showBackendModal, setShowSbModal] = useState(false);
@@ -1887,7 +1889,7 @@
             if (res && res.status === 'ok') {
               setBackendStatus({
                 connected: true,
-                database: res.database || 'portal_seed.json + localStorage',
+                database: res.database || 'Laragon MySQL (ojt_db)',
                 backend: res.backend || 'Standalone browser storage'
               });
             }
@@ -2071,18 +2073,6 @@
             }
           }
 
-          // 2. Also sync into registeredUsers in localStorage
-          const updatedUsers = registeredUsers.map(u => {
-            if (u.email && u.email.toLowerCase() === emailClean) {
-              return { ...u, password: forgotPasswordNew };
-            }
-            return u;
-          });
-          setRegisteredUsers(updatedUsers);
-          try {
-            localStorage.setItem('registered_users', JSON.stringify(updatedUsers));
-          } catch (e) { }
-
           setForgotPasswordSuccess('Password successfully changed! Updating credentials...');
 
           // Auto-fill login input fields with newly chosen password
@@ -2234,8 +2224,7 @@
         setAuthSuccess('');
         const emailClean = authEmail.trim().toLowerCase();
 
-        // 1. Authenticate against the standalone browser store (js/api.js),
-        //    which is seeded from data/portal_seed.json. Works offline.
+        // 1. Authenticate against ojt_db through the Laravel API (js/api.js).
         if (window.api) {
           setIsAuthenticating(true);
           try {
@@ -2304,29 +2293,6 @@
         setTimeout(() => setShakeError(false), 500);
       };
 
-      // ONE-CLICK DEMO LOGIN
-      const handleQuickLogin = (email, pass) => {
-        setAuthEmail(email);
-        setAuthPassword(pass);
-        const user = registeredUsers.find(u => u.email === email && u.password === pass);
-        if (user) {
-          const sessionObj = {
-            id: user.id,
-            role: user.role,
-            email: user.email,
-            name: user.name,
-            batch: user.batch || '',
-            student_id: user.student_id || '',
-            is_admin: user.role === 'admin' || user.role === 'super_admin',
-            is_super_admin: user.role === 'super_admin'
-          };
-          setIsAuthenticating(true);
-          setTimeout(() => {
-            triggerRedirect(sessionObj);
-          }, 350);
-        }
-      };
-
       // SIGN UP SUBMISSION WITH LARAVEL API
       const handleSignUp = async (e) => {
         e.preventDefault();
@@ -2334,13 +2300,6 @@
         setAuthSuccess('');
 
         const emailClean = authEmail.trim().toLowerCase();
-
-        if (registeredUsers.some(u => u.email.toLowerCase() === emailClean)) {
-          setAuthError('An account with this email already exists. Please log in.');
-          setShakeError(true);
-          setTimeout(() => setShakeError(false), 500);
-          return;
-        }
 
         // A name already enrolled in the same batch is an existing clearance,
         // not a new trainee, so block the duplicate before any record is written.
@@ -2432,13 +2391,7 @@
           program_kind: signupProgramKind || 'ncii'
         };
 
-        const updatedUsers = [...registeredUsers, newUser];
-        setRegisteredUsers(updatedUsers);
-        try {
-          localStorage.setItem('registered_users', JSON.stringify(updatedUsers));
-        } catch (_) { }
-
-        // The backend already created the intern and its seven requirements in
+        // The backend already created the intern and its checklist in
         // MySQL, so just reload the live list instead of fabricating local rows.
         if (window.api && window.api.listInterns) {
           try {
@@ -2568,11 +2521,10 @@
         setEditEmail(searchResult.email || '');
         setEditOverallStatus(searchResult.overall_status || 'incomplete');
 
-        // Look up student's existing password from registeredUsers or fallback
-        const existingUser = registeredUsers.find(
-          u => (searchResult.email && u.email?.toLowerCase() === searchResult.email.toLowerCase()) || u.id === searchResult.id
-        );
-        setEditPassword(existingUser?.password || 'user123');
+        // Passwords live in ojt_db (profiles) and are never sent back to the
+        // browser, so this field starts blank and only changes the password
+        // when the admin types a new one.
+        setEditPassword('');
         setShowEditPassword(false);
         setIsSavingPassword(false);
         setShowEditInternModal(true);
@@ -2588,33 +2540,13 @@
         try {
           const targetEmail = (editEmail || searchResult.email || '').trim().toLowerCase();
 
-          // Sync into Laravel / MySQL via window.api (frontend/src/services/api.js)
-          if (window.api && targetEmail) {
-            try {
-              await window.api.changePassword(searchResult.id, targetEmail, null, editPassword.trim());
-            } catch (apiErr) {
-              console.warn("Laravel password update notice:", apiErr);
-            }
+          const res = window.api && await window.api.changePassword(
+            searchResult.id, targetEmail, null, editPassword.trim()
+          );
+          if (res && res.error) {
+            alert(res.error);
+            return;
           }
-
-          // Sync into registeredUsers
-          const updatedUsers = registeredUsers.map(u => {
-            if ((targetEmail && u.email?.toLowerCase() === targetEmail) || u.id === searchResult.id) {
-              return { ...u, password: editPassword.trim(), name: editName.trim() || u.name };
-            }
-            return u;
-          });
-          if (!updatedUsers.some(u => targetEmail && u.email?.toLowerCase() === targetEmail)) {
-            updatedUsers.push({
-              id: searchResult.id || `user-${Date.now()}`,
-              email: targetEmail,
-              password: editPassword.trim(),
-              role: 'user',
-              name: editName.trim() || searchResult.full_name
-            });
-          }
-          setRegisteredUsers(updatedUsers);
-          localStorage.setItem('registered_users', JSON.stringify(updatedUsers));
 
           alert(`Password successfully saved for ${targetEmail || searchResult.full_name}!`);
         } catch (err) {
@@ -2660,18 +2592,6 @@
           }
         }
 
-        if (editPassword.trim()) {
-          const targetEmail = editEmail.trim().toLowerCase();
-          const updatedUsers = registeredUsers.map(u => {
-            if ((targetEmail && u.email?.toLowerCase() === targetEmail) || u.id === searchResult.id) {
-              return { ...u, password: editPassword.trim(), name: editName.trim() };
-            }
-            return u;
-          });
-          setRegisteredUsers(updatedUsers);
-          localStorage.setItem('registered_users', JSON.stringify(updatedUsers));
-        }
-
         setShowEditInternModal(false);
         alert('Credentials & password successfully saved!');
       };
@@ -2697,24 +2617,13 @@
         try {
           const userEmail = (currentUser?.email || '').trim().toLowerCase();
 
-          // 1. Sync with Laravel Backend API via window.api (frontend/src/services/api.js)
-          if (window.api) {
-            try {
-              await window.api.changePassword(currentUser?.id, userEmail, null, myNewPassword.trim());
-            } catch (err) {
-              console.warn("Laravel password update notice:", err);
-            }
+          const res = window.api && await window.api.changePassword(
+            currentUser?.id, userEmail, null, myNewPassword.trim()
+          );
+          if (res && res.error) {
+            alert(res.error);
+            return;
           }
-
-          // 2. Update registeredUsers in localStorage
-          const updatedUsers = registeredUsers.map(u => {
-            if (u.email.toLowerCase() === userEmail) {
-              return { ...u, password: myNewPassword.trim() };
-            }
-            return u;
-          });
-          setRegisteredUsers(updatedUsers);
-          localStorage.setItem('registered_users', JSON.stringify(updatedUsers));
 
           setSavePasswordStatus('success');
           alert('Password successfully reset!');
@@ -4467,7 +4376,7 @@
                           <div><span>Unread notifications</span><strong>{unreadApprovalCount}</strong></div>
                         </div>
                         <p className="km-note">
-                          MySQL <code>ojt_db</code> is never written from this dashboard. Uploads, approvals, and deletions stay in the browser registry (localStorage + IndexedDB) and the portal <code>documents</code> folder.
+                          Batches, trainees, requirement checklists, submissions and approvals are saved directly in Laragon MySQL <code>ojt_db</code> through the Laravel API. Uploaded scans are stored on the server and referenced by <code>document_url</code>.
                         </p>
                       </div>
                     </div>

@@ -15,6 +15,11 @@ class Batch extends Model
         'batch_type',
         'batch_name',
         'department',
+        'program_type',
+        'program_code',
+        'program_name',
+        'program_department',
+        'year_level',
         'schedule_status',
         'assigned_trainer',
     ];

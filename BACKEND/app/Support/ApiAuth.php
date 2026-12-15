@@ -39,4 +39,11 @@ class ApiAuth
 
         return ($user && $user->role === 'super_admin') ? $user : null;
     }
+
+    public static function admin(Request $request): ?Profile
+    {
+        $user = self::user($request);
+
+        return ($user && in_array($user->role, ['super_admin', 'admin'], true)) ? $user : null;
+    }
 }

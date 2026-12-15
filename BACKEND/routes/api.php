@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\InternController;
 use App\Http\Controllers\Api\RequirementController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DocumentController;
+use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\ProgramController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,6 +47,9 @@ Route::get('/health', function () {
     ]);
 });
 
+// Institutional catalog: diploma tracks, departments and requirement presets.
+Route::get('/programs', [ProgramController::class, 'index']);
+
 // The seven prescribed requirement types, read live from MySQL.
 Route::get('/requirement-types', function () {
     return response()->json(
@@ -60,6 +65,9 @@ Route::get('/batches', [BatchController::class, 'index']);
 
 // Create a new student/trainee batch or trainer roster (Super Admin only).
 Route::post('/batches', [BatchController::class, 'store']);
+
+// Issue / update the prescribed checklist for existing batches (Admin only).
+Route::put('/batches/requirements', [BatchController::class, 'updateRequirements']);
 
 // Trainer roster (read) and assigning a trainer to a batch (Super Admin only).
 Route::get('/trainers', [BatchController::class, 'trainers']);
@@ -110,6 +118,17 @@ Route::put('/interns/{id}', [InternController::class, 'update']);
 Route::post('/requirements', [RequirementController::class, 'store']);
 Route::put('/requirements/{id}', [RequirementController::class, 'update']);
 Route::delete('/requirements/{id}', [RequirementController::class, 'destroy']);
+
+// Admin / Super Admin approval of a PENDING upload.
+Route::post('/requirements/{id}/review', [RequirementController::class, 'review']);
+
+// Student withdrawal of a still-PENDING upload.
+Route::delete('/requirements/{id}/pending-upload', [RequirementController::class, 'deletePending']);
+
+// Admin inbox + trainee approval notices, stored in ojt_db.
+Route::get('/notifications', [NotificationController::class, 'index']);
+Route::get('/intern-notifications', [NotificationController::class, 'mine']);
+Route::put('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
 // Auth routes
 Route::post('/auth/login', [AuthController::class, 'login']);

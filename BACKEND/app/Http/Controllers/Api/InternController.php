@@ -109,6 +109,11 @@ class InternController extends Controller
             'student_id' => $intern->student_id,
             'email' => $intern->email,
             'department' => $intern->department,
+            'program_type' => $intern->program_type ?? null,
+            'program_code' => $intern->program_code ?? null,
+            'program_name' => $intern->program_name ?? null,
+            'program_department' => $intern->program_department ?? null,
+            'year_level' => $intern->year_level ?? null,
             'overall_status' => $intern->overall_status,
             'lacking_count' => $lacking,
             'pending_count' => $pending,
@@ -130,21 +135,73 @@ class InternController extends Controller
             'student_id' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
             'department' => 'nullable|string|max:255',
+            'program_type' => 'sometimes|nullable|in:ncii,diploma',
+            'program_code' => 'sometimes|nullable|string|max:20',
+            'program_name' => 'sometimes|nullable|string|max:255',
+            'program_department' => 'sometimes|nullable|string|max:255',
+            'year_level' => 'sometimes|nullable|string|max:20',
             'overall_status' => 'sometimes|in:complete,incomplete,pending',
         ]);
 
+        $batch = \App\Models\Batch::where('batch_number', $validated['batch_number'])->first();
+
+        // One trainee per name per batch. A repeated signup must open the
+        // existing clearance instead of appending a second record.
+        $existing = Intern::where('batch_number', $validated['batch_number'])
+            ->whereRaw('LOWER(TRIM(full_name)) = ?', [mb_strtolower(trim(preg_replace('/\s+/', ' ', $validated['full_name'])))])
+            ->first();
+        if ($existing) {
+            return response()->json([
+                'error' => $validated['full_name'] . ' is already enrolled in ' . $validated['batch_number'] . '. Open that trainee\'s existing clearance instead of creating a duplicate record.',
+            ], 409);
+        }
+
+        // The batch decides the program context when the caller does not send
+        // it (plain signup only knows the batch number).
+        $programType = $validated['program_type'] ?? ($batch->program_type ?? 'ncii');
+        $validated['program_type'] = $programType;
+        foreach (['program_code', 'program_name', 'program_department', 'year_level'] as $key) {
+            if (empty($validated[$key]) && $batch) {
+                $validated[$key] = $batch->{$key} ?? null;
+            }
+        }
+        if (empty($validated['school_year']) && $batch) {
+            $validated['school_year'] = $batch->school_year ?? null;
+        }
+
         $intern = Intern::create($validated);
 
-        $types = RequirementType::orderBy('sort_order')->get();
-
-        foreach ($types as $type) {
-            Requirement::create([
-                'intern_id' => $intern->id,
-                'requirement_type_id' => $type->id,
-                'requirement_name' => $type->name,
-                'status' => 'lacking',
-                'remarks' => $type->default_remarks,
-            ]);
+        // Seed the checklist the batch actually issued. A diploma batch with
+        // no documents therefore starts empty instead of inheriting the NC II
+        // catalog.
+        $definitions = \App\Models\BatchRequirement::where('batch_number', $validated['batch_number'])
+            ->orderBy('sort_order')
+            ->get();
+        if ($definitions->isEmpty()) {
+            $defaults = \Illuminate\Support\Facades\DB::table('program_requirement_defaults as d')
+                ->join('requirement_types as t', 't.id', '=', 'd.requirement_type_id')
+                ->where('d.program_type', $programType)
+                ->where('d.is_default', true)
+                ->orderBy('d.sort_order')
+                ->get(['t.id as requirement_type_id', 't.name', 't.default_remarks as remarks']);
+            foreach ($defaults as $row) {
+                Requirement::create([
+                    'intern_id' => $intern->id,
+                    'requirement_type_id' => $row->requirement_type_id,
+                    'requirement_name' => $row->name,
+                    'status' => 'lacking',
+                    'remarks' => $row->remarks,
+                ]);
+            }
+        } else {
+            foreach ($definitions as $definition) {
+                Requirement::create([
+                    'intern_id' => $intern->id,
+                    'requirement_type_id' => $definition->requirement_type_id,
+                    'requirement_name' => $definition->name,
+                    'status' => 'lacking',
+                ]);
+            }
         }
 
         $intern->load('requirements.requirementType');
@@ -172,6 +229,11 @@ class InternController extends Controller
             'school_year' => 'sometimes|nullable|string|max:20',
             'student_id' => 'sometimes|nullable|string|max:50',
             'department' => 'sometimes|nullable|string|max:255',
+            'program_type' => 'sometimes|nullable|in:ncii,diploma',
+            'program_code' => 'sometimes|nullable|string|max:20',
+            'program_name' => 'sometimes|nullable|string|max:255',
+            'program_department' => 'sometimes|nullable|string|max:255',
+            'year_level' => 'sometimes|nullable|string|max:20',
             'email' => 'sometimes|nullable|email',
             'overall_status' => 'sometimes|in:complete,incomplete,pending',
         ]);
