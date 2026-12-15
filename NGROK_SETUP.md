@@ -22,7 +22,8 @@ Project facts this guide relies on:
 - Frontend: `FRONTEND/index.html` (React 18 UMD + Babel, no bundler).
 - Backend: Laravel **11.57.1**, API routes in `BACKEND/routes/api.php`, prefix `/api`.
 - Auth: custom **bearer token** (`api_tokens` table, 7-day expiry). Not Sanctum cookies.
-- CORS: `BACKEND/config/cors.php` (defaults to `*`; bearer auth, no credentials).
+- CORS: `BACKEND/config/cors.php` allows `https://km100portal.vercel.app`,
+  Vercel preview URLs and localhost by default; bearer auth, no credentials.
 
 ---
 
@@ -195,35 +196,58 @@ Vercel cannot inject `VITE_*` variables here because this project has no
 bundler. Instead, `FRONTEND/scripts/vercel-build.js` runs at build time, reads
 `API_BASE_URL`, and rewrites `js/runtime-config.js`.
 
-1. Vercel → your project → **Settings → General → Root Directory** = `FRONTEND`.
-2. Vercel → **Settings → Environment Variables** → add:
+1. Vercel -> your project -> **Settings -> General -> Root Directory**. Either
+   the repo root (the root `vercel.json` runs
+   `node FRONTEND/scripts/vercel-build.js`) or `FRONTEND`
+   (`FRONTEND/vercel.json` runs `node scripts/vercel-build.js`) works.
+2. Vercel -> **Settings -> Environment Variables** -> add:
 
    | Name | Value | Environments |
    |---|---|---|
-   | `API_BASE_URL` | `https://YOUR-NGROK-DOMAIN.ngrok-free.app/api` | Production (and Preview if desired) |
+   | `API_BASE_URL` | `https://YOUR-NGROK-DOMAIN.ngrok-free.app` | Production (and Preview if desired) |
+
+   A Cloudflare quick tunnel (`https://xxxx.trycloudflare.com`) or any hosted
+   Laravel URL works the same way. Use **https**; the Vercel site is https and
+   browsers block `http://` backends as mixed content.
 
 3. Redeploy. The build logs should show:
 
    ```
-   [vercel-build] API_BASE_URL -> https://YOUR-NGROK-DOMAIN.ngrok-free.app/api
+   [vercel-build] API base: https://YOUR-NGROK-DOMAIN.ngrok-free.app/api/... (from API_BASE_URL)
    ```
 
-The `/api` suffix is added automatically if you omit it.
+The `/api` suffix is added automatically if you omit it, and a trailing `/api`
+on the value is stripped.
 
-`FRONTEND/vercel.json` sets the build command and disables caching of
-`runtime-config.js` so a redeploy takes effect immediately.
+Changing the tunnel URL needs a new value + redeploy. If you only want to test a
+tunnel without redeploying, open the deployed site once with:
+
+```
+https://km100portal.vercel.app/?backend=https://YOUR-TUNNEL
+```
+
+That value is stored in `localStorage` (`km100_api_base_url`) and overrides the
+build-time URL from then on. Remove it with
+`localStorage.removeItem('km100_api_base_url')` in DevTools -> Console, then
+reload, to fall back to `runtime-config.js`.
+
+`FRONTEND/vercel.json` and the root `vercel.json` set the build command and
+disable caching of `runtime-config.js` so a redeploy takes effect immediately.
 
 ---
 
 ## 9. CORS
 
-`BACKEND/config/cors.php` allows **all origins** by default, matching the
-previous Laravel behavior, and answers `OPTIONS` preflight requests.
+`BACKEND/config/cors.php` allows the production portal
+(`https://km100portal.vercel.app`), every Vercel preview deployment and any
+localhost port by default, and answers `OPTIONS` preflight requests.
 
-To lock it to your Vercel domain, add to `BACKEND/.env`:
+No CORS change is needed to point the portal at a tunnel: the browser's origin
+stays `https://km100portal.vercel.app`, which is already allowed. To restrict or
+extend the list, add to `BACKEND/.env`:
 
 ```env
-CORS_ALLOWED_ORIGINS=https://your-app.vercel.app
+CORS_ALLOWED_ORIGINS=https://km100portal.vercel.app,https://your-app.vercel.app
 ```
 
 Multiple origins are comma-separated. Restart Laravel afterwards.
@@ -270,7 +294,7 @@ Run these in order; stop at the first failure.
 |---|---|---|
 | `ERR_NGROK_3200` / ngrok page in the browser | Tunnel stopped or URL changed | Restart ngrok, update `API_BASE_URL`, redeploy |
 | Response is an HTML "You are about to visit…" page | ngrok free-tier browser warning | Already handled by `ngrok-skip-browser-warning`; if calling manually, add the header |
-| `CORS policy: No 'Access-Control-Allow-Origin'` | Origin not allowed or CORS not loaded | Keep `CORS_ALLOWED_ORIGINS=*` for now, or add your exact Vercel origin; restart Laravel |
+| `CORS policy: No 'Access-Control-Allow-Origin'` | Origin not allowed or CORS not loaded | The default allowlist covers `km100portal.vercel.app`, previews and localhost; for any other origin set `CORS_ALLOWED_ORIGINS` and restart Laravel |
 | `Mixed Content` / blocked `http://` request | API URL uses `http://` on an HTTPS page | Use the `https://…ngrok-free.app` URL |
 | `502 Bad Gateway` from ngrok | Laravel is not running or bound to `127.0.0.1` | Use `start-laravel-tunnel.ps1` (`0.0.0.0:8000`) |
 | Works locally, fails on Vercel | `API_BASE_URL` missing/wrong; no redeploy | Set the env var and redeploy; check build log line |
