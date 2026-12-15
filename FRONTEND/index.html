@@ -3695,7 +3695,7 @@
                   ============================================================ */}
               {isAdminUser && !searchResult && (
                 <div className="km-dashboard-view" data-dashboard-section={dashboardSection}>
-                  {dashboardSection !== 'diploma-course' && dashboardSection !== 'accounts' && (
+                  {dashboardSection !== 'diploma-course' && dashboardSection !== 'accounts' && dashboardSection !== 'approvals' && (
                   <div className="km-dashboard-heading">
                     <div className="min-w-0">
                       <p className="km-eyebrow">{isSuperAdmin ? 'Super Admin Workspace' : 'Administrator Workspace'}</p>
@@ -3795,7 +3795,7 @@
                           <span>Search NC II</span>
                         </button>
                       )}
-                      {isSuperAdmin && dashboardSection !== 'accounts' && (
+                      {isSuperAdmin && dashboardSection !== 'accounts' && dashboardSection !== 'overview' && (
                         <button type="button" className="btn btn-primary btn-sm" onClick={openCreateBatchModal}>
                           <Icons.Plus className="w-4 h-4" />
                           <span>Create Batch</span>
