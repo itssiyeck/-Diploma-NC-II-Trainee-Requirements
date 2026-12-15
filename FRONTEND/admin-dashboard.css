@@ -359,6 +359,43 @@
   gap: 10px 14px;
 }
 
+/* The 3-Years Diploma batch list hides its left title block, so the lone
+   "Search Diploma" action has to stay pinned to the right edge. */
+.km-dashboard-view[data-dashboard-section="diploma-batches"] .km-dashboard-heading {
+  justify-content: flex-end;
+}
+
+/* NC II Trainer Batch modal: the light theme forces its own input borders,
+   orange focus ring, and 700-weight labels, so keep this modal's crisp
+   neutral borders plus emerald focus ring scoped to the dialog only. */
+.light-theme .km-trainer-batch-modal input,
+.light-theme .km-trainer-batch-modal select {
+  border-color: #CBD5E1 !important;
+}
+
+.light-theme .km-trainer-batch-modal input:focus,
+.light-theme .km-trainer-batch-modal select:focus {
+  border-color: #10B981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18) !important;
+}
+
+.light-theme .km-trainer-batch-modal label,
+.light-theme div[role="dialog"].km-trainer-batch-modal label {
+  font-weight: 600 !important;
+}
+
+.light-theme .km-trainer-batch-modal p.text-slate-500 {
+  color: #64748b !important;
+}
+
+.light-theme .km-trainer-batch-modal p.text-red-600 {
+  color: #dc2626 !important;
+}
+
+.light-theme .km-trainer-batch-modal p.text-emerald-700 {
+  color: #047857 !important;
+}
+
 .km-eyebrow {
   margin: 0 0 2px;
   font-size: 9.5px !important;
