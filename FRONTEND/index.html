@@ -3744,16 +3744,6 @@
                           Back to 3-Years Diploma
                         </button>
                       )}
-                      {dashboardSection === 'diploma-course' && isSuperAdmin && selectedCourseTrack && (
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => openCreateBatchForCourse(selectedCourseTrack, diplomaCourseYear)}
-                        >
-                          <Icons.Plus className="w-4 h-4" />
-                          <span>Create Batch</span>
-                        </button>
-                      )}
                       {dashboardSection === 'lookup' && (
                         <button
                           type="button"
@@ -3795,7 +3785,7 @@
                           <span>Search NC II</span>
                         </button>
                       )}
-                      {isSuperAdmin && dashboardSection !== 'accounts' && dashboardSection !== 'overview' && (
+                      {isSuperAdmin && dashboardSection !== 'accounts' && dashboardSection !== 'overview' && dashboardSection !== 'nc2-batches' && !(dashboardSection === 'lookup' && lookupScope === 'ncii') && (
                         <button type="button" className="btn btn-primary btn-sm" onClick={openCreateBatchModal}>
                           <Icons.Plus className="w-4 h-4" />
                           <span>Create Batch</span>
@@ -4068,16 +4058,6 @@
                               <Icons.ArrowLeft className="w-4 h-4" />
                               <span>Back to 3-Years Diploma</span>
                             </button>
-                            {isSuperAdmin && (
-                              <button
-                                type="button"
-                                className="btn btn-primary btn-sm"
-                                onClick={() => openCreateBatchForCourse(selectedCourseTrack, diplomaCourseYear)}
-                              >
-                                <Icons.Plus className="w-4 h-4" />
-                                <span>Create Batch</span>
-                              </button>
-                            )}
                           </div>
                         </div>
 
@@ -4461,15 +4441,6 @@
                           ? 'NC II registry only — search by Batch Number and Full Name.'
                           : 'Enter your Batch Number and Full Name to check lacking or pending requirements.'}
                     </p>
-                    {lookupScope === 'ncii' && (
-                      <div className="km-lookup-scope-pill">
-                        <Icons.Tool className="w-3.5 h-3.5" />
-                        <span>NC II only</span>
-                        <button type="button" onClick={() => { setLookupScope('all'); setBatchNumber(''); setFullName(''); setShowBatchDropdown(false); setShowFullNameDropdown(false); }}>
-                          Show all
-                        </button>
-                      </div>
-                    )}
                   </div>
 
                   {/* INLINE NOT FOUND ALERT - IMMEDIATELY VISIBLE WITHOUT SCROLLING */}
@@ -6462,10 +6433,7 @@
                             <p className="text-[11px] text-slate-500 dark:text-slate-400">Loading requirements from ojt_db...</p>
                           ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                              {(newBatchProgramType === 'diploma'
-                                ? requirementTypesForProgram('diploma')
-                                : requirementTypes
-                              ).map(type => {
+                              {requirementTypesForProgram(newBatchProgramType === 'diploma' ? 'diploma' : 'ncii').map(type => {
                                 const checked = newBatchStudentReqIds.some(id => String(id) === String(type.id));
                                 return (
                                   <label
