@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\DocumentFile;
 use Illuminate\Http\Request;
 
 /**
@@ -64,6 +65,10 @@ class DocumentController extends Controller
         }
 
         $file = $this->locate($relative);
+
+        if ($file === null) {
+            $file = $this->locateFromIndex($relative);
+        }
 
         if ($file === null) {
             return response()->json([
@@ -144,6 +149,35 @@ class DocumentController extends Controller
 
             if (is_file($candidate) && str_starts_with(strtolower($candidate), $prefix)) {
                 return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve a stored scan through the document_files index.
+     */
+    private function locateFromIndex(string $relative): ?string
+    {
+        $key = str_replace('\\', '/', $relative);
+        $row = DocumentFile::where('path', $key)->first();
+
+        if (!$row) {
+            return null;
+        }
+
+        $diskPath = str_replace('\\', '/', (string) $row->disk_path);
+        $diskPath = ltrim(preg_replace('#^documents/#i', '', $diskPath), '/');
+
+        foreach ([
+            public_path('documents/' . $diskPath),
+            storage_path('app/public/documents/' . $diskPath),
+            storage_path('app/public/' . $diskPath),
+        ] as $candidate) {
+            $real = realpath($candidate);
+            if ($real !== false && is_file($real)) {
+                return $real;
             }
         }
 

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
+use App\Models\DocumentFile;
 use Illuminate\Support\Str;
 use App\Http\Controllers\Api\BatchController;
 use App\Http\Controllers\Api\InternController;
@@ -98,6 +99,19 @@ Route::post('/uploads', function (\Illuminate\Http\Request $request) {
 
     $name = Str::uuid() . '.' . strtolower($file->getClientOriginalExtension() ?: 'bin');
     $file->move($target, $name);
+
+    $relative = preg_replace('#^documents/#i', '', ltrim($folder . '/' . $name, '/'));
+    $movedPath = $target . DIRECTORY_SEPARATOR . $name;
+
+    DocumentFile::updateOrCreate(
+        ['path' => $relative],
+        [
+            'disk_path' => $folder . '/' . $name,
+            'size' => is_file($movedPath) ? filesize($movedPath) : null,
+            'mime' => $file->getMimeType(),
+            'sha256' => is_file($movedPath) ? (@hash_file('sha256', $movedPath) ?: null) : null,
+        ]
+    );
 
     return response()->json([
         'url' => $folder . '/' . $name,
