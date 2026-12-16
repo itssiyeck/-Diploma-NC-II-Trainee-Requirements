@@ -34,3 +34,6 @@
 # Local-only environment files
 /FRONTEND/.env
 /FRONTEND/.env.local
+
+# Scans are served by the backend, not deployed on Vercel.
+/FRONTEND/documents

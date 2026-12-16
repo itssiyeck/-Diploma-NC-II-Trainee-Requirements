@@ -4,3 +4,6 @@
 # documents/ here makes every document request 404 on Vercel.
 .env
 .env.local
+
+# Scans are served by the backend, not deployed on Vercel.
+documents/
