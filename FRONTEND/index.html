@@ -405,6 +405,191 @@
         animation: none !important;
       }
     }
+
+    /* Smooth 200ms portal entrance after sign-in / sign-up */
+    @keyframes kmPortalEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .km-portal-shell,
+    .km-dip-root,
+    .km-enter {
+      animation: kmPortalEnter 200ms ease-out both;
+    }
+
+    /* "Open Student" button: KM100 burnt orange + ink palette */
+    .km-btn-open-student {
+      background: #FFFFFF !important;
+      border-color: rgba(234, 88, 12, 0.42) !important;
+      color: #C2410C !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .km-btn-open-student svg {
+      color: #EA580C;
+    }
+    .km-btn-open-student:hover {
+      background: rgba(234, 88, 12, 0.08) !important;
+      border-color: #EA580C !important;
+      color: #C2410C !important;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px -8px rgba(234, 88, 12, 0.45);
+    }
+    .km-btn-open-student:active {
+      transform: scale(0.97);
+      background: rgba(234, 88, 12, 0.14) !important;
+    }
+    .km-btn-open-student:focus-visible {
+      outline: 2px solid rgba(234, 88, 12, 0.55) !important;
+      outline-offset: 2px;
+    }
+
+    /* Accounts & Controls: separated program tabs and submitted counts */
+    .km-accounts-stack {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .km-accounts-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px 16px 0;
+    }
+    .km-accounts-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .km-accounts-tab:hover {
+      border-color: #EA580C;
+    }
+    .km-accounts-tab:active {
+      transform: scale(0.97);
+    }
+    .km-accounts-tab[aria-selected='true'] {
+      background: #EA580C;
+      border-color: #EA580C;
+      color: #FFFFFF;
+    }
+    .km-accounts-tab[aria-selected='true']:hover {
+      background: #C2410C;
+      border-color: #C2410C;
+    }
+    .km-accounts-tab:focus-visible {
+      outline: 2px solid rgba(234, 88, 12, 0.55);
+      outline-offset: 2px;
+    }
+    .km-accounts-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .km-accounts-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 12px 16px;
+      border-top: 1px solid #E2E8F0;
+      min-width: 0;
+    }
+    .km-accounts-row:first-child {
+      border-top: none;
+    }
+    .km-accounts-main {
+      flex: 1 1 220px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .km-accounts-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0F172A;
+      overflow-wrap: anywhere;
+    }
+    .km-accounts-meta {
+      font-size: 10.5px;
+      color: rgba(15, 23, 42, 0.65);
+      overflow-wrap: anywhere;
+    }
+    .km-accounts-progress {
+      flex: 0 0 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .km-accounts-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+    }
+    .km-accounts-bar {
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      overflow: hidden;
+    }
+    .km-accounts-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: #EA580C;
+      transition: width 200ms ease;
+    }
+    @media (min-width: 560px) {
+      .km-accounts-tabs {
+        display: flex;
+      }
+      .km-accounts-tab {
+        flex: 0 1 auto;
+        min-width: 150px;
+      }
+    }
+    @media (max-width: 559px) {
+      .km-accounts-progress {
+        flex: 1 1 100%;
+      }
+      .km-accounts-row .km-btn-open-student {
+        width: 100%;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .km-portal-shell,
+      .km-dip-root,
+      .km-enter,
+      .km-accounts-bar > span {
+        animation: none !important;
+        transition: none !important;
+      }
+      .km-btn-open-student:hover,
+      .km-btn-open-student:active,
+      .km-accounts-tab:active {
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 
@@ -2135,6 +2320,7 @@
       // behaviour; 'diploma' / 'ncii' lock the registry dropdowns and quick
       // picks to a single program family without touching any stored record.
       const [lookupScope, setLookupScope] = useState('all');
+      const [accountsFilter, setAccountsFilter] = useState('diploma');
       const [newBatchNumber, setNewBatchNumber] = useState('');
       const [newBatchDept, setNewBatchDept] = useState('TWSP - Bread and Pastry Production NC II');
       const [newBatchName, setNewBatchName] = useState('');
@@ -2943,26 +3129,22 @@
         }
       }, [dashboardSection]);
 
-      // SMOOTH REDIRECT TRIGGER (Shows Redirecting Screen Before Entering Main Portal)
+      // FAST REDIRECT: enter the portal immediately after authentication.
       const triggerRedirect = (sessionObj) => {
         setIsAuthenticating(false);
-        setRedirectingUser(sessionObj);
-        setCurrentView('redirecting');
-        window.location.hash = '#redirecting';
+        setRedirectingUser(null);
         // Students/trainees are routed straight into their own requirement
         // submission view, already scoped to their program family.
         if (!sessionObj.is_admin && !sessionObj.is_trainer && (sessionObj.program_kind === 'diploma' || sessionObj.program_kind === 'ncii')) {
           setLookupScope(sessionObj.program_kind);
         }
-        localStorage.setItem('auth_user_session', JSON.stringify(sessionObj));
-
-        setTimeout(() => {
-          setCurrentUser(sessionObj);
-          setCurrentView('main');
-          window.location.hash = '#main';
-          setRedirectingUser(null);
-          setAuthPassword('');
-        }, 1100);
+        try {
+          localStorage.setItem('auth_user_session', JSON.stringify(sessionObj));
+        } catch (e) { }
+        setCurrentUser(sessionObj);
+        setCurrentView('main');
+        window.location.hash = '#main';
+        setAuthPassword('');
       };
 
       // FORGOT / RESET PASSWORD SUBMISSION (LARAVEL API + LOCAL STORAGE)
@@ -3835,6 +4017,18 @@
         { label: 'TSWP - CSS NC II', short: 'CSS NC II', match: /css|computer systems servicing/i },
       ];
 
+      // Accounts & Controls: submitted requirement count per student, using
+      // the same family-scoped checklist as the student requirement view.
+      const accountRequirementSummary = (student, kind) => {
+        const doneStatuses = ['submitted', 'approved', 'verified'];
+        const rows = kind === 'diploma'
+          ? resolveDiplomaRequirementSlots(student.requirements).map((slot) => slot.row).filter(Boolean)
+          : requirementsForProgram(student.requirements, 'ncii');
+        const total = kind === 'diploma' ? DIPLOMA_REQUIREMENTS.length : rows.length;
+        const submitted = rows.filter((req) => doneStatuses.includes(String(req.status || '').toLowerCase())).length;
+        const pending = rows.filter((req) => String(req.status || '').toLowerCase() === 'pending').length;
+        return { submitted: Math.min(submitted, total), total, pending };
+      };
       const nciiDashboardGroups = nciiCategoryDefs.map((def) => {
         const batches = batchCatalog.filter((batch) => def.match.test(`${batch.department || ''} ${batch.batch_name || ''}`));
         const students = internDatabase.filter((intern) => def.match.test(`${intern.department || ''} ${intern.program_name || ''}`));
@@ -3846,6 +4040,7 @@
 
       const diplomaStudents = internDatabase.filter(isDiplomaRecord);
       const nciiStudents = internDatabase.filter((intern) => !isDiplomaRecord(intern));
+      const accountsRecords = accountsFilter === 'diploma' ? diplomaStudents : nciiStudents;
 
       const pendingReviewRows = [];
       internDatabase.forEach((intern) => {
@@ -5268,23 +5463,102 @@
                   {/* ------------------------------- ACCOUNTS ------------------------------- */}
                   {dashboardSection === 'accounts' && (
                     <div className="km-accounts-single">
-                      <div className="km-panel">
-                        <div className="km-panel-header">
-                          <div>
-                            <h2>Local registry status</h2>
-                            <p>Read-only view of what the browser store holds.</p>
+                      <div className="km-accounts-stack">
+                        <div className="km-panel">
+                          <div className="km-panel-header">
+                            <div>
+                              <h2>Student records by program</h2>
+                              <p>Separate 3-Year Diploma and NC II records. Submitted counts follow each program checklist.</p>
+                            </div>
                           </div>
+                          <div className="km-accounts-tabs" role="tablist" aria-label="Filter accounts by program">
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={accountsFilter === 'diploma'}
+                              className="km-accounts-tab"
+                              onClick={() => setAccountsFilter('diploma')}
+                            >
+                              <span>3-Year Diploma</span>
+                              <span>({diplomaStudents.length})</span>
+                            </button>
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={accountsFilter === 'ncii'}
+                              className="km-accounts-tab"
+                              onClick={() => setAccountsFilter('ncii')}
+                            >
+                              <span>NC II</span>
+                              <span>({nciiStudents.length})</span>
+                            </button>
+                          </div>
+                          {accountsRecords.length ? (
+                            <div className="km-accounts-list" role="tabpanel">
+                              {accountsRecords.map((student, index) => {
+                                const kind = programKindOf(student);
+                                const summary = accountRequirementSummary(student, kind);
+                                const percent = summary.total ? Math.round((summary.submitted / summary.total) * 100) : 0;
+                                const metaBits = [
+                                  student.student_id,
+                                  kind === 'diploma' ? (diplomaCourseCodeOf(student) || student.batch_number) : student.batch_number,
+                                  student.year_level || student.section ? [student.year_level, student.section ? `Sec ${student.section}` : ''].filter(Boolean).join(' · ') : '',
+                                  student.email,
+                                ].filter(Boolean);
+                                return (
+                                  <div className="km-accounts-row" key={student.id || `${student.batch_number}-${student.full_name}-${index}`}>
+                                    <div className="km-accounts-main">
+                                      <strong className="km-accounts-name">{student.full_name || 'Unnamed student'}</strong>
+                                      <span className="km-accounts-meta">{metaBits.join(' · ') || 'No additional details'}</span>
+                                    </div>
+                                    <div className="km-accounts-progress">
+                                      <span className="km-accounts-count">
+                                        {summary.submitted} / {summary.total} submitted{summary.pending ? ` · ${summary.pending} pending` : ''}
+                                      </span>
+                                      <div className="km-accounts-bar" role="progressbar" aria-label="Submitted requirements" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+                                        <span style={{ width: `${percent}%` }}></span>
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      className="km-btn-open-student"
+                                      onClick={() => openStudentFromDashboard(student)}
+                                    >
+                                      <Icons.User className="w-3.5 h-3.5" />
+                                      <span>Open Student</span>
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="km-empty-state">
+                              <Icons.Users className="w-5 h-5 text-slate-400" />
+                              <p>No {accountsFilter === 'diploma' ? '3-Year Diploma' : 'NC II'} student records yet.</p>
+                            </div>
+                          )}
                         </div>
-                        <div className="km-stat-list">
-                          <div><span>Students / trainees</span><strong>{internDatabase.length}</strong></div>
-                          <div><span>Batches</span><strong>{batchCatalog.length}</strong></div>
-                          <div><span>Requirement rows</span><strong>{totalRequirementRows}</strong></div>
-                          <div><span>Pending uploads</span><strong>{pendingReviewRows.length}</strong></div>
-                          <div><span>Unread notifications</span><strong>{unreadApprovalCount}</strong></div>
+
+                        <div className="km-panel">
+                          <div className="km-panel-header">
+                            <div>
+                              <h2>Local registry status</h2>
+                              <p>Read-only view of what the live database holds.</p>
+                            </div>
+                          </div>
+                          <div className="km-stat-list">
+                            <div><span>Students / trainees</span><strong>{internDatabase.length}</strong></div>
+                            <div><span>3-Year Diploma records</span><strong>{diplomaStudents.length}</strong></div>
+                            <div><span>NC II records</span><strong>{nciiStudents.length}</strong></div>
+                            <div><span>Batches</span><strong>{batchCatalog.length}</strong></div>
+                            <div><span>Requirement rows</span><strong>{totalRequirementRows}</strong></div>
+                            <div><span>Pending uploads</span><strong>{pendingReviewRows.length}</strong></div>
+                            <div><span>Unread notifications</span><strong>{unreadApprovalCount}</strong></div>
+                          </div>
+                          <p className="km-note">
+                            Batches, trainees, requirement checklists, submissions and approvals are saved directly in Laragon MySQL <code>ojt_db</code> through the Laravel API. Uploaded scans are stored on the server and referenced by <code>document_url</code>.
+                          </p>
                         </div>
-                        <p className="km-note">
-                          Batches, trainees, requirement checklists, submissions and approvals are saved directly in Laragon MySQL <code>ojt_db</code> through the Laravel API. Uploaded scans are stored on the server and referenced by <code>document_url</code>.
-                        </p>
                       </div>
                     </div>
                   )}
@@ -5660,7 +5934,7 @@
                   }));
 
                 return (
-                  <div className="space-y-6 animate-in fade-in duration-200">
+                  <div className="space-y-6 animate-in fade-in duration-200 km-enter">
                     {/* TOP ACTION TOOLBAR */}
                     <div className="flex flex-wrap items-center justify-between gap-3 bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-xl shadow-sm">
                       <button

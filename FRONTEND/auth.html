@@ -172,44 +172,20 @@ const Auth = {
   async session(role,res){
     const u = res.user;
     const backendRole = String(u.role||'').toLowerCase();
-    const session = {
+    const explicitKind = u.program_type === 'diploma' || u.program_type === 'ncii' ? u.program_type : '';
+    return {
       id: u.id,
       role: backendRole,
       email: u.email,
       name: u.full_name || u.name || String(u.email||'').split('@')[0],
-      batch: '',
-      student_id: '',
-      program_kind: '',
+      batch: u.batch_number || '',
+      student_id: u.student_id || '',
+      section: u.section || '',
+      program_kind: explicitKind,
       is_admin: Boolean(u.is_admin === true || backendRole === 'admin' || backendRole === 'super_admin'),
       is_super_admin: Boolean(u.is_super_admin === true || backendRole === 'super_admin'),
       is_trainer: backendRole === 'trainer'
     };
-
-    if (role === 'student') {
-      try {
-        const list = await window.api.listInterns();
-        const me = (Array.isArray(list) ? list : []).find(i => String(i.email||'').toLowerCase() === String(u.email||'').toLowerCase());
-        if (me) {
-          session.batch = me.batch_number || '';
-          session.student_id = me.student_id || '';
-          session.section = me.section || '';
-          session.program_kind = programKind(me);
-        }
-      } catch(e){}
-    }
-
-    if (role === 'trainer') {
-      try {
-        const list = await window.api.listTrainers();
-        const me = (Array.isArray(list) ? list : []).find(t => String(t.email||'').toLowerCase() === String(u.email||'').toLowerCase());
-        if (me) {
-          session.batch = me.batch_number || '';
-          session.program_kind = me.program_type || 'ncii';
-          session.name = me.full_name || session.name;
-        }
-      } catch(e){}
-    }
-    return session;
   },
 
   async done(role,res){
@@ -282,7 +258,6 @@ document.addEventListener('submit',async e=>{
    const res = f.dataset.kind==='register'
      ? await Auth.signupStudent({name:d.name.trim(),course:d.course,section:(d.section||'').trim().toUpperCase(),student_id:(d.student_id||'').trim(),email:d.email,password:d.password})
      : await Auth.login(f.dataset.role,d.email,d.password);
-   show(Views.success(res.user||{},f.dataset.role));
    await Auth.done(f.dataset.role,res);
  }catch(x){
    err.textContent=x.message;b.removeAttribute('aria-busy');b.textContent=label;
