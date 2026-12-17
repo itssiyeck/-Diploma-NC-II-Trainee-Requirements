@@ -993,10 +993,14 @@
     },
 
     // ------------------------------------------------------------------ Auth
-    login: async (email, password) => {
+    login: async (email, password, role) => {
       const res = await request('/auth/login', {
         method: 'POST',
-        body: { email: clean(email), password: String(password || '') },
+        body: {
+          email: clean(email),
+          password: String(password || ''),
+          ...(role ? { role: String(role) } : {}),
+        },
       });
       if (res && res.user) {
         setToken(res.token || '');

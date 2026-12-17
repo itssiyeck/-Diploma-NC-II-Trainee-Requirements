@@ -14,6 +14,7 @@ use App\Models\TrainerBatchRequirement;
 use App\Models\TrainerRequirement;
 use App\Models\TrainerRequirementType;
 use App\Support\ApiAuth;
+use App\Support\DiplomaRequirements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -103,6 +104,7 @@ class BatchController extends Controller
             'students' => 'sometimes|array',
             'students.*.full_name' => 'required|string|max:255',
             'students.*.student_id' => 'sometimes|nullable|string|max:50',
+            'students.*.section' => 'sometimes|nullable|string|in:A,B,C,D',
             'students.*.email' => 'sometimes|nullable|email|max:255',
             'students.*.department' => 'sometimes|nullable|string|max:255',
             'students.*.school_year' => 'sometimes|nullable|string|max:20',
@@ -163,6 +165,17 @@ class BatchController extends Controller
         $studentRequirements = array_key_exists('requirements', $validated)
             ? $this->resolveStudentRequirements($validated['requirements'])
             : $this->defaultStudentRequirements($programType);
+        if ($programType === 'diploma') {
+            $existingNames = array_map(
+                fn (array $item) => mb_strtolower(trim((string) ($item['name'] ?? ''))),
+                $studentRequirements
+            );
+            foreach (DiplomaRequirements::batchDefinitions() as $definition) {
+                if (!in_array(mb_strtolower($definition['name']), $existingNames, true)) {
+                    $studentRequirements[] = $definition;
+                }
+            }
+        }
         $trainerRequirements = $this->resolveTrainerRequirements(
             array_key_exists('trainer_requirements', $validated) ? $validated['trainer_requirements'] : null
         );
@@ -221,6 +234,7 @@ class BatchController extends Controller
                     'batch_number' => $batchNumber,
                     'school_year' => $this->cleanYear($student['school_year'] ?? null) ?: $schoolYear,
                     'student_id' => $student['student_id'] ?? null,
+                    'section' => $student['section'] ?? null,
                     'email' => $student['email'] ?? null,
                     'department' => $student['department'] ?? $validated['department'],
                     'program_type' => $programType,
@@ -520,6 +534,10 @@ class BatchController extends Controller
      */
     private function defaultStudentRequirements(string $programType): array
     {
+        if ($programType === 'diploma') {
+            return DiplomaRequirements::batchDefinitions();
+        }
+
         $rows = DB::table('program_requirement_defaults as d')
             ->join('requirement_types as t', 't.id', '=', 'd.requirement_type_id')
             ->where('d.program_type', $programType)

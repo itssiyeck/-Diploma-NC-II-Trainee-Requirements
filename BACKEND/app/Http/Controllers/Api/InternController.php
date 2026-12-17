@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Intern;
 use App\Models\Requirement;
 use App\Models\RequirementType;
+use App\Support\DiplomaRequirements;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -107,6 +108,7 @@ class InternController extends Controller
             'batch_number' => $intern->batch_number,
             'school_year' => $intern->school_year,
             'student_id' => $intern->student_id,
+            'section' => $intern->section ?? null,
             'email' => $intern->email,
             'department' => $intern->department,
             'program_type' => $intern->program_type ?? null,
@@ -133,6 +135,7 @@ class InternController extends Controller
             'batch_number' => 'required|string|max:50',
             'school_year' => 'nullable|string|max:20',
             'student_id' => 'nullable|string|max:50',
+            'section' => 'sometimes|nullable|string|in:A,B,C,D',
             'email' => 'nullable|email|max:255',
             'department' => 'nullable|string|max:255',
             'program_type' => 'sometimes|nullable|in:ncii,diploma',
@@ -204,6 +207,12 @@ class InternController extends Controller
             }
         }
 
+        // A 3-Year Diploma student is always scoped to the fixed five-document
+        // checklist, even if the batch preset was empty or custom.
+        if ($programType === 'diploma') {
+            DiplomaRequirements::ensureForIntern($intern);
+        }
+
         $intern->load('requirements.requirementType');
 
         return response()->json([
@@ -228,6 +237,7 @@ class InternController extends Controller
             'batch_number' => 'sometimes|string|max:50',
             'school_year' => 'sometimes|nullable|string|max:20',
             'student_id' => 'sometimes|nullable|string|max:50',
+            'section' => 'sometimes|nullable|string|in:A,B,C,D',
             'department' => 'sometimes|nullable|string|max:255',
             'program_type' => 'sometimes|nullable|in:ncii,diploma',
             'program_code' => 'sometimes|nullable|string|max:20',

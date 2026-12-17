@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>KM100 Requirements Portal - Sign In</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EA580C">
+<style>
+:root{--o:#EA580C;--oh:#C2410C;--bg:#F8FAFC;--card:#FFFFFF;--line:#E2E8F0;--ink:#0F172A;--mut:#475569;--t:#0F766E;--ts:#E6F4F1;--os:#FFF1E8;--ring:rgba(234,88,12,.22);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F172A;--card:#1E293B;--line:#334155;--ink:#F8FAFC;--mut:#CBD5E1;--t:#2DD4BF;--ts:#10302D;--os:#3A2214;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:260px;background:radial-gradient(60% 100% at 50% 0,var(--os),transparent);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column;padding:20px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
+main{flex:1;width:100%;max-width:64rem;margin:0 auto;display:flex;flex-direction:column;justify-content:center;padding:16px 0}
+h1,h2,h3,p{margin:0}
+.mut{color:var(--mut)}
+.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--o);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.brand b{font-size:15px;line-height:1.2}.brand b em{color:var(--o);font-style:normal}
+.eyebrow{text-align:center;color:var(--o);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-top:14px}
+.hero h1{text-align:center;font-size:clamp(28px,6vw,42px);line-height:1.1;letter-spacing:-.02em;margin:8px 0 10px}
+.hero p{text-align:center;max-width:34rem;margin:0 auto}
+.view{animation:inR .38s cubic-bezier(.2,.8,.2,1) both}
+.view.back{animation-name:inL}
+@keyframes inR{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.roles{display:grid;gap:14px;margin-top:28px;grid-template-columns:1fr}
+@media(min-width:640px){.roles{grid-template-columns:repeat(2,1fr)}.roles .role:last-child{grid-column:1/-1}}
+@media(min-width:1024px){.roles{grid-template-columns:repeat(3,1fr)}.roles .role:last-child{grid-column:auto}}
+.role{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;min-height:44px;padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:transform .18s,box-shadow .2s,border-color .2s}
+.role:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(15,23,42,.12);border-color:var(--o)}
+.role:active{transform:scale(.98)}
+.role:focus-visible,.btn:focus-visible,.tab:focus-visible,.ghost:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.ico{width:48px;height:48px;border-radius:14px;background:var(--os);color:var(--o);display:grid;place-items:center}
+.role h3{font-size:18px}
+.go{margin-top:auto;display:inline-flex;align-items:center;gap:6px;color:var(--o);font-weight:700}
+.arr{display:inline-block;transition:transform .2s}.role:hover .arr,.role:focus-visible .arr{transform:translateX(6px)}
+.panel{width:100%;max-width:30rem;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;font-weight:700;text-align:center;transition:transform .15s,box-shadow .15s,background .15s}
+.btn.p{background:var(--o);color:#fff;width:100%}.btn.p:hover{background:var(--oh);transform:translateY(-2px);box-shadow:0 8px 18px rgba(234,88,12,.3)}
+.btn.p:active,.btn.s:active{transform:scale(.98)}
+.btn.p[aria-busy=true]{opacity:.8;pointer-events:none}
+.btn.s{border:1px solid var(--line);background:var(--card);width:max-content;margin-bottom:14px;color:var(--ink);padding:0 16px}.btn.s:hover{border-color:var(--o);transform:translateX(-3px)}
+.spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:14px;margin:14px 0 4px}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:grid;place-items:center;border-radius:10px;font-weight:700;color:var(--mut);transition:background .2s,color .2s,transform .15s}
+.tab[aria-selected=true]{background:var(--o);color:#fff}.tab:active{transform:scale(.98)}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+input,select{width:100%;min-height:48px;padding:0 14px;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;transition:border .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--o);box-shadow:0 0 0 4px var(--ring)}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--oh)}
+.pw{position:relative}.pw input{padding-right:56px}
+.eye{all:unset;cursor:pointer;position:absolute;right:2px;top:2px;width:44px;height:44px;display:grid;place-items:center;color:var(--mut);border-radius:10px}
+.err{color:var(--oh);font-size:14px;min-height:20px;margin-top:6px}
+.ghost{all:unset;cursor:pointer;color:var(--o);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.hint{font-size:12px;color:var(--mut);margin-top:-2px}
+.row2{display:grid;gap:0 12px;grid-template-columns:1fr}@media(min-width:420px){.row2{grid-template-columns:2fr 1fr}}
+.notice{font-size:13px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+.ok{text-align:center;padding:12px 0}.ok .tick{width:64px;height:64px;border-radius:50%;background:var(--ts);color:var(--t);display:grid;place-items:center;margin:0 auto 14px;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+footer{text-align:center;font-size:13px;padding-top:16px}
+footer i{display:block;color:var(--o);font-style:normal;font-weight:700;letter-spacing:.06em;margin-bottom:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.role:hover,.btn:hover,.role:hover .arr{transform:none}}
+</style></head>
+<body><div class="wrap"><main id="app"></main>
+<footer class="mut"><i>PRACTICAL SKILLS &bull; REAL OPPORTUNITIES</i>KM100 Skills and Training Center, Inc.<br>KM Building, Jamoral Ville, Purok 13, Brgy. Cogon, Bogo City, Cebu</footer></div>
+<script src="js/runtime-config.js"></script>
+<script src="js/api.js"></script>
+<script>
+/* ============ 1. CONFIG: the existing API client owns the base URL and token ============ */
+const ROLE_BACKEND = { student:['user'], trainer:['trainer'], admin:['admin','super_admin'] };
+const ROLE_LABEL = { user:'Student', trainer:'NC II Trainer', admin:'Admin', super_admin:'Super Admin' };
+const ROLE_HOME = { student:'index.html#main', trainer:'index.html#main', admin:'index.html#main' };
+const ROLES = {
+  student:{t:'3-Year Diploma Student',d:'Sign up, upload documents and track your clearance.',cta:'Student sign in',svg:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>'},
+  trainer:{t:'NC II Trainer',d:'Check trainee requirements by batch.',cta:'Trainer sign in',svg:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'},
+  admin:{t:'Admin / Super Admin',d:'Approve uploads and manage registries.',cta:'Admin sign in',svg:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'}
+};
+
+const nameKey = (v) => String(v||'').toLowerCase().replace(/\s+/g,' ').trim();
+const programKind = (record) => {
+  if (!record) return '';
+  if (record.program_type === 'diploma' || record.program_type === 'ncii') return record.program_type;
+  return /^D[A-Z]{2,4}$/.test(String(record.program_code||'').toUpperCase()) ? 'diploma' : 'ncii';
+};
+const roleAllowed = (selected, backendRole) => (ROLE_BACKEND[selected] || []).includes(String(backendRole||'').toLowerCase());
+const isDiplomaBatch = (b) => Boolean(b)
+  && String(b.batch_type||'student').toLowerCase() !== 'trainer'
+  && (String(b.program_type||'').toLowerCase() === 'diploma'
+    || (!b.program_type && /^D[A-Z]{2,4}$/.test(String(b.program_code||'').trim().toUpperCase())));
+
+const DIPLOMA_COURSES = [
+  { code:'DROT', name:'Diploma in Restaurant Operations Technology', department:'Hospitality, Culinary & Tourism' },
+  { code:'DCAT', name:'Diploma in Culinary Arts Technology', department:'Hospitality, Culinary & Tourism' },
+  { code:'DHT', name:'Diploma in Hospitality Technology', department:'Hospitality, Culinary & Tourism' },
+  { code:'DTT', name:'Diploma in Tourism Technology', department:'Hospitality, Culinary & Tourism' },
+  { code:'DEET', name:'Diploma in Electrical Engineering Technology', department:'Engineering Technology' },
+  { code:'DECET', name:'Diploma in Electronics Engineering Technology', department:'Engineering Technology' },
+  { code:'DCET', name:'Diploma in Computer Engineering Technology', department:'Engineering Technology' }
+];
+const findDiplomaCourse = (code) => DIPLOMA_COURSES.find(c => c.code === String(code||'').trim().toUpperCase()) || null;
+
+/* ============ 2. AUTH MODULE: only calls window.api (js/api.js) ============ */
+const Auth = {
+  async login(role,email,password){
+    if (!window.api || typeof window.api.login !== 'function') throw new Error('The portal API client did not load. Reload the page.');
+    const res = await window.api.login(email,password,role);
+    if (!res || res.error || !res.user) throw new Error((res && (res.error||res.message)) || 'Wrong email or password.');
+    if (!roleAllowed(role, res.user.role)) {
+      try { await window.api.logout(); } catch(e){}
+      throw new Error(`This is a ${ROLE_LABEL[String(res.user.role||'').toLowerCase()] || 'different'} account. Choose that role.`);
+    }
+    return res;
+  },
+
+  async signupStudent(payload){
+    if (!window.api || typeof window.api.createIntern !== 'function') throw new Error('The portal API client did not load. Reload the page.');
+    const course = findDiplomaCourse(payload.course);
+    if (!course) throw new Error('Choose a 3-Year Diploma course.');
+    const batchRes = await window.api.getBatches();
+    const batches = Array.isArray(batchRes) ? batchRes : ((batchRes && batchRes.batches) || []);
+    const diplomaBatches = batches.filter(isDiplomaBatch);
+    const batch = diplomaBatches.find(b => String(b.program_code||'').trim().toUpperCase() === course.code) || diplomaBatches[0];
+    if (!batch) throw new Error('No 3-Year Diploma batch is open yet. Ask the Admin to create one.');
+    const studentId = String(payload.student_id||'').trim();
+    if (!studentId) throw new Error('Enter your student ID.');
+    const section = String(payload.section||'').trim().toUpperCase();
+    if (!['A','B','C','D'].includes(section)) throw new Error('Choose your section.');
+    const emailClean = String(payload.email||'').trim().toLowerCase();
+
+    const interns = await window.api.listInterns();
+    const rows = Array.isArray(interns) ? interns : [];
+    const duplicate = rows.find(i => (
+      String(i.batch_number||'').trim().toLowerCase() === String(batch.batch_number||'').trim().toLowerCase()
+      && nameKey(i.full_name) === nameKey(payload.name)
+    ));
+    if (duplicate) throw new Error(`${payload.name} is already enrolled in ${batch.batch_number}. Sign in to that clearance instead.`);
+    const duplicateId = rows.find(i => String(i.student_id||'').trim().toLowerCase() === studentId.toLowerCase());
+    if (duplicateId) throw new Error(`Student ID ${studentId} already has a clearance record. Sign in instead.`);
+    if (rows.some(i => String(i.email||'').trim().toLowerCase() === emailClean)) {
+      throw new Error('This email is already linked to a trainee record. Sign in or use another email.');
+    }
+
+    const internRes = await window.api.createIntern({
+      full_name: payload.name,
+      batch_number: batch.batch_number,
+      student_id: studentId,
+      section,
+      email: emailClean,
+      department: `${course.code} - ${course.name}`,
+      program_type: 'diploma',
+      program_code: course.code,
+      program_name: course.name,
+      program_department: course.department,
+      year_level: batch.year_level
+    });
+    if (internRes && internRes.error) throw new Error(internRes.error);
+
+    const signupRes = await window.api.signup({
+      email: payload.email,
+      full_name: payload.name,
+      password: payload.password,
+      role: 'user'
+    });
+    if (signupRes && signupRes.error) throw new Error(signupRes.error);
+
+    return Auth.login('student', payload.email, payload.password);
+  },
+
+  async session(role,res){
+    const u = res.user;
+    const backendRole = String(u.role||'').toLowerCase();
+    const session = {
+      id: u.id,
+      role: backendRole,
+      email: u.email,
+      name: u.full_name || u.name || String(u.email||'').split('@')[0],
+      batch: '',
+      student_id: '',
+      program_kind: '',
+      is_admin: Boolean(u.is_admin === true || backendRole === 'admin' || backendRole === 'super_admin'),
+      is_super_admin: Boolean(u.is_super_admin === true || backendRole === 'super_admin'),
+      is_trainer: backendRole === 'trainer'
+    };
+
+    if (role === 'student') {
+      try {
+        const list = await window.api.listInterns();
+        const me = (Array.isArray(list) ? list : []).find(i => String(i.email||'').toLowerCase() === String(u.email||'').toLowerCase());
+        if (me) {
+          session.batch = me.batch_number || '';
+          session.student_id = me.student_id || '';
+          session.section = me.section || '';
+          session.program_kind = programKind(me);
+        }
+      } catch(e){}
+    }
+
+    if (role === 'trainer') {
+      try {
+        const list = await window.api.listTrainers();
+        const me = (Array.isArray(list) ? list : []).find(t => String(t.email||'').toLowerCase() === String(u.email||'').toLowerCase());
+        if (me) {
+          session.batch = me.batch_number || '';
+          session.program_kind = me.program_type || 'ncii';
+          session.name = me.full_name || session.name;
+        }
+      } catch(e){}
+    }
+    return session;
+  },
+
+  async done(role,res){
+    const session = await Auth.session(role,res);
+    try {
+      localStorage.setItem('auth_user_session', JSON.stringify(session));
+      if (res.token) localStorage.setItem('auth_token', res.token);
+    } catch(e){}
+    document.dispatchEvent(new CustomEvent('km100:auth',{detail:{session,role}}));
+    location.replace(ROLE_HOME[role] || 'index.html#main');
+  }
+};
+
+/* ============ 3. UI HELPERS ============ */
+const $=(s,e=document)=>e.querySelector(s),app=$('#app');
+const svg=(p,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+
+/* ============ 4. VIEWS ============ */
+const Views = {
+  home:()=>`<section class="view hero"><div class="brand"><div class="logo">KM</div><b>KM<em>100</em> Skills and Training Center, Inc.</b></div>
+  <div class="eyebrow">PRACTICAL SKILLS &bull; REAL OPPORTUNITIES</div><h1>Requirements Portal</h1><p class="mut">Choose how you are signing in to continue.</p>
+  <div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-role="${k}"><span class="ico">${svg(r.svg)}</span><h3>${r.t}</h3><p class="mut">${r.d}</p><span class="go">${r.cta} <span class="arr">&rarr;</span></span></button>`).join('')}</div></section>`,
+
+  auth:(k,mode)=>{const r=ROLES[k],up=k==='student'&&mode==='up';return `<section class="view panel" data-view="${k}"><button class="btn s" data-back><span>&larr;</span> Back</button>
+  <div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="ico">${svg(r.svg)}</span><div><div class="eyebrow" style="text-align:left;margin:0">Requirements Portal</div><h2 id="ttl" tabindex="-1" style="font-size:22px">${up?'Create your account':r.cta}</h2></div></div>
+  ${k==='student'?`<div class="tabs" role="tablist"><button class="tab" role="tab" data-mode="in" aria-selected="${!up}">Sign In</button><button class="tab" role="tab" data-mode="up" aria-selected="${up}">Sign Up</button></div>`:''}
+  <form id="f" novalidate data-kind="${up?'register':'login'}" data-role="${k}">
+  ${up?`<label for="name">Full name</label><input id="name" name="name" autocomplete="name" required>
+  <label for="course">Course</label><select id="course" name="course" required><option value="">Select Course</option>${DIPLOMA_COURSES.map(c=>`<option value="${c.code}">${c.code} - ${c.name}</option>`).join('')}</select>
+  <p class="hint">Only 3-Year Diploma courses appear here. Your course sets your program.</p>
+  <label for="section">Section</label><select id="section" name="section" required><option value="">Choose your section</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+  <label for="student_id">Student ID</label><input id="student_id" name="student_id" inputmode="text" autocomplete="off" required>
+  `:''}
+  <label for="email">Email address</label><input id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" required>
+  <label for="pw">Password</label><div class="pw"><input id="pw" name="password" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="6" required><button type="button" class="eye" aria-label="Show password" data-eye>${svg('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',20)}</button></div>
+  <div class="err" id="err" role="alert"></div>
+  <button class="btn p" id="sub">${up?'Create Account':'Sign In'}</button></form>
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:6px">${up?'<span></span>':'<button class="ghost" data-forgot>Forgot password?</button>'}</div>
+  ${k==='student'&&up?'<div class="notice mut">Sign-up creates a student account and a clearance record for your selected course.</div>':''}
+  </div></section>`},
+
+  success:(u,k)=>`<section class="view panel"><div class="card ok"><div class="tick">${svg('<path d="M5 12l5 5 9-10"/>',32)}</div><h2>Welcome, ${String(u.name||'').replace(/[<>&]/g,'')}</h2><p class="mut" style="margin:6px 0 18px">Signed in as ${ROLES[k].t}. Loading your workspace…</p></div></section>`
+};
+
+/* ============ 5. ROUTER (hash: #student | #trainer | #admin) ============ */
+let mode='in';
+function show(html,back,focus){app.innerHTML=html;const v=$('.view',app);if(back)v.classList.add('back');window.scrollTo(0,0);if(focus)$(focus)?.focus({preventScroll:true})}
+function route(back){const k=location.hash.slice(1);if(ROLES[k])show(Views.auth(k,mode),back,'#ttl');else{mode='in';show(Views.home(),back)}}
+addEventListener('hashchange',()=>route(!location.hash.slice(1)));
+
+
+/* ============ 6. EVENTS ============ */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-role],[data-back],[data-mode],[data-eye],[data-forgot]');if(!t)return;
+ if(t.dataset.role){mode='in';location.hash=t.dataset.role}
+ if(t.hasAttribute('data-back')){history.length>1&&location.hash?(location.hash=''):route(true)}
+ if(t.dataset.mode&&t.dataset.mode!==mode){mode=t.dataset.mode;route()}
+ if(t.hasAttribute('data-eye')){const i=$('#pw'),s=i.type==='password';i.type=s?'text':'password';t.setAttribute('aria-label',s?'Hide password':'Show password')}
+});
+
+
+document.addEventListener('submit',async e=>{
+ const f=e.target;if(f.id!=='f')return;e.preventDefault();
+ const err=$('#err'),b=$('#sub'),d=Object.fromEntries(new FormData(f));d.email=d.email.trim().toLowerCase();d.role=f.dataset.role;
+ [...f.elements].forEach(x=>x.removeAttribute&&x.removeAttribute('aria-invalid'));err.textContent='';
+ const bad=!d.email||!/^\S+@\S+\.\S+$/.test(d.email)?'email':(d.password||'').length<6?'pw':(f.dataset.kind==='register'&&!(d.name||'').trim())?'name':(f.dataset.kind==='register'&&!findDiplomaCourse(d.course))?'course':(f.dataset.kind==='register'&&!(d.section||'').trim())?'section':(f.dataset.kind==='register'&&!(d.student_id||'').trim())?'student_id':'';
+ if(bad){const el=$('#'+bad);if(el)el.setAttribute('aria-invalid','true');if(el)el.focus();err.textContent={email:'Enter a valid email address.',pw:'Password must be at least 6 characters.',name:'Enter your full name.',course:'Choose your course.',section:'Choose your section.',student_id:'Enter your student ID.'}[bad];return}
+ const label=b.textContent;b.setAttribute('aria-busy','true');b.innerHTML='<span class="spin"></span> Please wait';
+ try{
+   const res = f.dataset.kind==='register'
+     ? await Auth.signupStudent({name:d.name.trim(),course:d.course,section:(d.section||'').trim().toUpperCase(),student_id:(d.student_id||'').trim(),email:d.email,password:d.password})
+     : await Auth.login(f.dataset.role,d.email,d.password);
+   show(Views.success(res.user||{},f.dataset.role));
+   await Auth.done(f.dataset.role,res);
+ }catch(x){
+   err.textContent=x.message;b.removeAttribute('aria-busy');b.textContent=label;
+ }
+});
+
+route();
+</script></body></html>
