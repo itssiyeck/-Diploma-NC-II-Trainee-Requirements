@@ -1069,6 +1069,12 @@
       body: updates || {},
     }),
 
+    // Super Admin only: permanently delete an enrolled student record and its
+    // related requirement rows (the API returns 403 for any other role).
+    deleteIntern: (internId) => request(`/interns/${encodeURIComponent(internId)}`, {
+      method: 'DELETE',
+    }),
+
     // ---------------------------------------------------------- Requirements
     addRequirement: (internId, reqData) => request('/requirements', {
       method: 'POST',
@@ -1087,6 +1093,7 @@
       body: updates || {},
     }),
 
+    // Super Admin only: permanently delete a requirement / submission row.
     deleteRequirement: (reqId) => request(`/requirements/${encodeURIComponent(reqId)}`, {
       method: 'DELETE',
     }),

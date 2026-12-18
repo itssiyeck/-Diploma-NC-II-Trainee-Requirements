@@ -127,10 +127,13 @@ Route::get('/interns/search', [InternController::class, 'search']);
 Route::get('/interns', [InternController::class, 'index']);
 Route::post('/interns', [InternController::class, 'store']);
 Route::put('/interns/{id}', [InternController::class, 'update']);
+// Permanently delete an enrolled student record and its related rows (Super Admin only).
+Route::delete('/interns/{id}', [InternController::class, 'destroy']);
 
 // Requirement routes
 Route::post('/requirements', [RequirementController::class, 'store']);
 Route::put('/requirements/{id}', [RequirementController::class, 'update']);
+// Permanently delete a requirement / submission row (Super Admin only).
 Route::delete('/requirements/{id}', [RequirementController::class, 'destroy']);
 
 // Admin / Super Admin approval of a PENDING upload.

@@ -11,6 +11,7 @@ use App\Models\RequirementType;
 use App\Support\ApiAuth;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class RequirementController extends Controller
 {
@@ -336,32 +337,44 @@ class RequirementController extends Controller
     }
 
     /**
-     * Delete a requirement. Prescribed requirements are protected so every
-     * intern always keeps exactly one row per requirement type; update the
-     * status instead of deleting.
+     * Permanently delete a requirement / submission row (Super Admin only).
+     *
+     * Notification rows that point at the requirement are removed first.
+     * The parent intern's overall clearance status is then recalculated from
+     * the remaining requirement rows.
      */
     public function destroy(Request $request, string $id): JsonResponse
     {
+        if (!ApiAuth::superAdmin($request)) {
+            return response()->json([
+                'error' => 'Forbidden: an authenticated Super Admin session is required.',
+            ], 403);
+        }
+
         $req = Requirement::find($id);
 
         if (!$req) {
-            return response()->json(['error' => 'Requirement not found'], 404);
+            return response()->json(['error' => 'Requirement not found.'], 404);
         }
 
-        if ($denied = $this->authorizeInternAccess($request, (string) $req->intern_id)) {
-            return $denied;
-        }
+        $internId = $req->intern_id;
+        $reqId = $req->id;
 
-        if ($req->requirement_type_id !== null) {
-            return response()->json([
-                'error' => 'Prescribed requirements cannot be deleted. Update the status instead.',
-            ], 409);
-        }
+        DB::transaction(function () use ($req, $reqId) {
+            Notification::where('requirement_id', $reqId)->delete();
+            $req->delete();
+        });
 
-        $req->delete();
+        $intern = Intern::with('requirements')->find($internId);
+        $this->syncOverallStatus($intern);
 
         return response()->json([
-            'message' => 'Requirement deleted successfully.'
+            'message' => 'Requirement deleted successfully.',
+            'deleted' => [
+                'requirement_id' => $reqId,
+                'intern_id' => $internId,
+            ],
+            'intern' => $intern ? $this->internPayload($intern) : null,
         ]);
     }
 

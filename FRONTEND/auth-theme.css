@@ -84,7 +84,7 @@
   box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2) !important;
 }
 
-/* Active — Administrator (Emerald / Teal Green) */
+/* Active — Administrator (Emerald Green) */
 .auth-hero-scope .auth-role-tab-active.auth-role-tab-active-admin {
   border-color: #059669;
   background: #ECFDF5;
@@ -98,7 +98,7 @@
 }
 
 .auth-hero-scope .auth-role-tab-active.auth-role-tab-active-admin:focus-visible {
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2) !important;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.22) !important;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -159,7 +159,7 @@
 }
 
 .auth-hero-scope .auth-label-admin {
-  color: #065F46;
+  color: #047857;
 }
 
 .auth-hero-scope .auth-input,
@@ -203,7 +203,7 @@
 /* Focus ring — Administrator (Green) */
 .auth-hero-scope .auth-role-admin .auth-input:focus {
   border-color: #059669 !important;
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16) !important;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18) !important;
   transform: none;
 }
 
@@ -268,7 +268,7 @@
   padding: 14px;
   border: 1.5px solid #A7F3D0;
   border-radius: 10px;
-  background: #F0FDF4;
+  background: #ECFDF5;
 }
 
 .auth-hero-scope .auth-passcode-box .auth-input {
@@ -277,7 +277,7 @@
 
 .auth-hero-scope .auth-passcode-box .auth-input:focus {
   border-color: #059669;
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -442,9 +442,9 @@
 }
 
 .auth-program-tag.is-ncii {
-  border-color: #BFDBFE;
-  background: #EFF6FF;
-  color: #1E40AF;
+  border-color: #FECACA;
+  background: #FEF2F2;
+  color: #B91C1C;
 }
 
 .auth-program-tag strong {

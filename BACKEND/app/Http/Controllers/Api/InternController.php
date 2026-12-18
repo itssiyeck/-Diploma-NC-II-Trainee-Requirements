@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Intern;
 use App\Models\Requirement;
 use App\Models\RequirementType;
+use App\Support\ApiAuth;
 use App\Support\DiplomaRequirements;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class InternController extends Controller
 {
@@ -253,6 +256,92 @@ class InternController extends Controller
         return response()->json([
             'message' => 'Intern credentials updated successfully.',
             'intern' => $intern
+        ]);
+    }
+
+    /**
+     * Permanently delete an enrolled student record (Super Admin only).
+     *
+     * Related requirement/submission rows and notification rows go first,
+     * then the intern row. A linked student login profile is removed only when
+     * it is a plain student account (role = user) that is not shared with any
+     * other intern. Files on disk and SQL backups are never touched.
+     */
+    public function destroy(Request $request, string $id): JsonResponse
+    {
+        if (!ApiAuth::superAdmin($request)) {
+            return response()->json([
+                'error' => 'Forbidden: an authenticated Super Admin session is required.',
+            ], 403);
+        }
+
+        $intern = Intern::find($id);
+        if (!$intern) {
+            return response()->json(['error' => 'Student record not found.'], 404);
+        }
+
+        $summary = DB::transaction(function () use ($intern) {
+            $requirements = DB::table('requirements')->where('intern_id', $intern->id)->pluck('id')->all();
+
+            if (Schema::hasTable('notifications')) {
+                DB::table('notifications')->where('intern_id', $intern->id)->delete();
+                if (!empty($requirements)) {
+                    DB::table('notifications')->whereIn('requirement_id', $requirements)->delete();
+                }
+            }
+
+            DB::table('requirements')->where('intern_id', $intern->id)->delete();
+
+            if (Schema::hasTable('documents')) {
+                DB::table('documents')->where('intern_id', $intern->id)->delete();
+            }
+
+            $profileDeleted = false;
+            $email = trim((string) $intern->email);
+            if ($email !== '') {
+                $lower = mb_strtolower($email);
+                $emailTakenByOtherIntern = DB::table('interns')
+                    ->where('id', '!=', $intern->id)
+                    ->whereRaw('LOWER(TRIM(email)) = ?', [$lower])
+                    ->exists();
+                $profiles = DB::table('profiles')->whereRaw('LOWER(TRIM(email)) = ?', [$lower])->get();
+
+                // Only clean up a single plain student login that belongs to
+                // this intern alone. Admin, Super Admin and trainer accounts
+                // are never removed here.
+                if (!$emailTakenByOtherIntern && $profiles->count() === 1 && $profiles->first()->role === 'user') {
+                    $profileId = $profiles->first()->id;
+                    if (Schema::hasTable('api_tokens')) {
+                        DB::table('api_tokens')->where('profile_id', $profileId)->delete();
+                    }
+                    if (Schema::hasTable('notifications')) {
+                        DB::table('notifications')->where('profile_id', $profileId)->delete();
+                    }
+                    if (Schema::hasTable('password_reset_tokens')) {
+                        DB::table('password_reset_tokens')->where('email', $email)->delete();
+                    }
+                    DB::table('profiles')->where('id', $profileId)->delete();
+                    $profileDeleted = true;
+                }
+            }
+
+            DB::table('interns')->where('id', $intern->id)->delete();
+
+            return [
+                'requirements_deleted' => count($requirements),
+                'profile_deleted' => $profileDeleted,
+            ];
+        });
+
+        return response()->json([
+            'message' => 'Student record deleted.',
+            'deleted' => [
+                'intern_id' => $intern->id,
+                'full_name' => $intern->full_name,
+                'student_id' => $intern->student_id,
+                'requirements_deleted' => $summary['requirements_deleted'],
+                'profile_deleted' => $summary['profile_deleted'],
+            ],
         ]);
     }
 }

@@ -35,12 +35,20 @@
   <script>
     (function () {
       try {
-        localStorage.setItem('portal_theme', 'light');
-        document.documentElement.classList.add('light-theme');
-        document.documentElement.classList.remove('dark', 'dark-theme');
+        var t = localStorage.getItem('km100_theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        var r = document.documentElement;
+        r.setAttribute('data-theme', t);
+        r.classList.toggle('dark', t === 'dark');
+        r.classList.toggle('dark-theme', t === 'dark');
+        r.classList.toggle('light-theme', t === 'light');
+        r.style.colorScheme = t;
       } catch (e) { }
     })();
   </script>
+  <script src="js/theme.js" defer></script>
 
   <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="admin-dashboard.css">
@@ -445,34 +453,97 @@
       outline-offset: 2px;
     }
 
+    /* Super Admin delete buttons: burnt orange outline + white, no black UI */
+    .km-btn-delete-record {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border: 1px solid rgba(234, 88, 12, 0.45);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #C2410C;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .km-btn-delete-record svg {
+      color: #EA580C;
+    }
+    .km-btn-delete-record:hover {
+      background: #EA580C;
+      border-color: #EA580C;
+      color: #FFFFFF;
+    }
+    .km-btn-delete-record:hover svg {
+      color: #FFFFFF;
+    }
+    .km-btn-delete-record:active {
+      transform: scale(0.95);
+    }
+    .km-btn-delete-record:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .km-btn-delete-record:focus-visible {
+      outline: 2px solid rgba(234, 88, 12, 0.55);
+      outline-offset: 2px;
+    }
+
     /* Accounts & Controls: separated program tabs and submitted counts */
     .km-accounts-stack {
       width: 100%;
-      max-width: 820px;
+      max-width: 920px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 10px;
+    }
+    .km-accounts-stack .km-panel-header {
+      padding: 10px 14px;
+      gap: 6px;
+    }
+    .km-accounts-stack .km-panel-header h2 {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+    .km-accounts-stack .km-panel-header p {
+      margin-top: 2px;
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+    .km-accounts-stack .km-empty-state {
+      padding: 14px 12px;
+      gap: 4px;
+    }
+    .km-accounts-stack .km-empty-state p {
+      font-size: 11.5px !important;
     }
     .km-accounts-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 12px 16px 0;
+      gap: 6px;
+      padding: 8px 12px 0;
     }
     .km-accounts-tab {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 8px 12px;
+      gap: 5px;
+      min-height: 32px;
+      padding: 5px 10px;
       border: 1px solid #E2E8F0;
-      border-radius: 10px;
+      border-radius: 8px;
       background: #F8FAFC;
       color: #0F172A;
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       line-height: 1.25;
       cursor: pointer;
@@ -506,8 +577,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px 14px;
-      padding: 12px 16px;
+      gap: 8px 12px;
+      padding: 8px 12px;
       border-top: 1px solid #E2E8F0;
       min-width: 0;
     }
@@ -533,10 +604,10 @@
       overflow-wrap: anywhere;
     }
     .km-accounts-progress {
-      flex: 0 0 170px;
+      flex: 0 0 150px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
     }
     .km-accounts-count {
@@ -562,10 +633,11 @@
     @media (min-width: 560px) {
       .km-accounts-tabs {
         display: flex;
+        flex-wrap: wrap;
       }
       .km-accounts-tab {
         flex: 0 1 auto;
-        min-width: 150px;
+        min-width: 140px;
       }
     }
     @media (max-width: 559px) {
@@ -591,6 +663,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="theme.css">
 </head>
 
 <body
@@ -1858,6 +1931,25 @@
       );
     }
 
+    // Shared Light / Dark toggle button (handled by js/theme.js)
+    const ThemeToggleButton = ({ className = '' }) => (
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Switch light or dark theme"
+        title="Switch color theme"
+        className={`km-theme-toggle ${className}`}
+      >
+        <svg className="km-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+        </svg>
+        <svg className="km-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </svg>
+      </button>
+    );
+
     function TrainerWorkspace({ user, onLogout }) {
       const [groups, setGroups] = useState([]);
       const [loading, setLoading] = useState(true);
@@ -1903,19 +1995,22 @@
           : 'bg-orange-50 text-orange-700 border-orange-200';
 
       return (
-        <div className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="km-role-trainer relative z-10 min-h-screen bg-slate-50 dark:bg-transparent text-slate-900 dark:text-slate-100">
           <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
             <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <img src="images/km100-logo.jpg" alt="KM100" className="w-9 h-9 rounded-full border-2 border-orange-500 object-cover" />
+                <img src="images/km100-logo.jpg" alt="KM100" className="km-header-logo w-9 h-9 rounded-full border-2 border-orange-500 object-cover" />
                 <div className="min-w-0">
-                  <p className="text-sm font-black text-slate-900 truncate">KM100 Trainer Workspace</p>
+                  <p className="text-sm font-black text-slate-900 truncate"><span className="km-brand-km">KM</span>100 Trainer Workspace</p>
                   <p className="text-[11px] text-slate-500 truncate">{user.name} · NC II Trainer</p>
                 </div>
               </div>
-              <button type="button" onClick={onLogout} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-orange-300 hover:text-orange-700 transition">
-                <Icons.LogOut className="w-4 h-4" /> Sign out
-              </button>
+              <div className="flex items-center gap-2">
+                <ThemeToggleButton />
+                <button type="button" onClick={onLogout} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-orange-300 hover:text-orange-700 transition">
+                  <Icons.LogOut className="w-4 h-4" /> Sign out
+                </button>
+              </div>
             </div>
           </header>
           <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
@@ -1958,23 +2053,31 @@
       );
     }
 
-    function App() {
+        function App() {
       // Hydrated live from ojt_db through window.api (Laravel /api).
       const [requirementTypes, setRequirementTypes] = useState([]);
       const [trainerRequirementTypes, setTrainerRequirementTypes] = useState([]);
       const [batchCatalog, setBatchCatalog] = useState([]);
 
-      // THEME: System locked to Light Mode only
-      const theme = 'light';
+      // THEME: Light / Dark (persisted in localStorage key km100_theme)
+      const [theme, setTheme] = useState(() => (window.KMTheme ? window.KMTheme.get() : 'light'));
 
       useEffect(() => {
-        try {
-          localStorage.setItem('portal_theme', 'light');
-        } catch (e) { }
-        document.documentElement.classList.add('light-theme');
-        document.body.classList.add('light-theme');
-        document.documentElement.classList.remove('dark', 'dark-theme');
-        document.body.classList.remove('dark', 'dark-theme');
+        if (window.KMTheme) window.KMTheme.sync();
+        else {
+          const t = theme === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.classList.toggle('dark', t === 'dark');
+        }
+        const onTheme = (e) => {
+          const next = e && e.detail && e.detail.theme ? e.detail.theme : (window.KMTheme ? window.KMTheme.get() : 'light');
+          setTheme(next);
+        };
+        document.addEventListener('km100:theme', onTheme);
+        return () => document.removeEventListener('km100:theme', onTheme);
+      }, []);
+
+      useEffect(() => {
         try {
           // Records and accounts live in ojt_db now; drop the legacy browser
           // caches written by earlier standalone builds.
@@ -2992,6 +3095,12 @@
       const [newReqStatus, setNewReqStatus] = useState('lacking');
       const [newReqRemarks, setNewReqRemarks] = useState('');
 
+      // Super Admin delete confirmation (student record or requirement row)
+      const [deleteConfirm, setDeleteConfirm] = useState(null);
+      const [isDeletingRecord, setIsDeletingRecord] = useState(false);
+      const [deleteRecordError, setDeleteRecordError] = useState('');
+      const [recordNotice, setRecordNotice] = useState('');
+
       // Data Store Status State (standalone browser storage)
       const [backendStatus, setBackendStatus] = useState({
         connected: true,
@@ -3017,7 +3126,7 @@
       // Lock background scrolling and keep viewport centered whenever any modal opens
       useEffect(() => {
         const isAnyModalOpen = Boolean(
-          showEditInternModal || showEditReqModal || showAddReqModal || selectedDocument || showBackendModal || showChangePasswordModal || showForgotPasswordModal || showLogoutConfirm
+          showEditInternModal || showEditReqModal || showAddReqModal || selectedDocument || showBackendModal || showChangePasswordModal || showForgotPasswordModal || showLogoutConfirm || deleteConfirm
         );
         if (isAnyModalOpen) {
           document.body.style.overflow = 'hidden';
@@ -3027,7 +3136,20 @@
         return () => {
           document.body.style.overflow = '';
         };
-      }, [showEditInternModal, showEditReqModal, showAddReqModal, selectedDocument, showBackendModal, showChangePasswordModal, showForgotPasswordModal, showLogoutConfirm]);
+      }, [showEditInternModal, showEditReqModal, showAddReqModal, selectedDocument, showBackendModal, showChangePasswordModal, showForgotPasswordModal, showLogoutConfirm, deleteConfirm]);
+
+      // Escape closes the delete confirmation cleanly.
+      useEffect(() => {
+        if (!deleteConfirm) return;
+        const onKey = (event) => {
+          if (event.key === 'Escape' && !isDeletingRecord) {
+            setDeleteConfirm(null);
+            setDeleteRecordError('');
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [deleteConfirm, isDeletingRecord]);
 
       // Escape closes the logout confirmation cleanly.
       useEffect(() => {
@@ -3871,6 +3993,89 @@
       // =====================================================================
       const isAdminUser = Boolean(currentUser?.is_admin);
       const isSuperAdmin = Boolean(currentUser?.is_super_admin || currentUser?.role === 'super_admin');
+
+      // ---------------------------------------------------------------------
+      // SUPER ADMIN DELETE FLOW (student records + requirement rows)
+      // ---------------------------------------------------------------------
+      const openDeleteStudentRecord = (student) => {
+        if (!isSuperAdmin || !student || !student.id) return;
+        setDeleteRecordError('');
+        setDeleteConfirm({ kind: 'intern', intern: student, req: null });
+      };
+
+      const openDeleteRequirementRecord = (req, student) => {
+        if (!isSuperAdmin || !req || !req.id) return;
+        setDeleteRecordError('');
+        setDeleteConfirm({ kind: 'requirement', req, intern: student || searchResult || {} });
+      };
+
+      const closeDeleteConfirm = () => {
+        if (isDeletingRecord) return;
+        setDeleteConfirm(null);
+        setDeleteRecordError('');
+      };
+
+      const removeRequirementLocally = (internId, reqId) => {
+        const patch = (intern) => {
+          if (!intern || String(intern.id) !== String(internId) || !Array.isArray(intern.requirements)) return intern;
+          const requirements = intern.requirements.filter((item) => String(item.id) !== String(reqId));
+          const submitted = requirements.filter((item) => item.status === 'submitted').length;
+          const pending = requirements.filter((item) => item.status === 'pending').length;
+          const lacking = requirements.filter((item) => item.status === 'lacking').length;
+          return {
+            ...intern,
+            requirements,
+            submitted_count: submitted,
+            pending_count: pending,
+            lacking_count: lacking,
+            overall_status: lacking === 0 && pending === 0 ? 'complete' : (pending > 0 ? 'pending' : 'incomplete'),
+          };
+        };
+        setSearchResult((prev) => patch(prev));
+        setInternDatabase((prev) => (prev || []).map(patch));
+      };
+
+      const confirmDeleteRecord = async () => {
+        if (!isSuperAdmin || !deleteConfirm || isDeletingRecord || !window.api) return;
+        const target = deleteConfirm;
+        setIsDeletingRecord(true);
+        setDeleteRecordError('');
+        try {
+          if (target.kind === 'intern') {
+            const res = await window.api.deleteIntern(target.intern.id);
+            if (!res || res.error) {
+              setDeleteRecordError((res && res.error) || 'Could not delete the student record.');
+              return;
+            }
+            const label = [target.intern.full_name || 'Student', target.intern.student_id ? `(${target.intern.student_id})` : ''].filter(Boolean).join(' ');
+            setInternDatabase((prev) => (prev || []).filter((item) => item.id !== target.intern.id));
+            if (searchResult && searchResult.id === target.intern.id) {
+              setSearchResult(null);
+              setHasSearched(false);
+              setDashboardSection('accounts');
+            }
+            setDeleteConfirm(null);
+            setRecordNotice(`Student record deleted: ${label}.`);
+            await loadCatalog();
+            if (currentUser?.is_admin) await refreshNotifications();
+          } else {
+            const res = await window.api.deleteRequirement(target.req.id);
+            if (!res || res.error) {
+              setDeleteRecordError((res && res.error) || 'Could not delete the requirement.');
+              return;
+            }
+            removeRequirementLocally(target.intern.id, target.req.id);
+            setDeleteConfirm(null);
+            setRecordNotice(`Requirement deleted: ${target.req.name || 'Requirement'}.`);
+            await loadCatalog();
+            if (currentUser?.is_admin) await refreshNotifications();
+          }
+        } catch (err) {
+          setDeleteRecordError('Delete failed: ' + (err.message || err));
+        } finally {
+          setIsDeletingRecord(false);
+        }
+      };
       const isTrainerUser = Boolean(currentUser?.is_trainer || currentUser?.role === 'trainer');
       if (isTrainerUser) {
         return <TrainerWorkspace user={currentUser} onLogout={handleLogout} />;
@@ -3894,6 +4099,7 @@
 
         setDashboardSection(nextSection);
         setIsAdminSidebarOpen(false);
+        setRecordNotice('');
         // Section navigation leaves the candidate registry.
         setSearchResult(null);
         setHasSearched(false);
@@ -4105,6 +4311,9 @@
         const targetUser = redirectingUser || currentUser || { name: 'User', is_admin: false };
         return (
           <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center p-4 relative overflow-y-auto">
+            <div className="absolute top-4 right-4 z-30">
+              <ThemeToggleButton />
+            </div>
             <ParticleCanvas theme={theme} />
 
             <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
@@ -4177,7 +4386,7 @@
             <div className="absolute top-4 left-1/2 -translate-x-1/2 sm:top-5 z-30 flex items-center justify-center">
               <div
                 className="flex items-center justify-center gap-2 bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-sm"
-                style={{ width: 'fit-content', maxWidth: 'min(280px, 88vw)', padding: 'clamp(4px, 1vw, 8px) clamp(8px, 2vw, 14px)' }}
+                style={{ width: 'fit-content', maxWidth: 'min(340px, 94vw)', padding: 'clamp(4px, 1vw, 8px) clamp(8px, 2vw, 12px)' }}
               >
                 <img
                   src="images/km100-logo.jpg"
@@ -4196,6 +4405,7 @@
                     Skills and Training Center, Inc.
                   </span>
                 </div>
+                <ThemeToggleButton />
               </div>
             </div>
 
@@ -4434,7 +4644,7 @@
             {/* Top-Left Logo + Company Name */}
             <div
               className="absolute top-4 left-1/2 -translate-x-1/2 sm:top-5 z-30 flex items-center justify-center gap-2 bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-sm"
-              style={{ width: 'fit-content', maxWidth: 'min(280px, 88vw)', padding: 'clamp(4px, 1vw, 8px) clamp(8px, 2vw, 14px)' }}
+              style={{ width: 'fit-content', maxWidth: 'min(340px, 94vw)', padding: 'clamp(4px, 1vw, 8px) clamp(8px, 2vw, 12px)' }}
             >
               <img
                 src="images/km100-logo.jpg"
@@ -4453,6 +4663,7 @@
                   Skills and Training Center, Inc.
                 </span>
               </div>
+              <ThemeToggleButton />
             </div>
 
             {/* Official KM100 Training Center High-Res Background Banner */}
@@ -4637,7 +4848,7 @@
       // 2. MAIN WEBSITE / PORTAL INTERFACE (ACCESSIBLE ONLY AFTER LOGIN)
       // =====================================================================
       return (
-        <div className="km-portal-shell flex-1 flex flex-col relative bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden transition-colors duration-200">
+        <div className={`km-portal-shell km-role-${isAdminUser ? 'admin' : 'student'} flex-1 flex flex-col relative bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden transition-colors duration-200`}>
           {/* Subtle Ambient Background Backdrop */}
           <div className="portal-bg-banner pointer-events-none fixed inset-0 z-0 overflow-hidden">
             <img
@@ -4685,7 +4896,7 @@
                           className={`nav-item km-nav-item ${isNavItemActive(item) ? 'active' : ''}`}
                           aria-current={isNavItemActive(item) ? 'page' : undefined}
                         >
-                          <DashboardNavIcon name={item.icon} className="nav-item-icon" />
+                          <DashboardNavIcon name={item.icon} className={`nav-item-icon${item.id === 'nc2-batches' ? ' km-icon-ncii' : ''}`} />
                           <span className="nav-item-label">{item.label}</span>
                           {item.badge ? (
                             <span className="km-nav-badge">{item.badge > 99 ? '99+' : item.badge}</span>
@@ -4733,14 +4944,14 @@
                 <div className="flex flex-col justify-center">
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className="flex items-baseline">
-                      <span className="text-lg sm:text-xl font-black tracking-tight text-orange-600">KM</span>
+                      <span className="km-brand-km text-lg sm:text-xl font-black tracking-tight text-orange-600">KM</span>
                       <span className="text-lg sm:text-xl font-black tracking-tight text-stone-900">100</span>
                     </div>
                     <span className="text-[11px] sm:text-xs font-bold text-stone-800 hidden sm:inline">
                       Skills and Training Center, Inc.
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-800 bg-orange-100 border border-orange-300 px-2.5 py-0.5 rounded-full shadow-sm transition-colors">
-                      <span className="w-1.5 h-1.5 rounded-full bg-orange-600"></span>
+                    <span className="km-brand-badge inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-800 bg-orange-100 border border-orange-300 px-2.5 py-0.5 rounded-full shadow-sm transition-colors">
+                      <span className="km-brand-dot w-1.5 h-1.5 rounded-full bg-orange-600"></span>
 
                     </span>
                   </div>
@@ -4779,8 +4990,9 @@
 
                   <div className="user-profile-divider h-6 w-px hidden sm:block"></div>
 
-                  {/* Actions: Log Out */}
+                  {/* Actions: Theme + Log Out */}
                   <div className="flex items-center gap-1.5 sm:gap-2">
+                    <ThemeToggleButton />
                     <button
                       type="button"
                       onClick={() => setShowLogoutConfirm(true)}
@@ -4823,6 +5035,24 @@
 
             {/* MAIN DASHBOARD CONTAINER */}
             <main className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-5 space-y-4 ${isAdminUser && dashboardSection === 'lookup' && !searchResult ? 'km-lookup-main' : ''}`}>
+
+              {/* SUPER ADMIN DELETE NOTICE (light teal inline banner, never a black toast) */}
+              {recordNotice && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-800" role="status">
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Icons.CheckCircle className="w-4 h-4 text-teal-700 flex-shrink-0" />
+                    <span className="truncate">{recordNotice}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setRecordNotice('')}
+                    aria-label="Dismiss notice"
+                    className="text-[11px] font-bold text-teal-700 hover:text-teal-900 px-2 py-1 rounded-lg hover:bg-teal-100 transition active:scale-95 flex-shrink-0"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
 
               {/* ============================================================
                   DASHBOARD VIEWS (data-section: overview / approvals /
@@ -4956,8 +5186,8 @@
                         <div className="kpi-card">
                           <div className="kpi-card-header">
                             <span className="kpi-card-title">NC II Trainees</span>
-                            <div className="kpi-card-icon">
-                              <Icons.Tool className="w-4 h-4 text-orange-600" />
+                            <div className="kpi-card-icon km-kpi-icon-ncii">
+                              <Icons.Tool className="w-4 h-4 km-icon-ncii" />
                             </div>
                           </div>
                           <div className="kpi-card-value">{nciiStudents.length}</div>
@@ -4997,7 +5227,7 @@
                           <Icons.ArrowRight className="w-4 h-4 ml-auto text-slate-400" />
                         </button>
                         <button type="button" className="km-quick-card" onClick={() => openDashboardSection('nc2-batches')}>
-                          <span className="km-quick-icon"><Icons.Tool className="w-5 h-5" /></span>
+                          <span className="km-quick-icon km-quick-icon-ncii"><Icons.Tool className="w-5 h-5" /></span>
                           <span>
                             <strong>NC II &amp; Trainers</strong>
                             <small>4 qualifications with live trainer batches</small>
@@ -5280,6 +5510,17 @@
                                     >
                                       Open Clearance
                                     </button>
+                                    {isSuperAdmin && student.id && (
+                                      <button
+                                        type="button"
+                                        className="km-btn-delete-record"
+                                        onClick={() => openDeleteStudentRecord(student)}
+                                        title="Delete this student record permanently"
+                                      >
+                                        <Icons.XCircle className="w-3.5 h-3.5" />
+                                        <span>Delete</span>
+                                      </button>
+                                    )}
                                   </div>
                                 );
                               })}
@@ -5424,7 +5665,7 @@
                       {!nciiDashboardGroups.length && (
                         <div className="km-panel">
                           <div className="km-empty-state">
-                            <Icons.Tool className="w-5 h-5 text-emerald-500" />
+                            <Icons.Tool className="w-5 h-5 km-icon-ncii" />
                             <p>No NC II qualifications are available yet.</p>
                           </div>
                         </div>
@@ -5527,6 +5768,17 @@
                                       <Icons.User className="w-3.5 h-3.5" />
                                       <span>Open Student</span>
                                     </button>
+                                    {isSuperAdmin && student.id && (
+                                      <button
+                                        type="button"
+                                        className="km-btn-delete-record"
+                                        onClick={() => openDeleteStudentRecord(student)}
+                                        title="Delete this student record permanently"
+                                      >
+                                        <Icons.XCircle className="w-3.5 h-3.5" />
+                                        <span>Delete</span>
+                                      </button>
+                                    )}
                                   </div>
                                 );
                               })}
@@ -6000,15 +6252,29 @@
                         </div>
 
                         {/* Admin Action Button / Student Badge */}
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2.5">
                           {currentUser?.is_admin ? (
-                            <button
-                              onClick={openEditInternModal}
-                              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 active:scale-95"
-                            >
-                              <Icons.Edit className="w-3.5 h-3.5" />
-                              <span>Edit Intern Record</span>
-                            </button>
+                            <>
+                              <button
+                                onClick={openEditInternModal}
+                                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 active:scale-95"
+                              >
+                                <Icons.Edit className="w-3.5 h-3.5" />
+                                <span>Edit Intern Record</span>
+                              </button>
+                              {isSuperAdmin && searchResult?.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => openDeleteStudentRecord(searchResult)}
+                                  disabled={isDeletingRecord}
+                                  className="km-btn-delete-record"
+                                  title="Delete this student record permanently"
+                                >
+                                  <Icons.XCircle className="w-3.5 h-3.5" />
+                                  <span>Delete Student</span>
+                                </button>
+                              )}
+                            </>
                           ) : (
                             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-1.5 shadow-sm">
                               <Icons.User className="w-3.5 h-3.5 text-slate-400" />
@@ -6490,6 +6756,19 @@
                                   >
                                     <Icons.Edit className="w-3.5 h-3.5" />
                                     <span>Update</span>
+                                  </button>
+                                )}
+
+                                {isSuperAdmin && req.id && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openDeleteRequirementRecord(req, searchResult)}
+                                    disabled={isDeletingRecord}
+                                    className="km-btn-delete-record"
+                                    title="Delete this requirement row permanently"
+                                  >
+                                    <Icons.XCircle className="w-3.5 h-3.5" />
+                                    <span>Delete</span>
                                   </button>
                                 )}
                               </div>
@@ -8460,6 +8739,97 @@
                 </div>
               </ModalPortal>
             )}
+
+            {/* SUPER ADMIN DELETE CONFIRMATION (student record or requirement row) */}
+            {deleteConfirm && (() => {
+              const isInternDelete = deleteConfirm.kind === 'intern';
+              const owner = deleteConfirm.intern || {};
+              const req = deleteConfirm.req || {};
+              const detailRows = isInternDelete
+                ? [
+                    ['Student name', owner.full_name || 'Unnamed student'],
+                    ['Student ID', owner.student_id || '—'],
+                    ['Batch', owner.batch_number || '—'],
+                    ['Requirement rows', String((owner.requirements || []).length)],
+                  ]
+                : [
+                    ['Requirement', req.name || 'Requirement'],
+                    ['Student name', owner.full_name || 'Unnamed student'],
+                    ['Student ID', owner.student_id || '—'],
+                    ['Batch', owner.batch_number || '—'],
+                  ];
+              return (
+                <ModalPortal>
+                  <div
+                    className="fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+                    onClick={closeDeleteConfirm}
+                    role="presentation"
+                  >
+                    <div
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="delete-record-title"
+                      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4 animate-modal-pop"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 flex-shrink-0">
+                          <Icons.XCircle className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h3 id="delete-record-title" className="text-base font-bold text-slate-900 dark:text-white">
+                            {isInternDelete ? 'Delete student record?' : 'Delete requirement?'}
+                          </h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            This permanently removes the record from ojt_db.
+                          </p>
+                        </div>
+                      </div>
+
+                      <dl className="rounded-xl border border-slate-200 bg-slate-50 divide-y divide-slate-200 overflow-hidden">
+                        {detailRows.map(([label, value]) => (
+                          <div key={label} className="flex items-start justify-between gap-3 px-3 py-2">
+                            <dt className="text-[11px] font-semibold text-slate-500">{label}</dt>
+                            <dd className="text-[11px] font-bold text-slate-900 text-right break-words min-w-0">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+
+                      <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                        {isInternDelete
+                          ? 'Related requirement rows, submissions and notifications are deleted first. Stored document files stay on the server.'
+                          : 'Any pending upload notification for this requirement is removed too. The student clearance status is recalculated.'}
+                      </p>
+
+                      {deleteRecordError && (
+                        <p role="alert" className="rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-[11px] font-semibold text-orange-800">
+                          {deleteRecordError}
+                        </p>
+                      )}
+
+                      <div className="flex gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={closeDeleteConfirm}
+                          disabled={isDeletingRecord}
+                          className="flex-1 py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition active:scale-95 disabled:opacity-60"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={confirmDeleteRecord}
+                          disabled={isDeletingRecord}
+                          className="flex-1 py-2 px-4 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold shadow-md shadow-orange-600/20 transition active:scale-95 disabled:opacity-60"
+                        >
+                          {isDeletingRecord ? 'Deleting…' : (isInternDelete ? 'Delete Student' : 'Delete Requirement')}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </ModalPortal>
+              );
+            })()}
 
             {showLogoutConfirm && (
               <ModalPortal>
